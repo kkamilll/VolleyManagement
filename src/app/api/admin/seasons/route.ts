@@ -9,8 +9,7 @@ export async function GET() {
       return NextResponse.json({ error: 'Brak autoryzacji' }, { status: 401 });
     }
 
-    const archives = getSeasonArchives();
-    // Return summaries without full large snapshots for fast list display
+    const archives = await getSeasonArchives();
     const summaries = archives.map(a => ({
       id: a.id,
       name: a.name,
@@ -20,8 +19,9 @@ export async function GET() {
       summary: a.summary
     }));
     return NextResponse.json({ seasons: summaries });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Błąd serwera' }, { status: 500 });
+  } catch (e) {
+    console.error('Seasons API error:', e);
+    return NextResponse.json({ error: 'Błąd serwera' }, { status: 500 });
   }
 }
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Podaj poprawną nazwę sezonu (min. 3 znaki)' }, { status: 400 });
     }
 
-    const archivedRecord = archiveSeason(seasonName.trim(), {
+    const archivedRecord = await archiveSeason(seasonName.trim(), {
       id: user.id,
       name: user.name
     });
@@ -54,8 +54,9 @@ export async function POST(request: Request) {
       season: archivedRecord,
       message: `Sezon "${archivedRecord.name}" został pomyślnie zarchiwizowany. Rozpoczęto nowy sezon.`
     });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Błąd serwera' }, { status: 500 });
+  } catch (e) {
+    console.error('Seasons API error:', e);
+    return NextResponse.json({ error: 'Błąd serwera' }, { status: 500 });
   }
 }
 

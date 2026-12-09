@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser } from '@/lib/auth';
 import { AttendanceStatus } from '@/lib/types';
 
@@ -24,7 +24,7 @@ export async function POST(
     }
 
     const eventId = params.id;
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const event = db.events.find(e => e.id === eventId);
 
     if (!event) {
@@ -63,7 +63,7 @@ export async function POST(
       event.attendees.push(updatedRecord);
     }
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,

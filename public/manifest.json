@@ -1,12 +1,12 @@
 {
-  "name": "Angels ZTP Volleyball Team",
-  "short_name": "Angels ZTP",
-  "description": "Oficjalny system drużyny siatkarskiej Angels ZTP: terminarz, obecność, sparingi, liga, taktyka i składki.",
+  "name": "VolleyManagement",
+  "short_name": "VolleyManagement",
+  "description": "System zarządzania drużyną siatkarską: terminarz, obecność, sparingi, liga, taktyka i składki.",
   "start_url": "/",
   "id": "/",
   "display": "standalone",
-  "background_color": "#07090c",
-  "theme_color": "#07090c",
+  "background_color": "#f8fafc",
+  "theme_color": "#f8fafc",
   "orientation": "portrait-primary",
   "scope": "/",
   "lang": "pl-PL",
@@ -85,4 +85,3 @@
     }
   ]
 }
-

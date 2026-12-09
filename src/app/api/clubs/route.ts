@@ -25,7 +25,6 @@ export async function GET(req: NextRequest) {
     const { searchParams } = new URL(req.url);
     const requestedId = searchParams.get('id');
 
-    // Non-SuperAdmins cannot enumerate all client clubs on the platform
     if (!superAdmin) {
       if (!requestedId) {
         return NextResponse.json({ clubs: [], totalClubs: 0, isSuperAdmin: false });
@@ -177,7 +176,6 @@ export async function POST(req: NextRequest) {
 
     const normalizedEmail = String(ownerEmail).trim().toLowerCase();
 
-    // Ensure unique email across all clubs
     const allClubs = await listClubsAsync();
     for (const c of allClubs) {
       const cDb = await readDatabaseAsync(c.id);
@@ -200,9 +198,8 @@ export async function POST(req: NextRequest) {
       plan: plan ? (plan as ClubPlan) : 'FREE',
     });
 
-    // Initialize isolated database for the new club
     const clubDb = await readDatabaseAsync(newClub.id);
-    const passwordHash = bcrypt.hashSync(String(ownerPassword), 8);
+    const passwordHash = bcrypt.hashSync(String(ownerPassword), 10);
     const validPositions: PlayerPosition[] = [
       'Zarząd',
       'Sztab trenerski',
@@ -285,7 +282,6 @@ export async function PATCH(req: NextRequest) {
       return NextResponse.json({ error: 'Klub nie istnieje' }, { status: 404 });
     }
 
-    // Only SuperAdmin or the club's own KIEROWNIK can update club settings
     const isOwnManager = user.clubId === targetId && (user.role === 'KIEROWNIK' || Boolean(user.permissions?.isAdmin));
     if (!superAdmin && !isOwnManager) {
       return NextResponse.json({ error: 'Brak uprawnień do edycji ustawień klubu' }, { status: 403 });
@@ -305,7 +301,6 @@ export async function PATCH(req: NextRequest) {
     if (themeId) patch.themeId = themeId;
     if (regenerateInviteCode) patch.inviteCode = generateInviteCode(patch.name || existing.name);
 
-    // Only SuperAdmin can change plan or active status
     if (superAdmin) {
       if (plan) patch.plan = plan;
       if (typeof isActive === 'boolean' && targetId !== DEFAULT_CLUB_ID) {

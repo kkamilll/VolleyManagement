@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getServerUser } from '@/lib/auth';
-import { getSeasonArchiveById, restoreSeasonArchive, deleteSeasonArchive, readDatabase, writeDatabase } from '@/lib/db';
+import { getSeasonArchiveById, restoreSeasonArchive, deleteSeasonArchive, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 
 export async function GET(
   request: Request,
@@ -14,18 +14,18 @@ export async function GET(
 
     const resolvedParams = await Promise.resolve(params);
     const { id } = resolvedParams;
-    const season = getSeasonArchiveById(id);
+    const season = await getSeasonArchiveById(id);
     if (!season) {
       return NextResponse.json({ error: 'Zarchiwizowany sezon nie istnieje' }, { status: 404 });
     }
 
     return NextResponse.json({ season });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Błąd serwera' }, { status: 500 });
+  } catch (e) {
+    console.error('Seasons API error:', e);
+    return NextResponse.json({ error: 'Błąd serwera' }, { status: 500 });
   }
 }
 
-// POST: Actions on archive (e.g. { action: 'restore' })
 export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
@@ -46,7 +46,7 @@ export async function POST(
     const body = await request.json();
 
     if (body.action === 'restore') {
-      const ok = restoreSeasonArchive(id);
+      const ok = await restoreSeasonArchive(id);
       if (!ok) {
         return NextResponse.json({ error: 'Nie znaleziono archiwum do przywrócenia' }, { status: 404 });
       }
@@ -54,12 +54,12 @@ export async function POST(
     }
 
     return NextResponse.json({ error: 'Nieznana akcja' }, { status: 400 });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Błąd serwera' }, { status: 500 });
+  } catch (e) {
+    console.error('Seasons API error:', e);
+    return NextResponse.json({ error: 'Błąd serwera' }, { status: 500 });
   }
 }
 
-// PATCH: Rename archive
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
@@ -79,20 +79,20 @@ export async function PATCH(
       return NextResponse.json({ error: 'Podaj poprawną nazwę' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const item = (db.seasonsArchive || []).find(s => s.id === id);
     if (!item) return NextResponse.json({ error: 'Nie znaleziono archiwum' }, { status: 404 });
 
     item.name = name.trim();
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({ success: true, season: item });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Błąd serwera' }, { status: 500 });
+  } catch (e) {
+    console.error('Seasons API error:', e);
+    return NextResponse.json({ error: 'Błąd serwera' }, { status: 500 });
   }
 }
 
-// DELETE: Remove archive
 export async function DELETE(
   request: Request,
   { params }: { params: Promise<{ id: string }> | { id: string } }
@@ -107,12 +107,13 @@ export async function DELETE(
     const resolvedParams = await Promise.resolve(params);
     const { id } = resolvedParams;
 
-    const ok = deleteSeasonArchive(id);
+    const ok = await deleteSeasonArchive(id);
     if (!ok) return NextResponse.json({ error: 'Nie znaleziono archiwum do usunięcia' }, { status: 404 });
 
     return NextResponse.json({ success: true, message: 'Archiwum zostało usunięte' });
-  } catch (e: any) {
-    return NextResponse.json({ error: e.message || 'Błąd serwera' }, { status: 500 });
+  } catch (e) {
+    console.error('Seasons API error:', e);
+    return NextResponse.json({ error: 'Błąd serwera' }, { status: 500 });
   }
 }
 

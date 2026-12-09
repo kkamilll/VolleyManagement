@@ -19,9 +19,7 @@ import {
   Volleyball,
   RefreshCw,
   Search,
-  MapPin,
   KeyRound,
-  Activity,
   Megaphone,
   Download,
   Edit3,
@@ -71,11 +69,9 @@ export default function SuperAdminPage() {
   const [loading, setLoading] = useState(true);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  // Search & Filter
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'ALL' | 'ACTIVE' | 'SUSPENDED'>('ALL');
 
-  // Create client club modal
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newName, setNewName] = useState('');
   const [newCity, setNewCity] = useState('');
@@ -88,21 +84,18 @@ export default function SuperAdminPage() {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
 
-  // Feedback toast banner
   const [statusMessage, setStatusMessage] = useState<string | null>(null);
   const showToast = (msg: string) => {
     setStatusMessage(msg);
     setTimeout(() => setStatusMessage(null), 3500);
   };
 
-  // Global Broadcast Modal
   const [showBroadcastModal, setShowBroadcastModal] = useState(false);
   const [broadcastTitle, setBroadcastTitle] = useState('');
   const [broadcastContent, setBroadcastContent] = useState('');
   const [broadcastPriority, setBroadcastPriority] = useState<'NORMALNY' | 'WAZNY' | 'PILNY'>('WAZNY');
   const [sendingBroadcast, setSendingBroadcast] = useState(false);
 
-  // Edit Club & Reset Password Modal
   const [editingClub, setEditingClub] = useState<EnrichedClub | null>(null);
   const [editName, setEditName] = useState('');
   const [editCity, setEditCity] = useState('');
@@ -111,7 +104,6 @@ export default function SuperAdminPage() {
   const [editThemeId, setEditThemeId] = useState<ClubTheme['id']>('navy-gold');
   const [savingEdit, setSavingEdit] = useState(false);
 
-  // Reset Manager Password inside Edit Modal
   const [resetEmail, setResetEmail] = useState('');
   const [resetPassword, setResetPassword] = useState('');
   const [resetConfirmPassword, setResetConfirmPassword] = useState('');
@@ -418,14 +410,12 @@ export default function SuperAdminPage() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-7 pb-24 space-y-6">
-      {/* Header & KPI Strip */}
       <section className="rounded-3xl bg-white border border-slate-200 shadow-sm overflow-hidden">
-        <div className="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-amber-500 to-emerald-500" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-slate-900 via-amber-500 to-slate-900" />
         <div className="p-5 sm:p-7 space-y-6">
-          {/* Top Row */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div className="flex items-start sm:items-center gap-3.5">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+              <div className="w-12 h-12 rounded-2xl bg-slate-900 text-white flex items-center justify-center shrink-0 shadow-sm">
                 <Crown className="w-6 h-6" />
               </div>
               <div>
@@ -467,7 +457,7 @@ export default function SuperAdminPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(true)}
-                className="col-span-2 sm:col-span-1 h-10 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap active:scale-95"
+                className="col-span-2 sm:col-span-1 h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap active:scale-95"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
                 <span>Nowy Klub</span>
@@ -475,17 +465,16 @@ export default function SuperAdminPage() {
             </div>
           </div>
 
-          {/* Integrated High-Contrast KPI Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
-            <div className="rounded-2xl bg-indigo-50/70 border border-indigo-200/80 p-3.5 flex items-center justify-between">
+            <div className="rounded-2xl bg-sky-50/70 border border-sky-200/80 p-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-black uppercase tracking-wider text-indigo-700">Kluby</div>
+                <div className="text-[11px] font-black uppercase tracking-wider text-sky-700">Kluby</div>
                 <div className="text-2xl font-black font-mono text-slate-900 mt-0.5">{clubs.length}</div>
-                <div className="text-[10px] font-semibold text-indigo-700/80 mt-0.5">
+                <div className="text-[10px] font-semibold text-sky-700/80 mt-0.5">
                   {activeCount} aktywnych • {suspendedCount} zaw.
                 </div>
               </div>
-              <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-xs shrink-0">
                 <Building2 className="w-5 h-5" />
               </div>
             </div>
@@ -532,7 +521,6 @@ export default function SuperAdminPage() {
         </div>
       </section>
 
-      {/* Toast feedback */}
       {statusMessage && (
         <div className="p-3.5 rounded-2xl bg-slate-900 text-amber-300 border border-slate-800 text-xs font-bold flex items-center justify-between gap-2 shadow-md">
           <span>✓ {statusMessage}</span>
@@ -542,7 +530,6 @@ export default function SuperAdminPage() {
         </div>
       )}
 
-      {/* 2. FILTER & SEARCH TOOLBAR */}
       <div className="bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 h-10 bg-slate-100 border border-slate-200 rounded-xl w-full sm:w-auto">
           {[
@@ -576,7 +563,6 @@ export default function SuperAdminPage() {
         </div>
       </div>
 
-      {/* 3. CLUBS COMMAND TABLE (DESKTOP) + CARDS (MOBILE) */}
       {loading ? (
         <div className="p-10 text-center text-sm text-slate-500 bg-white border border-slate-200 rounded-3xl">
           Ładowanie listy klubów...
@@ -588,7 +574,6 @@ export default function SuperAdminPage() {
         </div>
       ) : (
         <>
-          {/* DESKTOP TABLE */}
           <div className="hidden xl:block bg-white border border-slate-200 rounded-3xl shadow-xs overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -612,7 +597,6 @@ export default function SuperAdminPage() {
                       key={c.id}
                       className={`transition hover:bg-slate-50/80 ${!c.isActive ? 'opacity-60' : ''}`}
                     >
-                      {/* Club */}
                       <td className="py-3 px-3.5">
                         <div className="flex items-center gap-2.5">
                           <div className={`w-9 h-9 rounded-xl ${t.badgeBgClass} ${t.badgeTextClass} flex items-center justify-center shrink-0 overflow-hidden border border-slate-200 shadow-2xs`}>
@@ -636,7 +620,6 @@ export default function SuperAdminPage() {
                         </div>
                       </td>
 
-                      {/* Club Managers */}
                       <td className="py-3 px-2.5">
                         <div className="space-y-1">
                           {managersList.map((m, idx) => (
@@ -648,7 +631,6 @@ export default function SuperAdminPage() {
                         </div>
                       </td>
 
-                      {/* Invite Code */}
                       <td className="py-3 px-2.5 whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <button
@@ -675,7 +657,6 @@ export default function SuperAdminPage() {
                         </div>
                       </td>
 
-                      {/* Stats */}
                       <td className="py-3 px-2.5 text-center whitespace-nowrap">
                         <div className="inline-flex flex-col items-center gap-1">
                           <div className="inline-flex items-center gap-2 font-mono text-[11px]">
@@ -698,7 +679,6 @@ export default function SuperAdminPage() {
                         </div>
                       </td>
 
-                      {/* Status */}
                       <td className="py-3 px-2.5 whitespace-nowrap">
                         <span
                           className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${c.isActive
@@ -711,13 +691,12 @@ export default function SuperAdminPage() {
                         </span>
                       </td>
 
-                      {/* Actions */}
                       <td className="py-3 px-3.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1">
                           <button
                             type="button"
                             onClick={() => setDetailsClub(c)}
-                            className="w-7 h-7 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 flex items-center justify-center cursor-pointer transition"
+                            className="w-7 h-7 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center cursor-pointer transition"
                             title="Podgląd szczegółów klubu i listy użytkowników"
                           >
                             <Eye className="w-3.5 h-3.5" />
@@ -775,7 +754,6 @@ export default function SuperAdminPage() {
             </table>
           </div>
 
-          {/* MOBILE / TABLET CARDS */}
           <div className="xl:hidden space-y-3">
             {filteredClubs.map((c) => {
               const t = getClubTheme(c.themeId);
@@ -889,13 +867,12 @@ export default function SuperAdminPage() {
         </>
       )}
 
-      {/* 4. CREATE CLIENT CLUB MODAL */}
       {showCreateModal && (
         <div className="fixed inset-0 z-60 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl overflow-hidden">
             <div className="bg-slate-50 text-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center">
                   <Building2 className="w-4 h-4" />
                 </div>
                 <h2 className="text-base font-black uppercase tracking-tight font-athletic">
@@ -1034,7 +1011,6 @@ export default function SuperAdminPage() {
         </div>
       )}
 
-      {/* 5. GLOBAL BROADCAST MODAL (OGŁOSZENIE DO WSZYSTKICH KLUBÓW) */}
       {showBroadcastModal && (
         <div className="fixed inset-0 z-60 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg overflow-hidden shadow-2xl">
@@ -1125,13 +1101,12 @@ export default function SuperAdminPage() {
         </div>
       )}
 
-      {/* 6. EDIT CLUB & RESET MANAGER PASSWORD MODAL */}
       {editingClub && (
         <div className="fixed inset-0 z-60 bg-slate-950/65 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg max-h-[90vh] overflow-y-auto shadow-2xl overflow-hidden">
             <div className="bg-slate-50 text-slate-900 px-6 py-4 flex items-center justify-between border-b border-slate-200">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-indigo-600 text-white flex items-center justify-center">
+                <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center">
                   <Edit3 className="w-4 h-4" />
                 </div>
                 <h2 className="text-base font-black uppercase tracking-tight font-athletic">
@@ -1148,7 +1123,6 @@ export default function SuperAdminPage() {
             </div>
 
             <div className="p-6 space-y-6">
-              {/* Club branding & settings */}
               <form onSubmit={handleSaveClubEdit} className="space-y-3.5">
                 <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">
                   Dane &amp; Wygląd Klubu
@@ -1241,7 +1215,6 @@ export default function SuperAdminPage() {
                 </button>
               </form>
 
-              {/* Reset Manager Password */}
               <div className="pt-5 border-t border-slate-200 space-y-2.5">
                 <div className="text-[11px] font-black uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5" />
@@ -1287,14 +1260,13 @@ export default function SuperAdminPage() {
         </div>
       )}
 
-      {/* CLUB DETAILS MODAL */}
       {detailsClub && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <div>
                 <h2 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
-                  <Building2 className="w-4 h-4 text-indigo-600" />
+                  <Building2 className="w-4 h-4 text-sky-600" />
                   <span>{detailsClub.name}</span>
                 </h2>
                 <p className="text-[11px] font-mono text-slate-500 mt-0.5">
@@ -1311,7 +1283,6 @@ export default function SuperAdminPage() {
             </div>
 
             <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
-              {/* Metrics Grid */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="text-[10px] font-black uppercase text-slate-500">Kadra</div>
@@ -1335,7 +1306,6 @@ export default function SuperAdminPage() {
                 </div>
               </div>
 
-              {/* Meta & Finance Row */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
                   <div className="text-[10px] font-black uppercase text-emerald-700">Składki opłacone</div>
@@ -1357,7 +1327,6 @@ export default function SuperAdminPage() {
                 </div>
               </div>
 
-              {/* Members Roster */}
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
                   <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
@@ -1380,7 +1349,7 @@ export default function SuperAdminPage() {
                       onClick={() => {
                         switchClub(detailsClub.id);
                       }}
-                      className="h-8 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
+                      className="h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Wejdź do klubu</span>

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
 import { PaymentMethod } from '@/lib/types';
 
@@ -22,14 +22,13 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Brak ID płatności' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const payment = db.payments.find(p => p.id === paymentId);
 
     if (!payment) {
       return NextResponse.json({ error: 'Płatność nie została znaleziona' }, { status: 404 });
     }
 
-    // Check permissions: either own payment or Manager/Captain
     const isOwner = payment.userId === user.id;
     const canManage = hasPermission(user, 'canManageFees');
     if (!isOwner && !canManage) {
@@ -55,7 +54,6 @@ export async function POST(request: Request) {
     const originalFeeAmount = payment.baseAmount || payment.amount;
     const requestedAmount = customAmount !== undefined && Number(customAmount) > 0 ? Number(customAmount) : originalFeeAmount;
 
-    // Bezpieczeństwo: Zwykły zawodnik nie może samowolnie zaniżyć kwoty składki
     if (!canManage && requestedAmount < originalFeeAmount) {
       return NextResponse.json({ 
         error: `Kwota wpłaty (${requestedAmount} zł) nie może być niższa niż wymagana składka (${originalFeeAmount} zł). Skontaktuj się ze sztabem w celu indywidualnego rozliczenia.` 
@@ -80,7 +78,7 @@ export async function POST(request: Request) {
       payment.note = note;
     }
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,

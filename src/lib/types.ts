@@ -54,6 +54,7 @@ export interface User {
   status?: 'Aktywny' | 'Kontuzjowany' | 'Nieobecny';
   stats?: PlayerStats;
   passwordHash?: string;
+  passwordChangedAt?: string;
   createdAt: string;
   permissions?: UserPermissions;
 }
@@ -195,7 +196,6 @@ export interface EventItem {
   updatedAt?: string;
 }
 
-// VolleyStation League Stats Types
 export interface VolleyStationPlayerStat {
   number: number;
   name: string;

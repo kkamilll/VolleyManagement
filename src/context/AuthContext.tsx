@@ -1,13 +1,19 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { User, Role } from '@/lib/types';
+import { User } from '@/lib/types';
+
+export interface AuthResult {
+  ok: boolean;
+  error?: string;
+  redirectTo?: string;
+}
 
 interface AuthContextType {
   user: User | null;
   loading: boolean;
-  login: (email: string, password?: string) => Promise<boolean>;
-  register: (data: any) => Promise<boolean>;
+  login: (email: string, password?: string) => Promise<AuthResult>;
+  register: (data: any) => Promise<AuthResult>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
 }
@@ -15,8 +21,8 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType>({
   user: null,
   loading: true,
-  login: async () => false,
-  register: async () => false,
+  login: async () => ({ ok: false }),
+  register: async () => ({ ok: false }),
   logout: async () => {},
   refreshUser: async () => {},
 });
@@ -70,7 +76,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     refreshUser();
   }, []);
 
-  const login = async (email: string, password?: string): Promise<boolean> => {
+  const login = async (email: string, password?: string): Promise<AuthResult> => {
     try {
       const res = await fetch('/api/auth/login', {
         method: 'POST',
@@ -83,15 +89,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (typeof window !== 'undefined') {
           localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(data.user));
         }
-        return true;
+        return { ok: true, redirectTo: data.redirectTo };
       }
-      return false;
+      return { ok: false, error: data?.error };
     } catch {
-      return false;
+      return { ok: false, error: 'Brak połączenia z serwerem. Spróbuj ponownie.' };
     }
   };
 
-  const register = async (formData: any): Promise<boolean> => {
+  const register = async (formData: any): Promise<AuthResult> => {
     try {
       const res = await fetch('/api/auth/register', {
         method: 'POST',
@@ -104,11 +110,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         if (typeof window !== 'undefined') {
           localStorage.setItem(AUTH_CACHE_KEY, JSON.stringify(data.user));
         }
-        return true;
+        return { ok: true, redirectTo: data.redirectTo };
       }
-      return false;
+      return { ok: false, error: data?.error };
     } catch {
-      return false;
+      return { ok: false, error: 'Brak połączenia z serwerem. Spróbuj ponownie.' };
     }
   };
 

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
 import { Fee, FeePayment, FeeType } from '@/lib/types';
 
@@ -15,7 +15,6 @@ export async function GET(request: Request) {
     (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
   );
 
-  // Financial summary
   let totalCollected = 0;
   let totalPending = 0;
   let totalOverdue = 0;
@@ -52,7 +51,6 @@ export async function GET(request: Request) {
   const netBalance = totalRevenues - totalExpenses;
   const treasuryBalance = totalOverpayments + totalIncomes - totalExpenses;
 
-  // Filter or augment for current user
   let userPayments: FeePayment[] = [];
   let userOverpayments = 0;
   if (user) {
@@ -115,7 +113,7 @@ export async function POST(request: Request) {
       if (!title || !amount) {
         return NextResponse.json({ error: 'Podaj cel / źródło oraz kwotę transakcji' }, { status: 400 });
       }
-      const db = readDatabase();
+      const db = await readDatabaseAsync();
       if (!db.treasuryExpenses) db.treasuryExpenses = [];
       const newTransaction = {
         id: `tex_${Date.now()}`,
@@ -128,7 +126,7 @@ export async function POST(request: Request) {
         createdByName: `${user.name} (${user.role === 'KIEROWNIK' ? 'Kierownik' : user.isCaptain ? 'Kapitan' : user.role === 'TRENER' ? 'Trener' : 'Zarząd'})`
       };
       db.treasuryExpenses.unshift(newTransaction);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({
         success: true,
         transaction: newTransaction,
@@ -147,7 +145,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Uzupełnij tytuł, kwotę oraz termin płatności' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const newFee: Fee = {
       id: `fee_${Date.now()}`,
       title: title.trim(),
@@ -162,7 +160,6 @@ export async function POST(request: Request) {
 
     db.fees.push(newFee);
 
-    // Automatically create payment records for all players
     const players = db.users.filter(u => u.role === 'ZAWODNIK');
     players.forEach(player => {
       const payment: FeePayment = {
@@ -177,7 +174,7 @@ export async function POST(request: Request) {
       db.payments.push(payment);
     });
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,
@@ -206,22 +203,21 @@ export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const transactionId = searchParams.get('transactionId');
     if (transactionId) {
-      const db = readDatabase();
+      const db = await readDatabaseAsync();
       if (db.treasuryExpenses) {
         db.treasuryExpenses = db.treasuryExpenses.filter(t => t.id !== transactionId);
-        writeDatabase(db);
+        await writeDatabaseAsync(db);
       }
       return NextResponse.json({ success: true, message: 'Wpis z księgi wydatków/przychodów został usunięty' });
     }
 
     const paymentId = searchParams.get('paymentId');
     if (paymentId) {
-      const db = readDatabase();
+      const db = await readDatabaseAsync();
       const payment = db.payments.find(p => p.id === paymentId);
       if (!payment) {
         return NextResponse.json({ error: 'Nie znaleziono płatności' }, { status: 404 });
       }
-      // Revert status to OCZEKUJE and clean up payment fields
       payment.status = 'OCZEKUJE';
       delete payment.paidAt;
       delete payment.paymentMethod;
@@ -232,7 +228,7 @@ export async function DELETE(request: Request) {
       if (payment.baseAmount) {
         payment.amount = payment.baseAmount;
       }
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, message: `Status wpłaty dla zawodnika ${payment.userName} został cofnięty (oczekuje na wpłatę).` });
     }
 
@@ -241,10 +237,10 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Brak ID składki, wpłaty lub transakcji' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     db.fees = db.fees.filter(f => f.id !== id);
     db.payments = db.payments.filter(p => p.feeId !== id);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({ success: true, message: 'Składka oraz powiązane płatności zostały usunięte' });
   } catch (error) {

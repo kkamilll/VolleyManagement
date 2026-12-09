@@ -1,27 +1,23 @@
 'use client';
 
 import React, { useState } from 'react';
+import { isOwnTeam, getOwnTeamLogo } from './own-team';
 
 export function normalizeTeamName(name?: string): string {
   if (!name) return '';
   return name.trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
-export function isAngelsTeam(name?: string): boolean {
-  if (!name) return false;
-  const n = name.toLowerCase();
-  return n.includes('angels') || n.includes('ztp');
-}
-
 export function getTeamCrestUrl(teamName?: string, crestsMap?: Record<string, string>): string | null {
   if (!teamName) return null;
-  if (isAngelsTeam(teamName)) return '/logo.jpg';
+  if (isOwnTeam(teamName)) {
+    const ownLogo = getOwnTeamLogo();
+    if (ownLogo) return ownLogo;
+  }
   if (!crestsMap) return null;
 
-  // 1. Direct match
   if (crestsMap[teamName]) return crestsMap[teamName];
 
-  // 2. Normalized match
   const norm = normalizeTeamName(teamName);
   for (const [key, val] of Object.entries(crestsMap)) {
     if (normalizeTeamName(key) === norm) {
@@ -45,7 +41,7 @@ export function getTeamInitials(teamName?: string): string {
 // Consistent athletic team gradient based on team name
 export function getTeamColorGradient(teamName?: string): string {
   if (!teamName) return 'from-slate-700 to-slate-900 text-white';
-  if (isAngelsTeam(teamName)) return 'from-sky-600 to-blue-700 text-white';
+  if (isOwnTeam(teamName)) return 'from-sky-600 to-blue-700 text-white';
   
   const colors = [
     'from-amber-500 to-orange-600 text-slate-950',

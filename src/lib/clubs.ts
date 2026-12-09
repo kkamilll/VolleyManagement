@@ -37,8 +37,6 @@ const DEFAULT_CLUB: Club = {
 };
 
 let clubsMemoryCache: Club[] | null = null;
-let clubsCacheFetchedAt = 0;
-const CLUBS_CACHE_TTL_MS = 10_000;
 const MONGO_CLUBS_DOC_ID = 'clubs_registry';
 
 function ensureDefaultClub(clubs: Club[]): Club[] {
@@ -97,7 +95,6 @@ export async function listClubsAsync(): Promise<Club[]> {
         if (doc && Array.isArray(doc.clubs) && doc.clubs.length > 0) {
           const normalized = ensureDefaultClub(doc.clubs as Club[]);
           clubsMemoryCache = normalized;
-          clubsCacheFetchedAt = Date.now();
           return normalized;
         }
         // Seed MongoDB from local clubs.json on first run
@@ -108,7 +105,6 @@ export async function listClubsAsync(): Promise<Club[]> {
           { upsert: true }
         );
         clubsMemoryCache = localClubs;
-        clubsCacheFetchedAt = Date.now();
         return localClubs;
       }
     } catch (err) {
@@ -121,7 +117,6 @@ export async function listClubsAsync(): Promise<Club[]> {
 export async function saveClubsAsync(clubs: Club[]): Promise<void> {
   const normalized = ensureDefaultClub(clubs);
   clubsMemoryCache = normalized;
-  clubsCacheFetchedAt = Date.now();
 
   if (isMongoConfigured()) {
     try {
@@ -149,7 +144,6 @@ export async function saveClubsAsync(clubs: Club[]): Promise<void> {
 export function saveClubs(clubs: Club[]): void {
   const normalized = ensureDefaultClub(clubs);
   clubsMemoryCache = normalized;
-  clubsCacheFetchedAt = Date.now();
   ensureClubsRegistryDir();
   try {
     fs.writeFileSync(CLUBS_FILE, JSON.stringify(normalized, null, 2), 'utf-8');
@@ -172,12 +166,6 @@ export async function getClubByIdAsync(clubId?: string | null): Promise<Club | u
   const clubs = await listClubsAsync();
   if (!clubId) return clubs.find((c) => c.id === DEFAULT_CLUB_ID);
   return clubs.find((c) => c.id === clubId);
-}
-
-export function getClubByInviteCode(code: string): Club | undefined {
-  const normalized = code.trim().toUpperCase();
-  if (!normalized) return undefined;
-  return listClubs().find((c) => c.inviteCode.toUpperCase() === normalized && c.isActive);
 }
 
 export async function getClubByInviteCodeAsync(code: string): Promise<Club | undefined> {
@@ -268,40 +256,6 @@ export function getEmptyClubDatabase(): AppDatabase {
   };
 }
 
-export function createClubRecord(input: {
-  name: string;
-  city: string;
-  leagueName?: string;
-  logoUrl?: string;
-  themeId?: ClubTheme['id'];
-  ownerName: string;
-  ownerEmail: string;
-  plan?: ClubPlan;
-}): Club {
-  const clubs = listClubs();
-  const id = generateClubSlug(input.name);
-  const club: Club = {
-    id,
-    name: input.name.trim(),
-    shortName: input.name.trim().toUpperCase().slice(0, 22),
-    subtitle: input.city?.trim() ? `${input.city.trim().toUpperCase()}` : 'VOLLEYBALL CLUB',
-    city: input.city?.trim() || 'Polska',
-    leagueName: input.leagueName?.trim() || 'Liga Amatorska',
-    logoUrl: input.logoUrl?.trim() || '',
-    themeId: input.themeId || 'navy-gold',
-    inviteCode: generateInviteCode(input.name),
-    ownerName: input.ownerName.trim(),
-    ownerEmail: input.ownerEmail.trim().toLowerCase(),
-    plan: input.plan || 'FREE',
-    isActive: true,
-    createdAt: new Date().toISOString(),
-  };
-
-  clubs.push(club);
-  saveClubs(clubs);
-  return club;
-}
-
 export async function createClubRecordAsync(input: {
   name: string;
   city: string;
@@ -336,15 +290,6 @@ export async function createClubRecordAsync(input: {
   return club;
 }
 
-export function updateClubRecord(clubId: string, patch: Partial<Omit<Club, 'id' | 'createdAt'>>): Club | null {
-  const clubs = listClubs();
-  const idx = clubs.findIndex((c) => c.id === clubId);
-  if (idx === -1) return null;
-  clubs[idx] = { ...clubs[idx], ...patch };
-  saveClubs(clubs);
-  return clubs[idx];
-}
-
 export async function updateClubRecordAsync(
   clubId: string,
   patch: Partial<Omit<Club, 'id' | 'createdAt'>>
@@ -355,22 +300,6 @@ export async function updateClubRecordAsync(
   clubs[idx] = { ...clubs[idx], ...patch };
   await saveClubsAsync(clubs);
   return clubs[idx];
-}
-
-export function deleteClubRecord(clubId: string): boolean {
-  if (clubId === DEFAULT_CLUB_ID) return false;
-  const clubs = listClubs();
-  const next = clubs.filter((c) => c.id !== clubId);
-  if (next.length === clubs.length) return false;
-  saveClubs(next);
-  try {
-    const safeId = clubId.replace(/[^a-z0-9-_]/gi, '');
-    const dir = path.join(CLUBS_DATA_DIR, safeId);
-    if (fs.existsSync(dir)) {
-      fs.rmSync(dir, { recursive: true, force: true });
-    }
-  } catch {}
-  return true;
 }
 
 export async function deleteClubRecordAsync(clubId: string): Promise<boolean> {

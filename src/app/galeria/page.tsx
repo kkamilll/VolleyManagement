@@ -1,9 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
-import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { useSeasonArchive } from '@/lib/season-archive-context';
 import {
   Camera,
   Image as ImageIcon,
@@ -12,27 +10,20 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-  Filter,
-  Calendar,
   Volleyball,
-  Trophy,
-  Swords,
   Search,
   Download,
-  Share2,
-  ExternalLink,
-  Shield,
   CheckCircle2,
   AlertCircle,
   Upload,
-  Layers,
-  Sparkles
+  Layers
 } from 'lucide-react';
 import { LeaguePhoto, MatchResult, EventItem } from '@/lib/types';
+import { getOwnTeamName } from '@/lib/own-team';
+import { safeUrl } from '@/lib/safe-url';
 
 function GaleriaContent() {
   const { user } = useAuth();
-  const { isArchiveMode, activeSeason } = useSeasonArchive();
 
   const [photos, setPhotos] = useState<LeaguePhoto[]>([]);
   const [matches, setMatches] = useState<MatchResult[]>([]);
@@ -41,10 +32,8 @@ function GaleriaContent() {
   const [categoryFilter, setCategoryFilter] = useState<'ALL' | 'MECZ' | 'SPARING' | 'TURNIEJ' | 'INNE'>('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  // Lightbox modal state
   const [selectedPhotoIndex, setSelectedPhotoIndex] = useState<number | null>(null);
 
-  // Add Photos / Album modal state
   const [showAddModal, setShowAddModal] = useState(false);
   const [photoSeriesList, setPhotoSeriesList] = useState<{ url: string; caption?: string }[]>([]);
   const [albumTitle, setAlbumTitle] = useState('');
@@ -112,7 +101,6 @@ function GaleriaContent() {
     });
   }, [photos, categoryFilter, searchQuery]);
 
-  // Client-side image resize and optimization
   const processPhotoFiles = async (files: FileList | File[]) => {
     if (!files || files.length === 0) return;
     setProcessingPhotos(true);
@@ -289,7 +277,6 @@ function GaleriaContent() {
     }
   };
 
-  // Keyboard navigation for lightbox
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (selectedPhotoIndex === null) return;
@@ -303,7 +290,6 @@ function GaleriaContent() {
 
   return (
     <div className="w-full min-h-screen text-slate-800 pb-28 pt-5 sm:pt-8 px-3 sm:px-6 lg:px-10 xl:px-12 max-w-[2000px] mx-auto space-y-6">
-      {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
@@ -327,9 +313,7 @@ function GaleriaContent() {
         )}
       </div>
 
-      {/* Filter Tabs & Search */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        {/* Category Chips - spójny pasek segmentowy h-10 */}
         <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs flex-1">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
             {[
@@ -363,7 +347,6 @@ function GaleriaContent() {
           </div>
         </div>
 
-        {/* Search */}
         <div className="relative w-full lg:w-64 shrink-0">
           <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -376,7 +359,6 @@ function GaleriaContent() {
         </div>
       </div>
 
-      {/* Loading state */}
       {loading ? (
         <div className="py-20 text-center text-slate-500 space-y-3">
           <div className="w-8 h-8 border-2 border-sky-400 border-t-transparent rounded-full animate-spin mx-auto" />
@@ -424,7 +406,6 @@ function GaleriaContent() {
                   }}
                 />
 
-                {/* Badge Category & Album */}
                 <div className="absolute top-2 left-2 flex flex-col gap-1 items-start max-w-[calc(100%-3rem)]">
                   <span className="px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-black/75 backdrop-blur-md text-amber-300 border border-white/20">
                     {photo.category === 'MECZ'
@@ -443,7 +424,6 @@ function GaleriaContent() {
                   )}
                 </div>
 
-                {/* Delete button (always reachable on touch screens, hover on desktop) */}
                 {canManage && (
                   <button
                     onClick={(e) => handleDeletePhoto(photo.id, e)}
@@ -455,7 +435,6 @@ function GaleriaContent() {
                 )}
               </div>
 
-              {/* Photo Caption / Details */}
               <div className="p-3 space-y-1">
                 <h4 className="text-xs sm:text-sm font-black text-slate-900 truncate">{photo.title}</h4>
                 {photo.matchName && (
@@ -477,13 +456,11 @@ function GaleriaContent() {
         </div>
       )}
 
-      {/* Lightbox Modal */}
       {currentPhoto && (
         <div
           className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex flex-col justify-between p-3 sm:p-6 animate-fadeIn"
           onClick={() => setSelectedPhotoIndex(null)}
         >
-          {/* Top Bar */}
           <div className="flex items-center justify-between gap-2 text-white pb-3 border-b border-white/20" onClick={(e) => e.stopPropagation()}>
             <div className="flex items-center gap-2.5 min-w-0 flex-1">
               <span className="px-2.5 py-1 rounded-lg bg-amber-400/20 text-amber-300 border border-amber-400/40 text-xs font-mono font-bold shadow-xs shrink-0">
@@ -500,7 +477,7 @@ function GaleriaContent() {
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
               <a
-                href={currentPhoto.url}
+                href={safeUrl(currentPhoto.url)}
                 target="_blank"
                 rel="noreferrer"
                 download
@@ -519,7 +496,6 @@ function GaleriaContent() {
             </div>
           </div>
 
-          {/* Main Photo View with Prev / Next */}
           <div className="relative flex-1 flex items-center justify-center my-3" onClick={(e) => e.stopPropagation()}>
             {selectedPhotoIndex! > 0 && (
               <button
@@ -548,7 +524,6 @@ function GaleriaContent() {
             )}
           </div>
 
-          {/* Bottom Bar: Caption & Meta */}
           <div className="bg-slate-900/90 border border-white/20 rounded-2xl p-3 sm:p-4 text-xs space-y-1 max-w-3xl mx-auto w-full backdrop-blur-md shadow-2xl text-white" onClick={(e) => e.stopPropagation()}>
             {currentPhoto.caption && <p className="text-slate-100 font-medium">{currentPhoto.caption}</p>}
             <div className="flex flex-wrap items-center justify-between text-[11px] text-slate-400 pt-1 border-t border-white/10">
@@ -559,7 +534,6 @@ function GaleriaContent() {
         </div>
       )}
 
-      {/* MODAL: DODAJ ALBUM / SERIĘ ZDJĘĆ Z MECZU (DRAG & DROP, MULTI-UPLOAD) */}
       {showAddModal && (
         <div
           className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 animate-fadeIn"
@@ -596,7 +570,6 @@ function GaleriaContent() {
             )}
 
             <form onSubmit={handleSaveAlbum} className="space-y-4">
-              {/* Tytuł albumu & Kategoria */}
               <div className="space-y-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -612,7 +585,6 @@ function GaleriaContent() {
                   />
                 </div>
 
-                {/* Typ wydarzenia */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">Kategoria wydarzenia *</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -638,7 +610,6 @@ function GaleriaContent() {
                   </div>
                 </div>
 
-                {/* Powiąż z meczem z terminarza */}
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
                     Powiąż z meczem / rywalem (opcjonalnie)
@@ -652,7 +623,7 @@ function GaleriaContent() {
                         const matchedMatch = matches.find(m => m.id === selId);
                         const matchedEvt = events.find(ev => ev.id === selId);
                         if (matchedMatch) {
-                          const mTitle = `Angels ZTP vs ${matchedMatch.opponent}`;
+                          const mTitle = `${getOwnTeamName()} vs ${matchedMatch.opponent}`;
                           setPhotoMatch(mTitle);
                           if (!albumTitle) setAlbumTitle(`Fotorelacja: ${mTitle}`);
                         } else if (matchedEvt) {
@@ -668,7 +639,7 @@ function GaleriaContent() {
                       <optgroup label="🏐 Mecze z terminarza">
                         {matches.map(m => (
                           <option key={m.id} value={m.id}>
-                            {m.date.slice(0, 10)} — {m.matchType || 'Mecz'}: Angels vs {m.opponent}
+                            {m.date.slice(0, 10)} — {m.matchType || 'Mecz'}: {getOwnTeamName()} vs {m.opponent}
                           </option>
                         ))}
                       </optgroup>
@@ -686,7 +657,6 @@ function GaleriaContent() {
                 </div>
               </div>
 
-              {/* DRAG & DROP MULTI-PHOTO UPLOAD ZONE */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -774,7 +744,6 @@ function GaleriaContent() {
                   )}
                 </div>
 
-                {/* Miniatury wczytanych zdjęć w serii */}
                 {photoSeriesList.length > 0 && (
                   <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 mb-3">
                     <div className="flex items-center justify-between text-xs">
@@ -810,7 +779,6 @@ function GaleriaContent() {
                   </div>
                 )}
 
-                {/* Alternatywa: wklejenie linków URL */}
                 <div className="space-y-1">
                   <div className="flex items-center justify-between text-[11px] text-slate-500">
                     <span>LUB wklej linki do zdjęć (np. z Imgur / Google):</span>

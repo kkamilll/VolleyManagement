@@ -3,12 +3,11 @@
 import React, { Suspense } from 'react';
 import Link from 'next/link';
 import { TrainingPlannerContent } from '@/components/TrainingPlanner';
-import { Volleyball, Compass, Calendar, Target, Plus, Flame } from 'lucide-react';
+import { Volleyball, Compass, Calendar,  } from 'lucide-react';
 
 function TreningPageInner() {
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-8 pb-24 md:pb-16 space-y-6 sm:space-y-8">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0 shadow-sm">
@@ -23,7 +22,6 @@ function TreningPageInner() {
           </div>
         </div>
 
-        {/* Quick Nav shortcuts */}
         <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
           <Link
             href="/taktyka"
@@ -42,7 +40,6 @@ function TreningPageInner() {
         </div>
       </div>
 
-      {/* Main Training Planner Content in TRAININGS mode */}
       <TrainingPlannerContent mode="TRAININGS" hideHeader={true} />
     </div>
   );

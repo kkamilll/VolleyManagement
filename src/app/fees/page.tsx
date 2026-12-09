@@ -16,19 +16,12 @@ import {
   Trash2, 
   RotateCcw,
   Settings,
-  Crown,
   Printer,
   Coins,
-  ShieldCheck,
   TrendingUp,
-  Package,
-  Layers,
-  ArrowRight,
-  Flame,
   X,
   Download,
   BellRing,
-  Share2,
   Search,
   Filter,
   ChevronDown,
@@ -36,15 +29,13 @@ import {
   ChevronRight,
   FileSpreadsheet,
   Check,
-  ExternalLink,
   ArrowUpRight,
   ArrowDownRight,
   Wallet,
-  DollarSign,
-  Calendar,
   AlertCircle
 } from 'lucide-react';
-import { Fee, FeePayment, User, PaymentMethod, PaymentStatus, TreasuryExpense } from '@/lib/types';
+import { Fee, FeePayment, User, PaymentMethod, TreasuryExpense } from '@/lib/types';
+import { getOwnTeamName } from '@/lib/own-team';
 
 function FeesContent() {
   const { user } = useAuth();
@@ -55,12 +46,11 @@ function FeesContent() {
   const [fees, setFees] = useState<Fee[]>([]);
   const [payments, setPayments] = useState<FeePayment[]>([]);
   const [userPayments, setUserPayments] = useState<FeePayment[]>([]);
-  const [players, setPlayers] = useState<User[]>([]);
+  const [, setPlayers] = useState<User[]>([]);
   const [summary, setSummary] = useState<any>(null);
   const [treasury, setTreasury] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
-  // Modal states
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showManageFeesModal, setShowManageFeesModal] = useState(false);
   const [showExpenseModal, setShowExpenseModal] = useState(false);
@@ -69,7 +59,6 @@ function FeesContent() {
   const [receiptModalOpen, setReceiptModalOpen] = useState(false);
   const [receiptData, setReceiptData] = useState<any>(null);
 
-  // Payment process state
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('BLIK');
   const [blikCode, setBlikCode] = useState('');
   const [customPayAmount, setCustomPayAmount] = useState<string>('');
@@ -77,15 +66,13 @@ function FeesContent() {
   const [processing, setProcessing] = useState(false);
   const [paymentSuccess, setPaymentSuccess] = useState(false);
 
-  // New Fee form
   const [newTitle, setNewTitle] = useState('');
   const [newAmount, setNewAmount] = useState('120');
   const [newDueDate, setNewDueDate] = useState(new Date(Date.now() + 86400000 * 14).toISOString().slice(0, 10));
-  const [newType, setNewType] = useState<'MIESIECZNA' | 'TURNIEJ' | 'SPRZET' | 'INNA'>('MIESIECZNA');
+  const [newType] = useState<'MIESIECZNA' | 'TURNIEJ' | 'SPRZET' | 'INNA'>('MIESIECZNA');
   const [newDescription, setNewDescription] = useState('');
   const [submittingFee, setSubmittingFee] = useState(false);
 
-  // New Treasury Transaction (Expense / Income) form
   const [transactionType, setTransactionType] = useState<'EXPENSE' | 'INCOME'>('EXPENSE');
   const [expenseTitle, setExpenseTitle] = useState('');
   const [expenseAmount, setExpenseAmount] = useState('');
@@ -94,7 +81,6 @@ function FeesContent() {
   const [expenseDesc, setExpenseDesc] = useState('');
   const [submittingExpense, setSubmittingExpense] = useState(false);
 
-  // Reminder & Settlement management states
   const [showReminderModal, setShowReminderModal] = useState(false);
   const [reminderFeeId, setReminderFeeId] = useState<string>('ALL');
   const [customReminderText, setCustomReminderText] = useState('');
@@ -105,7 +91,6 @@ function FeesContent() {
   const [filterStatus, setFilterStatus] = useState<string>('ALL');
   const [searchPlayer, setSearchPlayer] = useState('');
 
-  // Transactions Filter & Pagination
   const [filterTransType, setFilterTransType] = useState<'ALL' | 'EXPENSE' | 'INCOME'>('ALL');
   const [filterTransCategory, setFilterTransCategory] = useState<string>('ALL');
   const [searchTransaction, setSearchTransaction] = useState<string>('');
@@ -277,8 +262,6 @@ function FeesContent() {
     }
   };
 
-  const handleCreateExpense = handleCreateTransaction;
-
   const handleOpenPaymentModal = (pay: FeePayment) => {
     setSelectedPayment(pay);
     setPaymentMethod('BLIK');
@@ -342,7 +325,6 @@ function FeesContent() {
 
   const { isArchiveMode } = useSeasonArchive();
   const isManager = !isArchiveMode && Boolean(user?.role === 'KIEROWNIK' || user?.isCaptain || user?.permissions?.canManageFees);
-  const isPlayer = !isArchiveMode && Boolean(user?.role === 'ZAWODNIK' || (user?.role === 'KIEROWNIK' && user?.number));
   const canManageTreasury = !isArchiveMode && (isManager || user?.role === 'TRENER' || user?.isCaptain);
 
   const [feesTab, setFeesTab] = useState<'fees_table' | 'expenses_revenues' | 'my_fees'>(
@@ -377,7 +359,6 @@ function FeesContent() {
     return filteredPayments.slice(start, start + PAYMENTS_PER_PAGE);
   }, [filteredPayments, paymentsPage]);
 
-  // All transactions (Expenses and Incomes)
   const allTransactions: TreasuryExpense[] = useMemo(() => {
     return (treasury?.transactions || treasury?.expenses || []).map((t: any) => ({
       ...t,
@@ -423,7 +404,7 @@ function FeesContent() {
       case 'SPRZET':
         return { label: 'Sprzęt & Piłki', icon: '🏐', color: 'bg-amber-50 text-amber-900 border-amber-200' };
       case 'TURNIEJ':
-        return { label: 'Wpisowe Turniej', icon: '🏆', color: 'bg-indigo-50 text-indigo-800 border-indigo-200' };
+        return { label: 'Wpisowe Turniej', icon: '🏆', color: 'bg-sky-50 text-sky-800 border-sky-200' };
       case 'WODA_ODZYWKI':
         return { label: 'Woda & Napoje', icon: '💧', color: 'bg-cyan-50 text-cyan-800 border-cyan-200' };
       case 'SPONSOR':
@@ -446,7 +427,6 @@ function FeesContent() {
   const currentPayNum = Number(customPayAmount) || (selectedPayment?.amount || 0);
   const overpayDiff = selectedPayment ? Math.max(0, currentPayNum - selectedPayment.amount) : 0;
 
-  // Excel (.xlsx) Export
   const handleExportExcel = async () => {
     if (payments.length === 0) {
       alert('Brak zarejestrowanych płatności do pobrania.');
@@ -456,7 +436,6 @@ function FeesContent() {
     try {
       const XLSX = await import('xlsx');
 
-      // 1. Arkusz wpłat zawodników
       const paymentsData = payments.map(p => {
         const fee = fees.find(f => f.id === p.feeId);
         const statusLabel =
@@ -496,7 +475,6 @@ function FeesContent() {
       ];
       XLSX.utils.book_append_sheet(wb, wsPayments, 'Składki Zawodników');
 
-      // 2. Arkusz Skarbca (Przychody i Wydatki)
       if (allTransactions && allTransactions.length > 0) {
         const transactionsData = allTransactions.map(t => ({
           'Data': t.date || '-',
@@ -528,7 +506,6 @@ function FeesContent() {
     }
   };
 
-  // Reminder Calculation
   const getPendingData = () => {
     const filtered = payments.filter(p => {
       if (reminderFeeId !== 'ALL' && p.feeId !== reminderFeeId) return false;
@@ -543,7 +520,7 @@ function FeesContent() {
 
   const generateReminderMsg = () => {
     const { uniqueNames, totalDue, feeTitle } = getPendingData();
-    return `📢 *PRZYPOMNIENIE O SKŁADCE - ANGELS ZTP*\n\nCześć Drużyno!\nPrzypominamy o uregulowaniu płatności za: *${feeTitle}*.\n\n⚠️ Osoby z zaległością (${uniqueNames.length}):\n${uniqueNames.map(n => `• ${n}`).join('\n')}\n\n💰 Suma do wpłaty: *${totalDue} zł*\n📲 Składkę można opłacić ekspresowo w aplikacji Angels ZTP (BLIK / Przelew) lub gotówką u Kierownika.\n\nDziękujemy za terminowość! 🏐🔥`;
+    return `📢 *PRZYPOMNIENIE O SKŁADCE - ${getOwnTeamName().toUpperCase()}*\n\nCześć Drużyno!\nPrzypominamy o uregulowaniu płatności za: *${feeTitle}*.\n\n⚠️ Osoby z zaległością (${uniqueNames.length}):\n${uniqueNames.map(n => `• ${n}`).join('\n')}\n\n💰 Suma do wpłaty: *${totalDue} zł*\n📲 Składkę można opłacić ekspresowo w aplikacji Angels ZTP (BLIK / Przelew) lub gotówką u Kierownika.\n\nDziękujemy za terminowość! 🏐🔥`;
   };
 
   const handleOpenReminderModal = () => {
@@ -607,7 +584,6 @@ function FeesContent() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-8 pb-24 md:pb-16 space-y-6 sm:space-y-8">
-      {/* Top Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0 shadow-sm">
@@ -620,9 +596,7 @@ function FeesContent() {
           </div>
         </div>
 
-        {/* Action Controls Toolbar - Jednolita wysokość h-10 i równe kolumny na telefonie */}
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
-          {/* Narzędzia pomocnicze w spójnym kontenerze */}
           <div className={`grid ${isManager ? 'grid-cols-3' : canManageTreasury ? 'grid-cols-2' : 'grid-cols-1'} sm:inline-flex items-center gap-1 p-1 h-10 rounded-xl bg-slate-100 border border-slate-200 shadow-2xs w-full sm:w-auto`}>
             <button
               onClick={handleExportExcel}
@@ -659,7 +633,6 @@ function FeesContent() {
             )}
           </div>
 
-          {/* Główne Akcje Dodawania */}
           {(canManageTreasury || isManager) && (
             <div className={`grid ${canManageTreasury && isManager ? 'grid-cols-2' : 'grid-cols-1'} sm:flex items-center gap-2 w-full sm:w-auto`}>
               {canManageTreasury && (
@@ -692,7 +665,6 @@ function FeesContent() {
         </div>
       </div>
 
-      {/* Fees Navigation Tabs - równy pasek segmentowy Angels Navy & Gold */}
       <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
           <button
@@ -752,10 +724,8 @@ function FeesContent() {
         </div>
       </div>
 
-      {/* 1. TABELA SKŁADEK */}
       {feesTab === 'fees_table' && (
         <div className="space-y-6">
-          {/* Summary Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-500 mb-2.5">
@@ -818,7 +788,6 @@ function FeesContent() {
             </div>
           </div>
 
-          {/* Quick Player Pending Banner */}
           {unpaidUserPayments.length > 0 && (
             <div className="p-4 sm:p-5 rounded-3xl bg-amber-50/70 border border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
               <div className="flex items-center gap-3">
@@ -853,7 +822,6 @@ function FeesContent() {
             </div>
           )}
 
-          {/* Table Container */}
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 text-slate-800">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
               <div>
@@ -869,7 +837,6 @@ function FeesContent() {
                 </p>
               </div>
 
-              {/* Collapsible Filters Toggle */}
               <div className="flex flex-wrap items-center gap-2">
                 <button
                   onClick={() => setShowFilters(!showFilters)}
@@ -904,7 +871,6 @@ function FeesContent() {
               </div>
             </div>
 
-            {/* Collapsible Filters Panel */}
             {showFilters && (
               <div className="px-6 pb-4 pt-1 border-b border-slate-200 flex flex-wrap items-center gap-2.5">
                 <div className="relative">
@@ -954,7 +920,6 @@ function FeesContent() {
               </div>
             )}
 
-            {/* Table - na telefonie tylko 4 kluczowe kolumny bez przewijania w bok */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
@@ -1062,7 +1027,6 @@ function FeesContent() {
               </table>
             </div>
 
-            {/* Pagination Bar */}
             {totalPaymentsPages > 1 && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200">
                 <span className="text-xs text-slate-500 font-medium">
@@ -1107,10 +1071,8 @@ function FeesContent() {
         </div>
       )}
 
-      {/* 2. TABELA WYDATKÓW I PRZYCHODÓW */}
       {feesTab === 'expenses_revenues' && (
         <div className="space-y-6">
-          {/* Summary Cards */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm relative overflow-hidden text-slate-800">
               <div className="flex items-center justify-between text-slate-500 mb-2">
@@ -1169,7 +1131,6 @@ function FeesContent() {
             </div>
           </div>
 
-          {/* Table Container */}
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 text-slate-800">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
               <div>
@@ -1200,7 +1161,6 @@ function FeesContent() {
               )}
             </div>
 
-            {/* Filter toolbar */}
             <div className="flex flex-wrap items-center gap-2.5 pt-1">
               <div className="relative flex-1 min-w-[200px]">
                 <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-slate-400" />
@@ -1256,7 +1216,6 @@ function FeesContent() {
               )}
             </div>
 
-            {/* Transactions Table */}
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
@@ -1345,7 +1304,6 @@ function FeesContent() {
               </table>
             </div>
 
-            {/* Pagination */}
             {totalTransPages > 1 && (
               <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200">
                 <span className="text-xs text-slate-500 font-medium">
@@ -1390,7 +1348,6 @@ function FeesContent() {
         </div>
       )}
 
-      {/* 3. DLA ZAWODNIKA: MOJE SKŁADKI */}
       {feesTab === 'my_fees' && (
         <div className="space-y-6">
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -1477,7 +1434,6 @@ function FeesContent() {
         </div>
       )}
 
-      {/* Payment Modal with Flexible Amount */}
       {paymentModalOpen && selectedPayment && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-md shadow-2xl relative text-slate-800">
@@ -1500,7 +1456,6 @@ function FeesContent() {
                   </div>
                 </div>
 
-                {/* Amount with Overpay options */}
                 <div className="space-y-3 mb-5">
                   <label className="block text-xs font-black uppercase text-slate-300">
                     Kwota wpłaty (zł):
@@ -1515,7 +1470,6 @@ function FeesContent() {
                     <span className="absolute right-4 top-3 text-slate-400 font-bold text-sm">PLN</span>
                   </div>
 
-                  {/* Quick Overpayment Chips */}
                   <div className="flex items-center gap-2 text-xs">
                     <button
                       type="button"
@@ -1559,7 +1513,6 @@ function FeesContent() {
                   )}
                 </div>
 
-                {/* BLIK Code */}
                 <div className="mb-5 space-y-2">
                   <label className="block text-xs font-bold text-slate-300">
                     Wpisz 6-cyfrowy kod BLIK z aplikacji bankowej:
@@ -1622,7 +1575,6 @@ function FeesContent() {
         </div>
       )}
 
-      {/* Modal: Dodaj Wydatek / Przychód */}
       {showExpenseModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 sm:p-7 shadow-2xl relative text-slate-800">
@@ -1635,7 +1587,6 @@ function FeesContent() {
             </div>
 
             <form onSubmit={handleCreateTransaction} className="space-y-4">
-              {/* Type Switcher */}
               <div>
                 <label className="block text-xs font-black uppercase text-slate-600 mb-1.5">
                   Typ operacji *
@@ -1734,7 +1685,6 @@ function FeesContent() {
         </div>
       )}
 
-      {/* Modal: Nowa Składka */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 shadow-2xl relative text-slate-800">
@@ -1800,7 +1750,6 @@ function FeesContent() {
         </div>
       )}
 
-      {/* Modal: Zarządzanie Składkami Klubowymi (Lista i Usuwanie) */}
       {showManageFeesModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-xl p-6 shadow-2xl relative text-slate-800 max-h-[85vh] flex flex-col">
@@ -1889,7 +1838,6 @@ function FeesContent() {
         </div>
       )}
 
-      {/* Modal: Potwierdzenie Wpłaty */}
       {receiptModalOpen && receiptData && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white text-slate-800 rounded-3xl w-full max-w-md p-6 shadow-2xl relative border border-slate-200">
@@ -1902,7 +1850,7 @@ function FeesContent() {
 
             <div className="text-center pb-4 border-b border-slate-100">
               <span className="text-3xl">🏐</span>
-              <h2 className="text-lg font-black text-slate-900 uppercase tracking-wider mt-1">ANGELS ZTP</h2>
+              <h2 className="text-lg font-black text-slate-900 uppercase tracking-wider mt-1">{getOwnTeamName()}</h2>
               <p className="text-[10px] text-sky-700 uppercase tracking-widest font-bold">Oficjalne Potwierdzenie Wpłaty</p>
             </div>
 
@@ -1953,7 +1901,6 @@ function FeesContent() {
         </div>
       )}
 
-      {/* Modal: Przypomnienie o składkach */}
       {showReminderModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl relative text-slate-800 space-y-4">

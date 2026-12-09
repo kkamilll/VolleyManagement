@@ -13,13 +13,8 @@ import {
   Phone,
   Ruler,
   Hash,
-  Shield,
   Volleyball,
   LogOut,
-  CreditCard,
-  Calendar,
-  Users,
-  ExternalLink,
   Crown,
   Flame,
   Save,
@@ -35,7 +30,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
   const { user, refreshUser, logout } = useAuth();
   const [mounted, setMounted] = useState(false);
 
-  // Form states
   const [name, setName] = useState('');
   const [number, setNumber] = useState<string>('');
   const [position, setPosition] = useState<PlayerPosition>('Przyjmujący');
@@ -45,12 +39,10 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
   const [avatarUrlInput, setAvatarUrlInput] = useState('');
   const [showUrlField, setShowUrlField] = useState(false);
 
-  // Status states
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
-  // Password change states
   const [showPasswordBox, setShowPasswordBox] = useState(false);
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -63,7 +55,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
     setMounted(true);
   }, []);
 
-  // Sync state whenever modal opens or user changes
   useEffect(() => {
     if (user && isOpen) {
       setName(user.name || '');
@@ -130,7 +121,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
     }
   };
 
-  // Handle image file selection with client-side compression
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -237,7 +227,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
         onClick={e => e.stopPropagation()}
         className="relative w-full max-w-lg bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-2xl text-slate-800 space-y-5 my-auto max-h-[92vh] overflow-y-auto"
       >
-        {/* Close Button */}
         <button
           onClick={onClose}
           className="absolute top-5 right-5 p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-800 transition"
@@ -246,7 +235,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
           <X className="w-4 h-4" />
         </button>
 
-        {/* Modal Header */}
         <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
           <div className="w-10 h-10 rounded-2xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center shrink-0 shadow-2xs">
             <User className="w-5 h-5" />
@@ -261,9 +249,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
           </div>
         </div>
 
-        {/* Hero Card: Avatar & Quick Badges */}
         <div className="p-4 rounded-3xl bg-gradient-to-br from-slate-50 to-sky-50/40 border border-slate-200 flex flex-col sm:flex-row items-center gap-4">
-          {/* Avatar with Camera upload trigger */}
           <div className="relative group shrink-0">
             <div className="w-24 h-24 rounded-3xl overflow-hidden border-4 border-white shadow-xl ring-2 ring-sky-200 bg-slate-100 flex items-center justify-center">
               {avatarPreview ? (
@@ -273,7 +259,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                   className="w-full h-full object-cover"
                 />
               ) : (
-                <div className="w-full h-full bg-gradient-to-br from-sky-500 to-indigo-600 text-white font-black text-3xl flex items-center justify-center">
+                <div className="w-full h-full bg-gradient-to-br from-sky-500 to-sky-600 text-white font-black text-3xl flex items-center justify-center">
                   {name.charAt(0) || user.name.charAt(0)}
                 </div>
               )}
@@ -295,7 +281,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </label>
           </div>
 
-          {/* User Quick Info */}
           <div className="space-y-1.5 text-center sm:text-left flex-1 min-w-0">
             <div className="flex items-center justify-center sm:justify-start gap-2 flex-wrap">
               <span className="text-base sm:text-lg font-black text-slate-900 tracking-tight">
@@ -332,7 +317,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
               </span>
             </div>
 
-            {/* Photo Action Buttons */}
             <div className="pt-1 flex items-center justify-center sm:justify-start gap-2 flex-wrap">
               <label
                 htmlFor="user-profile-avatar-upload"
@@ -364,7 +348,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
           </div>
         </div>
 
-        {/* Optional URL input field */}
         {showUrlField && (
           <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-1 animate-fadeIn">
             <label className="block text-[11px] font-bold text-slate-600">
@@ -385,10 +368,8 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
           </div>
         )}
 
-        {/* Edit Form */}
         <form onSubmit={handleSave} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Name */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Imię i nazwisko *
@@ -405,7 +386,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
               </div>
             </div>
 
-            {/* Jersey Number */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Numer na koszulce (#)
@@ -426,7 +406,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Court Position */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Pozycja na boisku
@@ -449,7 +428,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
               </div>
             </div>
 
-            {/* Phone */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Numer telefonu
@@ -468,7 +446,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Height */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Wzrost (cm)
@@ -487,7 +464,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
               </div>
             </div>
 
-            {/* Email (Readonly) */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
                 Adres e-mail (Login)
@@ -501,7 +477,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </div>
           </div>
 
-          {/* Password Change Section */}
           {!isSuperAdminUser && (
             <div className="pt-2 border-t border-slate-100">
               <button
@@ -568,7 +543,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </div>
           )}
 
-          {/* Feedback Messages */}
           {errorMsg && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2 animate-fadeIn">
               <AlertTriangle className="w-4 h-4 shrink-0" />
@@ -582,7 +556,6 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </div>
           )}
 
-          {/* Footer Controls */}
           <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
             <button
               type="button"

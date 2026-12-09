@@ -52,12 +52,10 @@ function computeSeasonMetrics(params: {
   const tournamentsCount = events.filter((e) => e.type === 'TURNIEJ').length;
   const upcomingEventsCount = events.filter((e) => new Date(e.date).getTime() >= now).length;
 
-  // Standing in league table matching club name
   const standing = leagueTable.find(
     (t) => t.teamName && clubName && t.teamName.toLowerCase().includes(clubName.toLowerCase())
   );
 
-  // Compute match & set totals from matches list (or standing fallback)
   const matchesPlayed = standing?.matchesPlayed ?? matches.length;
   const matchesWon = standing?.matchesWon ?? matches.filter((m) => (m.teamSetsWon || 0) > (m.opponentSetsWon || 0)).length;
   const matchesLost = standing?.matchesLost ?? matches.filter((m) => (m.teamSetsWon || 0) < (m.opponentSetsWon || 0)).length;
@@ -77,7 +75,6 @@ function computeSeasonMetrics(params: {
     });
   }
 
-  // Players list (include players + playing managers/coaches with a jersey number)
   const players = users.filter((u) => u.role === 'ZAWODNIK' || Boolean(u.number));
   const targetRoster = players.length > 0 ? players : users;
 
@@ -170,7 +167,6 @@ function computeSeasonMetrics(params: {
   const sortedStats = playerStatsRaw
     .sort((a, b) => b.totalPoints - a.totalPoints || b.attendancePercent - a.attendancePercent || a.name.localeCompare(b.name));
 
-  // Specialist leaders
   const bestAttacker = [...sortedStats].filter((p) => p.totalAttack > 0).sort((a, b) => b.totalAttack - a.totalAttack)[0] || null;
   const bestBlocker = [...sortedStats].filter((p) => p.totalBlock > 0).sort((a, b) => b.totalBlock - a.totalBlock)[0] || null;
   const bestServer = [...sortedStats].filter((p) => p.totalServe > 0).sort((a, b) => b.totalServe - a.totalServe)[0] || null;
@@ -202,7 +198,6 @@ function computeSeasonMetrics(params: {
     servePct: totalTeamPoints > 0 ? Math.max(0, 100 - Math.round((totalTeamAttack / totalTeamPoints) * 100) - Math.round((totalTeamBlock / totalTeamPoints) * 100)) : 0,
   };
 
-  // Match insights (form, home/away, 3:0 wins, tie-breaks)
   const chronologicalMatches = [...matches].sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
   const form = chronologicalMatches.slice(-5).map((m) => ((m.teamSetsWon || 0) > (m.opponentSetsWon || 0) ? 'W' : 'P'));
   const homeMatches = matches.filter((m) => m.isHome !== false);
@@ -219,7 +214,6 @@ function computeSeasonMetrics(params: {
   const tieBreaks = matches.filter((m) => (m.teamSetsWon || 0) + (m.opponentSetsWon || 0) === 5);
   const tieBreaksWon = tieBreaks.filter((m) => (m.teamSetsWon || 0) > (m.opponentSetsWon || 0)).length;
 
-  // Position breakdown for roster
   const positionCounts: Record<string, number> = {};
   playerStats.forEach((p) => {
     const pos = p.position || 'Inne';
@@ -245,7 +239,6 @@ function computeSeasonMetrics(params: {
       ? Math.round(playerStats.reduce((acc, p) => acc + p.attendancePercent, 0) / playerStats.length)
       : 0;
 
-  // Dynamic top scorer & MVP leader
   const topScorerPlayer = playerStats.find((p) => p.totalPoints > 0);
   const topScorer = topScorerPlayer ? `${topScorerPlayer.name} (${topScorerPlayer.totalPoints} pkt)` : 'Brak danych';
 
@@ -258,7 +251,6 @@ function computeSeasonMetrics(params: {
           .join(' / ')
       : 'Brak danych';
 
-  // Financials
   const totalFeesCollected = payments
     .filter((p) => p.status === 'OPLACONE' || p.amountPaid > 0)
     .reduce((acc: number, p: any) => acc + (Number(p.amountPaid ?? p.amount) || 0), 0);
@@ -268,12 +260,10 @@ function computeSeasonMetrics(params: {
   const totalExpenses = treasury.reduce((acc: number, t: any) => acc + (Number(t.amount) || 0), 0);
   const treasuryBalance = totalFeesCollected - totalExpenses;
 
-  // Staff
   const coachUser = users.find((u) => u.role === 'TRENER') || users.find((u) => u.role === 'KIEROWNIK');
   const captainUser = users.find((u) => u.isCaptain) || users.find((u) => u.role === 'KIEROWNIK');
   const managersList = users.filter((u) => u.role === 'KIEROWNIK').map((u) => ({ name: u.name, email: u.email }));
 
-  // Coach Summary
   const topAttendancePlayers = [...playerStats]
     .sort((a, b) => b.attendancePercent - a.attendancePercent || b.attendedEvents - a.attendedEvents)
     .slice(0, 5)
@@ -511,7 +501,6 @@ export async function GET(req: NextRequest) {
       };
     }
 
-    // Hide sensitive financial details from non-staff players
     if (!isStaff && reportData?.financials) {
       reportData.financials = null;
     }

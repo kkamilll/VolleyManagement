@@ -12,36 +12,24 @@ import {
   Users,
   CheckCircle2,
   XCircle,
-  AlertCircle,
   HelpCircle,
   Trophy,
-  Flame,
   Crown,
   Plus,
   Trash2,
   Edit3,
-  Filter,
   Search,
-  Download,
-  BarChart2,
   Check,
   Shield,
-  Award,
-  Sparkles,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
   ClipboardList,
-  UserCheck,
-  ArrowUpDown,
-  Zap,
-  Info,
   Lock,
   Unlock,
   Target,
   Swords,
   ExternalLink,
-  Layers,
   Volleyball,
   ArrowRight,
   FileText
@@ -58,6 +46,8 @@ import {
 } from '@/lib/types';
 import { TeamCrestBadge } from '@/lib/team-crests';
 import { getGoogleMapsUrl } from '@/lib/maps';
+import { isOwnTeam, getOwnTeamName } from '@/lib/own-team';
+import { safeUrl } from '@/lib/safe-url';
 
 function EventsAttendanceContent() {
   const searchParams = useSearchParams();
@@ -72,9 +62,7 @@ function EventsAttendanceContent() {
   const [matches, setMatches] = useState<MatchResult[]>([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const queryTypeParam = searchParams.get('type');
-  const [showFilters, setShowFilters] = useState(false);
   const [filterType, setFilterType] = useState<string>(() => {
     if (queryTypeParam && ['TRENING', 'SPARING', 'MECZ_LALS', 'TURNIEJ'].includes(queryTypeParam.toUpperCase())) {
       return queryTypeParam.toUpperCase();
@@ -95,12 +83,10 @@ function EventsAttendanceContent() {
 
   const activeFiltersCount = (filterType !== 'ALL' ? 1 : 0) + (filterTime !== 'ALL' ? 1 : 0) + (searchQuery.trim() ? 1 : 0);
 
-  // Modals
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [editingEvent, setEditingEvent] = useState<EventItem | null>(null);
   const [expandedEventId, setExpandedEventId] = useState<string | null>(null);
 
-  // New Event Form State
   const [newEventTitle, setNewEventTitle] = useState('');
   const [newEventType, setNewEventType] = useState<EventType>('TRENING');
   const [newEventDate, setNewEventDate] = useState('');
@@ -112,7 +98,6 @@ function EventsAttendanceContent() {
   const [newEventCost, setNewEventCost] = useState('');
   const [creating, setCreating] = useState(false);
 
-  // Edit Event Form State
   const [editTitle, setEditTitle] = useState('');
   const [editType, setEditType] = useState<EventType>('TRENING');
   const [editDate, setEditDate] = useState('');
@@ -125,7 +110,6 @@ function EventsAttendanceContent() {
   const [editStatus, setEditStatus] = useState<EventStatus>('ANKIETA');
   const [savingEdit, setSavingEdit] = useState(false);
 
-  // Helper do kompresji herbu drużyny z pliku
   const handleOpponentLogoUpload = (file: File, callback: (dataUrl: string) => void) => {
     if (!file || !file.type.startsWith('image/')) return;
     const reader = new FileReader();
@@ -162,22 +146,17 @@ function EventsAttendanceContent() {
     reader.readAsDataURL(file);
   };
 
-  // Note editor modal for coach on player
   const [editingPlayerNote, setEditingPlayerNote] = useState<{ userId: string; name: string; note: string } | null>(null);
 
-  // Voting note input state
   const [attendanceNotes, setAttendanceNotes] = useState<Record<string, string>>({});
   const [expandedNoteEventId, setExpandedNoteEventId] = useState<string | null>(null);
   const [submittingAttendanceId, setSubmittingAttendanceId] = useState<string | null>(null);
   const [staffBypassLock, setStaffBypassLock] = useState<Record<string, boolean>>({});
-  // Post-match coach notes state
   const [editingCoachNoteEventId, setEditingCoachNoteEventId] = useState<string | null>(null);
   const [coachNoteText, setCoachNoteText] = useState<string>('');
   const [savingCoachNote, setSavingCoachNote] = useState<boolean>(false);
-  // Tabela obecności: filtr dla każdego wydarzenia (ALL, BEDE, NIEPEWNE, NIE_BEDE, BRAK)
   const [attendanceTableFilter, setAttendanceTableFilter] = useState<Record<string, 'ALL' | 'BEDE' | 'NIEPEWNE' | 'NIE_BEDE' | 'BRAK'>>({});
 
-  // Widok: 'list' (tradycyjna lista) lub 'calendar' (interaktywny kalendarz miesięczny)
   const [viewMode, setViewMode] = useState<'list' | 'calendar'>('list');
   const [calendarDate, setCalendarDate] = useState<Date>(new Date());
   const [selectedCalendarDate, setSelectedCalendarDate] = useState<string>(new Date().toISOString().slice(0, 10));
@@ -212,11 +191,9 @@ function EventsAttendanceContent() {
     return 'bg-slate-100 text-slate-600 border-slate-200';
   };
 
-  // Helper to calculate 14-player ideal training lineup position balance
   const calculatePositionBalance = (event: EventItem) => {
     const confirmedAttendees = (event.attendees || []).filter(a => a.status === 'BEDE');
     
-    // Categorize players vs staff
     const staffConfirmed = confirmedAttendees.filter(a => a.userRole === 'TRENER');
     const playerAttendees = confirmedAttendees.filter(a => a.userRole === 'ZAWODNIK' || (a.userRole === 'KIEROWNIK' && Boolean(a.userNumber)));
 
@@ -346,12 +323,9 @@ function EventsAttendanceContent() {
     }
   };
 
-  // Helper: Match event to VolleyStation match report and results
   const getEventMatchInfo = (event: EventItem) => {
-    // 1. Direct match by eventId
     let match = matches.find(m => (m as any).eventId === event.id);
 
-    // 2. Match by round or opponent in title
     if (!match) {
       match = matches.find(m => {
         if (m.round && event.title && (
@@ -369,7 +343,6 @@ function EventsAttendanceContent() {
       });
     }
 
-    // 3. Find corresponding VolleyStation report
     let report = leagueReports.find(r => {
       if (match && (r.matchId === match.id || r.id === match.id)) return true;
       if (r.round && event.title && (
@@ -390,8 +363,8 @@ function EventsAttendanceContent() {
       return false;
     });
 
-    const isOurTeamHome = report?.homeTeam?.teamName?.toLowerCase().includes('angel');
-    const isOurTeamAway = report?.awayTeam?.teamName?.toLowerCase().includes('angel');
+    const isOurTeamHome = isOwnTeam(report?.homeTeam?.teamName);
+    const isOurTeamAway = isOwnTeam(report?.awayTeam?.teamName);
     const ourSetsWon = report 
       ? (isOurTeamHome ? report.homeSetsWon : isOurTeamAway ? report.awaySetsWon : match?.teamSetsWon)
       : match?.teamSetsWon;
@@ -425,7 +398,6 @@ function EventsAttendanceContent() {
     fetchData();
   }, []);
 
-  // Auto-expand and scroll to event if eventId query param is present
   useEffect(() => {
     if (queryEventId && events.length > 0) {
       const target = events.find(e => e.id === queryEventId);
@@ -444,16 +416,12 @@ function EventsAttendanceContent() {
     }
   }, [queryEventId, events]);
 
-  // Filter players only for attendance calculations
   const players = useMemo(() => {
     return users.filter(u => u.role === 'ZAWODNIK' || (u.role === 'KIEROWNIK' && Boolean(u.number)));
   }, [users]);
 
-
-  // Filter events
   const filteredEvents = useMemo(() => {
     return events.filter(e => {
-      // Type filter
       if (filterType !== 'ALL') {
         const isLeague = Boolean(
           (e.type as string) === 'MECZ' ||
@@ -471,13 +439,11 @@ function EventsAttendanceContent() {
         }
       }
 
-      // Time filter
       const eventTime = new Date(e.date).getTime();
       const now = Date.now();
       if (filterTime === 'UPCOMING' && eventTime < now - 3600000 * 2) return false;
       if (filterTime === 'PAST' && eventTime >= now - 3600000 * 2) return false;
 
-      // Search filter
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchTitle = e.title.toLowerCase().includes(q);
@@ -493,17 +459,12 @@ function EventsAttendanceContent() {
       const now = Date.now() - 3600000 * 2; // 2 hour buffer for events in progress
 
       if (filterTime === 'UPCOMING') {
-        // Nearest upcoming first
         return timeA - timeB;
       }
       if (filterTime === 'PAST') {
-        // Most recent past first
         return timeB - timeA;
       }
 
-      // Default filterTime === 'ALL':
-      // Group upcoming events first in chronological order (nearest first),
-      // followed by past events in reverse chronological order (most recent first)
       const isUpcomingA = timeA >= now;
       const isUpcomingB = timeB >= now;
 
@@ -517,70 +478,6 @@ function EventsAttendanceContent() {
     });
   }, [events, filterType, filterTime, searchQuery]);
 
-  // Completed events for attendance stats
-  const completedEvents = useMemo(() => {
-    return events.filter(
-      e => e.status === 'ZAKONCZONY' || new Date(e.date).getTime() < Date.now()
-    );
-  }, [events]);
-
-  // Detailed attendance stats per player
-  const playerStats = useMemo(() => {
-    const totalUnits = completedEvents.length;
-    const trainingUnits = completedEvents.filter(e => e.type === 'TRENING').length;
-    const sparringUnits = completedEvents.filter(e => e.type === 'SPARING').length;
-    const tournamentUnits = completedEvents.filter(e => e.type === 'TURNIEJ').length;
-
-    return players.map(p => {
-      let attendedTotal = 0;
-      let attendedTrainings = 0;
-      let attendedSparrings = 0;
-      let attendedTournaments = 0;
-      let declaredYesCount = 0;
-
-      completedEvents.forEach(evt => {
-        const decl = evt.attendees.find(a => a.userId === p.id);
-        const wasPresent = decl?.status === 'BEDE';
-        if (wasPresent) {
-          attendedTotal += 1;
-          declaredYesCount += 1;
-          if (evt.type === 'TRENING') attendedTrainings += 1;
-          if (evt.type === 'SPARING') attendedSparrings += 1;
-          if (evt.type === 'TURNIEJ') attendedTournaments += 1;
-        }
-      });
-
-      const overallPercent = totalUnits > 0 ? Math.round((attendedTotal / totalUnits) * 100) : 100;
-      const trainingPercent = trainingUnits > 0 ? Math.round((attendedTrainings / trainingUnits) * 100) : 100;
-      const reliability = 100;
-
-      return {
-        player: p,
-        attendedTotal,
-        totalUnits,
-        overallPercent,
-        attendedTrainings,
-        trainingUnits,
-        trainingPercent,
-        attendedSparrings,
-        sparringUnits,
-        attendedTournaments,
-        tournamentUnits,
-        reliability,
-        declaredYesCount,
-        coachNotes: p.stats?.coachNotes || ''
-      };
-    }).sort((a, b) => b.overallPercent - a.overallPercent || b.attendedTotal - a.attendedTotal);
-  }, [players, completedEvents]);
-
-  // Overall team average attendance
-  const teamAverageAttendance = useMemo(() => {
-    if (playerStats.length === 0) return 0;
-    const sum = playerStats.reduce((acc, curr) => acc + curr.overallPercent, 0);
-    return Math.round(sum / playerStats.length);
-  }, [playerStats]);
-
-  // Pagination for Events
   const [eventsPage, setEventsPage] = useState(1);
   const [eventsPerPage, setEventsPerPage] = useState(20);
 
@@ -594,7 +491,6 @@ function EventsAttendanceContent() {
     return filteredEvents.slice(start, start + eventsPerPage);
   }, [filteredEvents, eventsPage, eventsPerPage]);
 
-  // 1. Declare attendance (for everyone: players, coach, manager)
   const handleAttendance = async (eventId: string, status: AttendanceStatus, note?: string) => {
     if (isArchiveMode) {
       alert('W trybie archiwum deklarowanie obecności jest zablokowane.');
@@ -632,7 +528,6 @@ function EventsAttendanceContent() {
     }
   };
 
-  // 1b. Save Coach Post-Match Note
   const handleSavePostMatchNote = async (eventId: string) => {
     setSavingCoachNote(true);
     try {
@@ -660,8 +555,6 @@ function EventsAttendanceContent() {
     }
   };
 
-
-  // 3. Create New Event (Training / Sparring / Tournament)
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newEventTitle.trim() || !newEventDate || !newEventLocation.trim()) {
@@ -705,7 +598,6 @@ function EventsAttendanceContent() {
     }
   };
 
-  // 4. Delete Event
   const handleDeleteEvent = async (id: string, title: string) => {
     if (!confirm(`Czy na pewno usunąć wydarzenie: "${title}"?`)) return;
     try {
@@ -718,7 +610,6 @@ function EventsAttendanceContent() {
     }
   };
 
-  // 4b. Open Edit Modal
   const openEditModal = (event: EventItem) => {
     setEditingEvent(event);
     setEditTitle(event.title);
@@ -739,7 +630,6 @@ function EventsAttendanceContent() {
     setEditStatus(event.status || 'ANKIETA');
   };
 
-  // 4c. Save Edited Event
   const handleSaveEditEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingEvent || !editTitle.trim() || !editDate) return;
@@ -778,7 +668,6 @@ function EventsAttendanceContent() {
     }
   };
 
-  // 5. Save Coach Note for Player
   const handleSaveCoachNote = async () => {
     if (!editingPlayerNote) return;
     try {
@@ -808,7 +697,6 @@ function EventsAttendanceContent() {
     }
   };
 
-  // Kalendarz miesięczny - obliczenia dni i wydarzeń
   const calendarYear = calendarDate.getFullYear();
   const calendarMonth = calendarDate.getMonth();
   const monthNamesPl = [
@@ -894,7 +782,6 @@ function EventsAttendanceContent() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-8 pb-28 md:pb-16 space-y-6 sm:space-y-8">
-      {/* 1. Header Bar */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
@@ -917,9 +804,7 @@ function EventsAttendanceContent() {
           </div>
         </div>
 
-        {/* Right Controls: View Switcher + Primary Action Button (identyczna wysokość h-10 i równe na telefonie) */}
         <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
-          {/* Przełącznik widoku: Lista vs Kalendarz */}
           <div className="grid grid-cols-2 sm:flex items-center h-10 bg-slate-100 border border-slate-200 rounded-xl p-1 shadow-2xs flex-1 sm:flex-initial gap-1">
             <button
               type="button"
@@ -961,10 +846,8 @@ function EventsAttendanceContent() {
         </div>
       </div>
 
-      {/* Terminarz & Dziennik Obecności */}
       <div className="space-y-6">
 
-        {/* Szybki, zawsze widoczny pasek przełączania kategorii i czasu */}
           <div className="space-y-2.5">
             <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
@@ -1032,7 +915,6 @@ function EventsAttendanceContent() {
                 )}
               </div>
 
-              {/* Quick search input */}
               <div className="relative w-full sm:w-64">
                 <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -1046,12 +928,9 @@ function EventsAttendanceContent() {
             </div>
           </div>
 
-          {/* Widok Kalendarza vs Lista */}
           {viewMode === 'calendar' ? (
             <div className="space-y-6">
-              {/* Calendar Card */}
               <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-6 shadow-sm space-y-6 text-slate-800">
-                {/* Month Navigation Header */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 shadow-sm">
@@ -1095,7 +974,6 @@ function EventsAttendanceContent() {
                   </div>
                 </div>
 
-                {/* Weekday Names */}
                 <div className="grid grid-cols-7 gap-1 sm:gap-2 text-center">
                   {dayNamesPl.map((dName, idx) => (
                     <div
@@ -1109,7 +987,6 @@ function EventsAttendanceContent() {
                   ))}
                 </div>
 
-                {/* Days Grid */}
                 <div className="grid grid-cols-7 gap-1 sm:gap-2">
                   {calendarDays.map(day => {
                     const isSelected = selectedCalendarDate === day.dateString;
@@ -1148,7 +1025,6 @@ function EventsAttendanceContent() {
                           )}
                         </div>
 
-                        {/* Event pills on desktop */}
                         <div className="hidden sm:flex flex-col gap-1 w-full mt-1">
                           {day.events.slice(0, 2).map(evt => {
                             const badgeColor =
@@ -1180,7 +1056,6 @@ function EventsAttendanceContent() {
                   })}
                 </div>
 
-                {/* Legend */}
                 <div className="flex flex-wrap items-center justify-center gap-4 pt-3 border-t border-slate-200 text-xs text-slate-500">
                   <span className="flex items-center gap-1.5">
                     <span className="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
@@ -1201,7 +1076,6 @@ function EventsAttendanceContent() {
                 </div>
               </div>
 
-              {/* Selected Day Event Drawer */}
               <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 text-slate-800">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                   <div>
@@ -1363,7 +1237,6 @@ function EventsAttendanceContent() {
                             </div>
                           </div>
 
-                          {/* Szybka deklaracja obecności */}
                           <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="flex items-center gap-2 text-xs">
                               <span className="text-slate-500 font-bold">Twoja obecność:</span>
@@ -1450,7 +1323,6 @@ function EventsAttendanceContent() {
             </div>
           ) : (
             <>
-              {/* Events List */}
               {loading ? (
                 <div className="py-20 text-center text-slate-500 text-sm">Ładowanie terminarza...</div>
               ) : filteredEvents.length === 0 ? (
@@ -1463,15 +1335,11 @@ function EventsAttendanceContent() {
                 <div className="space-y-4">
               {paginatedEvents.map(event => {
                 const isExpanded = expandedEventId === event.id;
-                const yesAttendees = event.attendees.filter(a => a.status === 'BEDE' && (a.userRole === 'ZAWODNIK' || a.userNumber));
-                const noAttendees = event.attendees.filter(a => a.status === 'NIE_BEDE');
-                const maybeAttendees = event.attendees.filter(a => a.status === 'NIEPEWNE');
                 const myAttendance = event.attendees.find(a => a.userId === user?.id);
 
                 const isFinished = event.status === 'ZAKONCZONY';
                 const isEventPast = Boolean(event.status === 'ZAKONCZONY' || new Date(event.date).getTime() < Date.now());
 
-                // Wyrazista kolorystyka każdego elementu wg typu jednostki (Trening = Zieleń, Sparing = Złoto/Bursztyn, Turniej = Purpura, Mecz = Błękit)
                 const typeThemeStyles: Record<string, {
                   cardBorder: string;
                   cardBg: string;
@@ -1562,7 +1430,6 @@ function EventsAttendanceContent() {
                   }
                 };
 
-                // Wykrywanie czy wydarzenie to mecz ligowy LALS (lub powiązane z Lubońską Amatorską Ligą Siatkówki)
                 const isLeagueMatch = Boolean(
                   (event.type as string) === 'MECZ' ||
                   event.title.toLowerCase().includes('mecz ligow') ||
@@ -1571,17 +1438,13 @@ function EventsAttendanceContent() {
                   (event.opponent && event.title.toLowerCase().includes('liga'))
                 );
 
-                // Kolorystyka i motyw: dla meczu ligowego LALS zawsze oficjalny błękitny motyw MECZ, inaczej motyw dedykowany
                 const theme = isLeagueMatch ? typeThemeStyles.MECZ : (typeThemeStyles[event.type] || typeThemeStyles.SPARING);
 
-                // Calculate 14-player position balance for the ideal 6x6 game
                 const posBalance = calculatePositionBalance(event);
 
-                // Vote-to-unlock gate: user must declare attendance (or staff bypass) to see tactics
                 const hasVoted = Boolean(myAttendance && myAttendance.status);
                 const isUnlocked = hasVoted || Boolean(staffBypassLock[event.id]);
 
-                // Avoid duplicating opponent if title already contains opponent name
                 const cleanOpponent = event.opponent?.trim();
                 const hasOpponentInTitle = Boolean(cleanOpponent && event.title.toLowerCase().includes(cleanOpponent.toLowerCase()));
                 const rawTitle = cleanOpponent && !hasOpponentInTitle ? `${event.title} vs ${cleanOpponent}` : event.title;
@@ -1591,7 +1454,6 @@ function EventsAttendanceContent() {
                       .trim()
                   : rawTitle;
 
-                // Sprawdzenie czy do tej jednostki przypisano jakąkolwiek taktykę
                 const eventTactics = tactics.filter(
                   t => t.eventId === event.id || 
                        t.matchId === event.id ||
@@ -1606,16 +1468,12 @@ function EventsAttendanceContent() {
                     id={`event_${event.id}`}
                     className={`rounded-2xl border ${theme.cardBorder} ${theme.cardBg} ${theme.leftAccent} ${theme.glow} transition-all duration-300 overflow-hidden`}
                   >
-                    {/* Collapsible Header Row (Rozwijany wiersz jednostki) */}
                     <div
                       onClick={() => setExpandedEventId(isExpanded ? null : event.id)}
                       className="p-4 sm:p-5 cursor-pointer flex flex-col gap-3.5 select-none group"
                     >
-                      {/* Góra: Data, Odznaki typu, Czysty tytuł, Lokalizacja + Duże Przyciski Akcji po Prawej */}
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 flex-1 min-w-0">
-                        {/* Lewa strona: Data + Tytuł + Szczegóły */}
                         <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                        {/* Compact Date Box - themed by event type */}
                         <div className={`w-fit sm:w-28 shrink-0 px-3 py-1.5 rounded-xl ${theme.dateBoxBg} border ${theme.dateBoxBorder} flex items-center sm:flex-col sm:justify-center text-left sm:text-center gap-2 sm:gap-0.5 transition shadow-sm`}>
                           <span className={`text-[10px] font-black uppercase tracking-wider ${theme.dateDayText}`}>
                             {new Date(event.date).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })}
@@ -1626,14 +1484,12 @@ function EventsAttendanceContent() {
                           </span>
                         </div>
 
-                        {/* Title and details */}
                         <div className="space-y-1.5 min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase border ${theme.badge}`}>
                               {isLeagueMatch ? 'MECZ LALS' : event.type}
                             </span>
 
-                            {/* Match Result & VolleyStation Score Badge if match played */}
                             {matchInfo.ourSetsWon !== undefined && matchInfo.oppSetsWon !== undefined ? (
                               <span
                                 className={`px-2 sm:px-2.5 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wide flex items-center gap-1 sm:gap-1.5 border shadow-2xs ${
@@ -1652,7 +1508,6 @@ function EventsAttendanceContent() {
                               </span>
                             ) : null}
 
-                            {/* Attendance counter ONLY for upcoming events */}
                             {!isEventPast && !isFinished && matchInfo.ourSetsWon === undefined && (
                               <span
                                 className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold border flex items-center gap-1 ${
@@ -1733,9 +1588,7 @@ function EventsAttendanceContent() {
                         </div>
                       </div>
 
-                      {/* Prawa strona nagłówka: Identyczna wysokość h-10 wszystkich przycisków w rzędzie */}
                       <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2 shrink-0 pt-2.5 sm:pt-0 border-t sm:border-t-0 border-slate-100 flex-wrap sm:flex-nowrap">
-                        {/* 1. Szybki link do Ligi / Sparingów / Treningu */}
                         {isLeagueMatch ? (
                           <Link
                             href="/rozgrywki?tab=liga"
@@ -1768,7 +1621,6 @@ function EventsAttendanceContent() {
                           </Link>
                         ) : null}
 
-                        {/* 2. Przycisk Taktyki – dla meczów, sparingów i turniejów */}
                         {event.type !== 'TRENING' && (
                           hasTactic ? (
                             <Link
@@ -1793,7 +1645,6 @@ function EventsAttendanceContent() {
                           ) : null
                         )}
 
-                        {/* 3. Przycisk obecności – TYLKO dla nadchodzących wydarzeń */}
                         {!isEventPast && !isFinished && matchInfo.ourSetsWon === undefined && (
                           myAttendance ? (
                             <span
@@ -1827,7 +1678,6 @@ function EventsAttendanceContent() {
                         )}
 
                         <div className="flex items-center gap-1.5 shrink-0 ml-auto sm:ml-0">
-                          {/* 4. Quick Edit Button dla sztabu */}
                           {canManage && (
                             <button
                               type="button"
@@ -1839,7 +1689,6 @@ function EventsAttendanceContent() {
                             </button>
                           )}
 
-                          {/* 5. Przycisk Chevron */}
                           <div
                             className={`w-10 h-10 rounded-xl border flex items-center justify-center transition-all duration-200 shrink-0 ${
                               isExpanded ? 'rotate-180 bg-slate-200 border-slate-300 text-slate-900' : 'bg-slate-100 border-slate-200 text-slate-600 group-hover:text-slate-900'
@@ -1852,10 +1701,8 @@ function EventsAttendanceContent() {
                     </div>
                   </div>
 
-                    {/* EXPANDED CONTENT (Szczegóły jednostki po rozwinięciu) */}
                     {isExpanded && (
                       <div className={`p-5 sm:p-7 ${theme.expandedBg} border-t ${theme.expandedBorder} space-y-6 animate-fadeIn`}>
-                        {/* Top Management Controls (for coach / manager) */}
                         {canManage && (
                           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
                             <div className="text-xs text-slate-500">
@@ -1881,7 +1728,6 @@ function EventsAttendanceContent() {
                           </div>
                         )}
 
-                        {/* PROMINENT BANNER DLA TRENINGU: BEZPOŚREDNIE PRZEJŚCIE DO ROZPISKI */}
                         {event.type === 'TRENING' && (
                           <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-teal-500/10 to-emerald-500/10 border border-emerald-300 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
                             <div className="flex items-center gap-3">
@@ -1910,7 +1756,6 @@ function EventsAttendanceContent() {
                           </div>
                         )}
 
-                        {/* SECTION 0: OFICJALNY PROTOKÓŁ MECZOWY VOLLEYSTATION (Wynik, Sety, MVP, Statystyki) */}
                         {(matchInfo.report || matchInfo.match) && (
                           <div className="p-5 rounded-2xl bg-white border border-sky-200 space-y-4 shadow-sm text-slate-800">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
@@ -1942,7 +1787,7 @@ function EventsAttendanceContent() {
 
                               {matchInfo.volleyStationUrl && (
                                 <a
-                                  href={matchInfo.volleyStationUrl}
+                                  href={safeUrl(matchInfo.volleyStationUrl)}
                                   target="_blank"
                                   rel="noreferrer"
                                   className="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-700 font-bold text-xs flex items-center gap-1.5 transition border border-sky-200 w-fit shrink-0"
@@ -1953,7 +1798,6 @@ function EventsAttendanceContent() {
                               )}
                             </div>
 
-                            {/* Set by Set Breakdown */}
                             {matchInfo.report?.sets && matchInfo.report.sets.length > 0 ? (
                               <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
                                 {matchInfo.report.sets.map((s, idx) => (
@@ -1983,7 +1827,6 @@ function EventsAttendanceContent() {
                               </div>
                             ) : null}
 
-                            {/* MVP & Duration Info */}
                             <div className="flex flex-wrap items-center gap-3 pt-1 text-xs">
                               {matchInfo.mvp && (
                                 <span className="flex items-center gap-1.5 font-bold text-amber-900 bg-amber-50 px-3 py-1.5 rounded-xl border border-amber-200">
@@ -2012,7 +1855,6 @@ function EventsAttendanceContent() {
                           </div>
                         )}
 
-                        {/* Oficjalny Banner Meczowy LALS */}
                         {isLeagueMatch && (
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl bg-sky-50 border border-sky-200 shadow-sm text-slate-800">
                             <div className="flex items-center gap-3.5">
@@ -2045,7 +1887,6 @@ function EventsAttendanceContent() {
                           </div>
                         )}
 
-                        {/* SECTION: WNIOSKI & NOTATKA POMECZOWA TRENERA (Tylko do odczytu dla graczy, edycja dla trenera i sztabu) */}
                         {isEventPast && (
                           <div className="p-5 rounded-2xl bg-white border border-amber-200/90 shadow-sm space-y-3.5 text-slate-800">
                             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2.5 border-b border-slate-100">
@@ -2083,7 +1924,6 @@ function EventsAttendanceContent() {
                               )}
                             </div>
 
-                            {/* Edycja notatki dla trenera / sztabu */}
                             {editingCoachNoteEventId === event.id ? (
                               <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200 space-y-3 animate-fadeIn">
                                 <label className="block text-xs font-bold text-slate-800">
@@ -2122,7 +1962,7 @@ function EventsAttendanceContent() {
                                   {event.coachPostMatchNote || matchInfo.match?.coachComments}
                                 </p>
                                 <div className="text-[10px] text-slate-400 font-mono pt-1.5 border-t border-slate-200 flex items-center justify-between">
-                                  <span>👔 Sztab Szkoleniowy Angels ZTP</span>
+                                  <span>👔 Sztab Szkoleniowy {getOwnTeamName()}</span>
                                   <span>Wpis zarchiwizowany</span>
                                 </div>
                               </div>
@@ -2134,7 +1974,6 @@ function EventsAttendanceContent() {
                           </div>
                         )}
 
-                        {/* SECTION 1: CZYTELNA ANKIETA OBECNOŚCI DLA WSZYSTKICH (ZAWODNICY + TRENER + SZTAB) */}
                         <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-sm text-slate-800">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-100">
                             <div className="space-y-0.5">
@@ -2149,7 +1988,6 @@ function EventsAttendanceContent() {
                               </p>
                             </div>
 
-                            {/* Current user vote status badge */}
                             {myAttendance ? (
                               <div className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-sm">
                                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
@@ -2163,7 +2001,6 @@ function EventsAttendanceContent() {
                             )}
                           </div>
 
-                          {/* 3 Large, modern voting cards */}
                           {isArchiveMode ? (
                             <div className="p-4 rounded-2xl bg-purple-50 border border-purple-200 text-purple-900 text-xs font-bold flex items-center justify-center gap-2 shadow-sm">
                               <Lock className="w-4 h-4 text-amber-600" />
@@ -2212,7 +2049,6 @@ function EventsAttendanceContent() {
                                 </div>
                               )}
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                              {/* Option: BEDE */}
                               <button
                                 type="button"
                                 disabled={submittingAttendanceId === event.id}
@@ -2239,7 +2075,6 @@ function EventsAttendanceContent() {
                                 </p>
                               </button>
 
-                              {/* Option: NIEPEWNE */}
                               <button
                                 type="button"
                                 disabled={submittingAttendanceId === event.id}
@@ -2266,7 +2101,6 @@ function EventsAttendanceContent() {
                                 </p>
                               </button>
 
-                              {/* Option: NIE_BEDE */}
                               <button
                                 type="button"
                                 disabled={submittingAttendanceId === event.id}
@@ -2296,7 +2130,6 @@ function EventsAttendanceContent() {
                             </div>
                           )}
 
-                          {/* Optional note input toggle */}
                           {!isArchiveMode && (!isEventPast || canManage) && (
                           <div className="pt-1">
                             {expandedNoteEventId === event.id ? (
@@ -2350,14 +2183,11 @@ function EventsAttendanceContent() {
                           </div>
                           )}
 
-                          {/* TABELA OBECNOŚCI & DEKLARACJI ZAWODNIKÓW */}
                           {(() => {
                             const activeTableFilter = attendanceTableFilter[event.id] || 'ALL';
                             const declaredMap = new Map(event.attendees.map(a => [a.userId, a]));
 
-                            // Build all participants list (Sztab + Zawodnicy)
                             const participantsList = [
-                              // 1. Sztab trenerski / kierownik
                               ...event.attendees
                                 .filter(a => a.userRole === 'TRENER' || a.userRole === 'KIEROWNIK')
                                 .map(a => ({
@@ -2370,7 +2200,6 @@ function EventsAttendanceContent() {
                                   note: a.note,
                                   isStaff: true
                                 })),
-                              // 2. Wszyscy zawodnicy w kadrze
                               ...players.map(player => {
                                 const declaration = declaredMap.get(player.id);
                                 return {
@@ -2386,13 +2215,11 @@ function EventsAttendanceContent() {
                               })
                             ];
 
-                            // Filter participants
                             const filteredParticipants = participantsList.filter(p => {
                               if (activeTableFilter === 'ALL') return true;
                               return p.status === activeTableFilter;
                             });
 
-                            // Status ordering for sorting: BEDE -> NIEPEWNE -> NIE_BEDE -> BRAK
                             const statusWeight: Record<string, number> = { BEDE: 1, NIEPEWNE: 2, NIE_BEDE: 3, BRAK: 4 };
                             const sortedTableParticipants = [...filteredParticipants].sort((a, b) => {
                               if (a.isStaff && !b.isStaff) return -1;
@@ -2403,7 +2230,6 @@ function EventsAttendanceContent() {
                               return (a.number ?? 99) - (b.number ?? 99);
                             });
 
-                            // Counts for filter pills
                             const countBede = participantsList.filter(p => p.status === 'BEDE').length;
                             const countNiepewne = participantsList.filter(p => p.status === 'NIEPEWNE').length;
                             const countNieBede = participantsList.filter(p => p.status === 'NIE_BEDE').length;
@@ -2424,7 +2250,6 @@ function EventsAttendanceContent() {
                                     </p>
                                   </div>
 
-                                  {/* Szybkie przełączniki filtrowania tabeli */}
                                   <div className="flex flex-wrap items-center gap-1.5 text-xs">
                                     <button
                                       type="button"
@@ -2494,7 +2319,6 @@ function EventsAttendanceContent() {
                                   </div>
                                 </div>
 
-                                {/* Kompaktowy widok posegregowany pozycjami boiskowymi */}
                                 {sortedTableParticipants.length === 0 ? (
                                   <div className="py-6 text-center text-slate-400 italic text-xs rounded-2xl border border-slate-200 bg-white">
                                     Brak osób w wybranym filtrze.
@@ -2526,7 +2350,6 @@ function EventsAttendanceContent() {
                                           key={groupName}
                                           className="rounded-2xl border border-slate-200/90 bg-white shadow-2xs overflow-hidden flex flex-col"
                                         >
-                                          {/* Nagłówek grupy pozycji */}
                                           <div className="px-3 py-2 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between gap-2">
                                             <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border ${getPositionBadgeStyle(groupName)}`}>
                                               {groupName}
@@ -2536,7 +2359,6 @@ function EventsAttendanceContent() {
                                             </span>
                                           </div>
 
-                                          {/* Zwarta lista zawodników na tej pozycji */}
                                           <div className="divide-y divide-slate-100">
                                             {members.map(p => (
                                               <div
@@ -2564,7 +2386,6 @@ function EventsAttendanceContent() {
                                                   )}
                                                 </div>
 
-                                                {/* Kompaktowy status */}
                                                 <div className="shrink-0">
                                                   {p.status === 'BEDE' ? (
                                                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black bg-emerald-50 text-emerald-800 border border-emerald-200">
@@ -2600,7 +2421,6 @@ function EventsAttendanceContent() {
                           })()}
                         </div>
 
-                        {/* SECTION 3: ZAŁOŻENIA TAKTYCZNE */}
                         <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-4 shadow-sm text-slate-800">
                           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
                             <div className="flex items-center gap-2">
@@ -2623,7 +2443,6 @@ function EventsAttendanceContent() {
                             )}
                           </div>
 
-                          {/* IF NOT UNLOCKED: SHOW LOCK BANNER (GATE) */}
                           {!isUnlocked ? (
                             <div className="relative rounded-2xl overflow-hidden border border-amber-300 bg-amber-50/60 p-6 text-center space-y-3">
                               <div className="w-12 h-12 rounded-2xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 mx-auto shadow-sm animate-bounce">
@@ -2648,7 +2467,6 @@ function EventsAttendanceContent() {
                           ) : (
                             /* IF UNLOCKED: SHOW FULL DETAILS AND DIRECT MODULE REDIRECTS */
                             <div className="space-y-4 animate-fadeIn">
-                              {/* Event Description & Assumptions */}
                               <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5 text-xs text-slate-700">
                                 <div className="text-[10px] font-black uppercase text-amber-700 tracking-wider">
                                   Plan & Wytyczne Trenerskie:
@@ -2660,7 +2478,6 @@ function EventsAttendanceContent() {
                                 )}
                               </div>
 
-                              {/* Saved Linked Tactics to this Event */}
                               {(() => {
                                 const linkedTactics = tactics.filter(
                                   t => t.eventId === event.id || 
@@ -2713,7 +2530,6 @@ function EventsAttendanceContent() {
                                 );
                               })()}
 
-                              {/* DIRECT REDIRECT CARDS BASED ON EVENT TYPE */}
                               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                                 {isLeagueMatch ? (
                                   <>
@@ -2897,7 +2713,6 @@ function EventsAttendanceContent() {
             </div>
           )}
 
-          {/* Pagination Controls for Events */}
           {filteredEvents.length > 0 && (
             <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-3 shadow-sm text-slate-800">
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
@@ -2967,10 +2782,6 @@ function EventsAttendanceContent() {
         )}
         </div>
 
-
-
-
-          {/* MODAL 2: Nowa Jednostka (Trening / Sparing / Turniej) */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl space-y-4 text-slate-800">
@@ -2988,7 +2799,6 @@ function EventsAttendanceContent() {
             </div>
 
             <form onSubmit={handleCreateEvent} className="space-y-4 text-xs">
-              {/* Type selection */}
               <div>
                 <label className="block text-slate-600 font-bold mb-1">Typ jednostki</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -3014,7 +2824,6 @@ function EventsAttendanceContent() {
                 </div>
               </div>
 
-              {/* Title & Presets */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-slate-600 font-bold">Tytuł jednostki</label>
@@ -3062,7 +2871,6 @@ function EventsAttendanceContent() {
                 />
               </div>
 
-              {/* Opponent (if Sparing, Tournament, or Match) */}
               {(newEventType === 'SPARING' || newEventType === 'TURNIEJ' || newEventType === 'MECZ') && (
                 <div className="space-y-2">
                   <div>
@@ -3076,7 +2884,6 @@ function EventsAttendanceContent() {
                     />
                   </div>
 
-                  {/* Herb rywala (Upload lub URL) */}
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -3118,7 +2925,6 @@ function EventsAttendanceContent() {
                 </div>
               )}
 
-              {/* Date & Time */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 font-bold mb-1">Data i godzina</label>
@@ -3142,7 +2948,6 @@ function EventsAttendanceContent() {
                 </div>
               </div>
 
-              {/* Pinezka Google Maps (opcjonalnie) */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-slate-600 font-bold flex items-center gap-1">
@@ -3169,7 +2974,6 @@ function EventsAttendanceContent() {
                 />
               </div>
 
-              {/* Description */}
               <div>
                 <label className="block text-slate-600 font-bold mb-1">Założenia / Opis jednostki</label>
                 <textarea
@@ -3181,7 +2985,6 @@ function EventsAttendanceContent() {
                 />
               </div>
 
-              {/* Cost (Tournament only) */}
               {newEventType === 'TURNIEJ' && (
                 <div>
                   <label className="block text-slate-600 font-bold mb-1">Koszt wpisowego na zawodnika (zł)</label>
@@ -3196,7 +2999,6 @@ function EventsAttendanceContent() {
                 </div>
               )}
 
-              {/* Actions */}
               <div className="flex justify-end gap-3 pt-3 border-t border-slate-100">
                 <button
                   type="button"
@@ -3218,7 +3020,6 @@ function EventsAttendanceContent() {
         </div>
       )}
 
-      {/* MODAL 2b: Edycja Istniejącej Jednostki */}
       {editingEvent && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto text-slate-800">
@@ -3236,7 +3037,6 @@ function EventsAttendanceContent() {
             </div>
 
             <form onSubmit={handleSaveEditEvent} className="space-y-4 text-xs">
-              {/* Typ jednostki */}
               <div>
                 <label className="block text-slate-600 font-bold mb-1">Typ jednostki</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -3262,7 +3062,6 @@ function EventsAttendanceContent() {
                 </div>
               </div>
 
-              {/* Tytuł jednostki */}
               <div>
                 <label className="block text-slate-600 font-bold mb-1">Tytuł jednostki</label>
                 <input
@@ -3274,7 +3073,6 @@ function EventsAttendanceContent() {
                 />
               </div>
 
-              {/* Rywal (opcjonalny dla sparingu, meczu i turnieju) */}
               {(editType === 'SPARING' || editType === 'TURNIEJ' || editType === 'MECZ') && (
                 <div className="space-y-2">
                   <div>
@@ -3288,7 +3086,6 @@ function EventsAttendanceContent() {
                     />
                   </div>
 
-                  {/* Herb rywala (Edycja) */}
                   <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                     <div className="flex items-center justify-between">
                       <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -3330,7 +3127,6 @@ function EventsAttendanceContent() {
                 </div>
               )}
 
-              {/* Data i Godzina oraz Miejsce */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-slate-600 font-bold mb-1">Data i godzina</label>
@@ -3367,7 +3163,6 @@ function EventsAttendanceContent() {
                 />
               </div>
 
-              {/* Pinezka Google Maps */}
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-slate-600 font-bold flex items-center gap-1">
@@ -3394,7 +3189,6 @@ function EventsAttendanceContent() {
                 />
               </div>
 
-              {/* Koszt składki */}
               <div>
                 <label className="block text-slate-600 font-bold mb-1">Składka / Koszt od zawodnika (zł, 0 jeśli bez opłaty)</label>
                 <input
@@ -3407,7 +3201,6 @@ function EventsAttendanceContent() {
                 />
               </div>
 
-              {/* Opis / Założenia */}
               <div>
                 <label className="block text-slate-600 font-bold mb-1">Założenia / Opis jednostki</label>
                 <textarea
@@ -3419,7 +3212,6 @@ function EventsAttendanceContent() {
                 />
               </div>
 
-              {/* Actions */}
               <div className="flex items-center justify-between gap-3 pt-3 border-t border-slate-100">
                 <button
                   type="button"
@@ -3458,7 +3250,6 @@ function EventsAttendanceContent() {
         </div>
       )}
 
-      {/* MODAL 3: Coach Note Editor on Player */}
       {editingPlayerNote && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-md shadow-2xl space-y-4 text-slate-800">

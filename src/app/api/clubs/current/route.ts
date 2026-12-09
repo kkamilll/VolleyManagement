@@ -9,6 +9,7 @@ import {
   getServerUser,
   isPlatformSuperAdmin,
   getActiveClubIdFromCookies,
+  isHttpsRequest,
 } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
@@ -49,9 +50,6 @@ export async function GET() {
 
 export async function POST(req: NextRequest) {
   try {
-    const isHttps =
-      req.headers.get('x-forwarded-proto') === 'https' ||
-      req.url.startsWith('https://');
     const user = await getServerUser();
     if (!isPlatformSuperAdmin(user)) {
       return NextResponse.json({ error: 'Tylko SuperAdmin może przełączać się między klubami' }, { status: 403 });
@@ -74,7 +72,7 @@ export async function POST(req: NextRequest) {
       name: ACTIVE_CLUB_COOKIE_NAME,
       value: targetClub.id,
       httpOnly: false,
-      secure: isHttps,
+      secure: isHttpsRequest(req),
       sameSite: 'lax',
       path: '/',
       maxAge: 60 * 60 * 24 * 7,

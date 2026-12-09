@@ -27,14 +27,17 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: 'Angels ZTP Volleyball Team',
-  description: 'Oficjalny system drużyny siatkarskiej Angels ZTP: Sparingi, Mecze ligowe, statystyki VolleyStation, Turnieje oraz Składki.',
-  applicationName: 'Angels ZTP',
+  title: {
+    default: 'VolleyManagement — portal drużyn siatkarskich',
+    template: '%s · VolleyManagement',
+  },
+  description: 'System zarządzania drużyną siatkarską: terminarz i obecności, mecze ligowe, statystyki VolleyStation, taktyka, treningi oraz składki.',
+  applicationName: 'VolleyManagement',
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
-    title: 'Angels ZTP',
+    statusBarStyle: 'default',
+    title: 'VolleyManagement',
   },
   icons: {
     icon: [
@@ -49,11 +52,9 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f6f8fb',
+  themeColor: '#f8fafc',
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
 };
 
@@ -65,14 +66,9 @@ export default function RootLayout({
   return (
     <html lang="pl" className={`theme-light light ${plusJakartaSans.variable} ${outfit.variable}`}>
       <head>
-        <link rel="manifest" href="/manifest.json" />
         <meta name="mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-capable" content="yes" />
-        <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-        <meta name="apple-mobile-web-app-title" content="Angels ZTP" />
       </head>
       <body className="font-sans antialiased flex flex-col min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-amber-400 selection:text-slate-950 relative">
-        {/* Dynamic Cyber-Athletic Court Background */}
         <div className="cyber-court-bg" />
         <div className="court-lines-overlay" />
 

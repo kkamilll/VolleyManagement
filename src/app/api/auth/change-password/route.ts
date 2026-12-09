@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
-import { getServerUser, isPlatformSuperAdmin } from '@/lib/auth';
+import { getServerUser, isPlatformSuperAdmin, signToken, setSessionCookies } from '@/lib/auth';
 import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 
 export async function POST(request: Request) {
@@ -39,13 +39,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Obecne hasło jest nieprawidłowe.' }, { status: 400 });
     }
 
-    targetUser.passwordHash = bcrypt.hashSync(String(newPassword), 8);
+    targetUser.passwordHash = bcrypt.hashSync(String(newPassword), 10);
+    targetUser.passwordChangedAt = new Date().toISOString();
     await writeDatabaseAsync(db, user.clubId);
 
-    return NextResponse.json({
+    const response = NextResponse.json({
       success: true,
       message: 'Hasło zostało pomyślnie zmienione.',
     });
+    setSessionCookies(response, request, signToken(targetUser, user.clubId), user.clubId);
+    return response;
   } catch (error) {
     console.error('POST /api/auth/change-password error:', error);
     return NextResponse.json({ error: 'Wystąpił błąd podczas zmiany hasła.' }, { status: 500 });

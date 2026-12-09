@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { Announcement } from '@/lib/types';
+import { safeUrl } from '@/lib/safe-url';
 import {
   Bell,
   Clock,
@@ -30,14 +31,13 @@ export default function UnreadAnnouncementPopup() {
   const isSuperAdmin =
     Boolean((user as { isSuperAdmin?: boolean } | null)?.isSuperAdmin) ||
     user?.id === 'platform_superadmin';
-  const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [, setAnnouncements] = useState<Announcement[]>([]);
   const [activeUnread, setActiveUnread] = useState<Announcement[]>([]);
   const [currentIndex, setCurrentIndex] = useState<number>(0);
   const [isOpen, setIsOpen] = useState(false);
   const [marking, setMarking] = useState(false);
   const [showSnoozeOptions, setShowSnoozeOptions] = useState(false);
 
-  // Helper to read snoozed map
   const getSnoozeMap = (): SnoozeMap => {
     if (typeof window === 'undefined') return {};
     try {
@@ -48,7 +48,6 @@ export default function UnreadAnnouncementPopup() {
     }
   };
 
-  // Helper to save snoozed map
   const saveSnoozeMap = (map: SnoozeMap) => {
     if (typeof window === 'undefined') return;
     try {
@@ -58,7 +57,6 @@ export default function UnreadAnnouncementPopup() {
     }
   };
 
-  // Helper to read guest read IDs
   const getGuestReadList = (): string[] => {
     if (typeof window === 'undefined') return [];
     try {
@@ -69,7 +67,6 @@ export default function UnreadAnnouncementPopup() {
     }
   };
 
-  // Helper to add to guest read list
   const addGuestRead = (id: string) => {
     if (typeof window === 'undefined') return;
     try {
@@ -83,9 +80,7 @@ export default function UnreadAnnouncementPopup() {
     }
   };
 
-  // Filter unread and non-snoozed announcements
   const evaluateActiveAnnouncements = useCallback((all: Announcement[]) => {
-    // Wait until authentication is finished to prevent flash / race condition
     if (authLoading) return;
 
     const now = Date.now();
@@ -93,19 +88,15 @@ export default function UnreadAnnouncementPopup() {
     const guestRead = getGuestReadList();
 
     const filtered = all.filter(ann => {
-      // Tylko komunikaty pilne lub przypięte wyświetlają wyskakujące okno (modal).
-      // Zwykłe komunikaty trafiają dyskretnie do dzwoneczka w nagłówku, aby nie przeszkadzać.
       const isUrgentOrPinned = ann.priority === 'PILNY' || ann.isPinned;
       if (!isUrgentOrPinned) return false;
 
-      // Check if read by current user or guest
       const isRead = user
         ? ann.readBy?.some(r => r.userId === user.id)
         : guestRead.includes(ann.id);
 
       if (isRead) return false;
 
-      // Check if snoozed
       const snoozedUntil = snoozeMap[ann.id];
       if (snoozedUntil && snoozedUntil > now) {
         return false;
@@ -123,7 +114,6 @@ export default function UnreadAnnouncementPopup() {
     }
   }, [user, authLoading]);
 
-  // Fetch announcements from API
   const fetchAnnouncements = useCallback(async () => {
     if (authLoading || !user || isSuperAdmin) {
       setIsOpen(false);
@@ -143,7 +133,6 @@ export default function UnreadAnnouncementPopup() {
     }
   }, [evaluateActiveAnnouncements, authLoading, user, isSuperAdmin]);
 
-  // Initial fetch once auth is ready, plus periodic background check
   useEffect(() => {
     if (authLoading || !user || isSuperAdmin) {
       setIsOpen(false);
@@ -167,10 +156,8 @@ export default function UnreadAnnouncementPopup() {
     };
   }, [fetchAnnouncements, authLoading]);
 
-  // Current active announcement
   const current = activeUnread[currentIndex];
 
-  // Action: Confirm Read (User acknowledges the announcement)
   const handleConfirmRead = async () => {
     if (!current || marking) return;
     setMarking(true);
@@ -182,17 +169,14 @@ export default function UnreadAnnouncementPopup() {
         addGuestRead(current.id);
       }
 
-      // Notify Navbar bell to update badge immediately
       window.dispatchEvent(new CustomEvent('announcementRead', { detail: { id: current.id } }));
 
-      // Clean up snooze if any
       const snoozeMap = getSnoozeMap();
       if (snoozeMap[current.id]) {
         delete snoozeMap[current.id];
         saveSnoozeMap(snoozeMap);
       }
 
-      // Remove from current active list
       const remaining = activeUnread.filter(a => a.id !== current.id);
       setActiveUnread(remaining);
 
@@ -208,7 +192,6 @@ export default function UnreadAnnouncementPopup() {
     }
   };
 
-  // Action: Snooze (Remind me later)
   const handleSnooze = (minutes: number) => {
     if (!current) return;
 
@@ -229,12 +212,10 @@ export default function UnreadAnnouncementPopup() {
     }
   };
 
-  // Explicit close via 'X' button
   const handleClose = () => {
     handleSnooze(60); // Snooze for 1 hour on explicit X click
   };
 
-  // Do not render if auth is still loading, or if no unread announcements exist
   if (authLoading || !isOpen || !current) return null;
 
   const isUrgent = current.priority === 'PILNY';
@@ -248,7 +229,6 @@ export default function UnreadAnnouncementPopup() {
         onClick={e => e.stopPropagation()}
         className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl space-y-4 relative animate-in zoom-in-95 duration-150"
       >
-        {/* Top Close Button (X) */}
         <button
           type="button"
           onClick={handleClose}
@@ -258,7 +238,6 @@ export default function UnreadAnnouncementPopup() {
           <X className="w-4 h-4" />
         </button>
 
-        {/* Top Header: Badge, Step Counter, Pin */}
         <div className="flex items-center justify-between gap-2 pr-8">
           <div className="flex items-center gap-2">
             {isUrgent ? (
@@ -286,7 +265,6 @@ export default function UnreadAnnouncementPopup() {
             )}
           </div>
 
-          {/* Multiple items stepper */}
           {activeUnread.length > 1 && (
             <div className="flex items-center gap-1 text-[11px] font-mono font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-lg">
               <button
@@ -312,7 +290,6 @@ export default function UnreadAnnouncementPopup() {
           )}
         </div>
 
-        {/* Title & Metadata */}
         <div className="space-y-1">
           <h3 className="text-lg font-black text-slate-950 tracking-tight leading-snug">
             {current.title}
@@ -335,20 +312,18 @@ export default function UnreadAnnouncementPopup() {
           </div>
         </div>
 
-        {/* Body Content */}
         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed max-h-[35vh] overflow-y-auto whitespace-pre-line font-medium">
           {current.content}
         </div>
 
-        {/* Optional External / Page Link */}
-        {current.link && (
+        {safeUrl(current.link) && (
           <div className="pt-0.5">
             <Link
-              href={current.link}
+              href={safeUrl(current.link)!}
               onClick={() => {
                 handleClose();
               }}
-              target={current.link.startsWith('http') ? '_blank' : undefined}
+              target={current.link?.startsWith('http') ? '_blank' : undefined}
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-xs transition"
             >
@@ -358,9 +333,7 @@ export default function UnreadAnnouncementPopup() {
           </div>
         )}
 
-        {/* Action Buttons: Confirm Read vs Snooze (Remind me later) */}
         <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          {/* Snooze button with dropdown toggle */}
           <div className="relative">
             <button
               type="button"
@@ -372,7 +345,6 @@ export default function UnreadAnnouncementPopup() {
               <span>Przypomnij później ▾</span>
             </button>
 
-            {/* Snooze options popover */}
             {showSnoozeOptions && (
               <div className="absolute left-0 bottom-full mb-2 w-48 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 z-20 space-y-0.5 text-xs">
                 <div className="px-2 py-1 text-[10px] font-black uppercase text-slate-400">
@@ -397,7 +369,6 @@ export default function UnreadAnnouncementPopup() {
             )}
           </div>
 
-          {/* Primary confirmation button */}
           <button
             type="button"
             onClick={handleConfirmRead}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase } from '@/lib/db';
+import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser } from '@/lib/auth';
 
 export async function POST(
@@ -13,7 +13,7 @@ export async function POST(
     }
 
     const { id } = params;
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const announcement = (db.announcements || []).find(a => a.id === id);
 
     if (!announcement) {
@@ -31,7 +31,7 @@ export async function POST(
         userName: user.name,
         readAt: new Date().toISOString()
       });
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
     }
 
     return NextResponse.json({

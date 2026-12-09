@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
+import { readDatabaseAsync, writeDatabaseAsync, withoutPasswordHashes } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
 import { AppDatabase } from '@/lib/types';
 
@@ -15,7 +15,7 @@ export async function GET(req: NextRequest) {
     const db = await readDatabaseAsync();
 
     if (download === 'true') {
-      const jsonStr = JSON.stringify(db, null, 2);
+      const jsonStr = JSON.stringify({ ...db, users: withoutPasswordHashes(db.users || []) }, null, 2);
       const dateStr = new Date().toISOString().slice(0, 10);
       const filename = `baza_backup_${dateStr}.json`;
 
@@ -62,7 +62,11 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Plik nie zawiera poprawnej struktury bazy (brak listy użytkowników)' }, { status: 400 });
       }
 
-      await writeDatabaseAsync(databasePayload as AppDatabase);
+      const current = await readDatabaseAsync();
+      const hashById = new Map(current.users.map((u) => [u.id, u.passwordHash]));
+      const restored = databasePayload as AppDatabase;
+      restored.users = restored.users.map(({ passwordHash: _, ...u }) => ({ ...u, passwordHash: hashById.get(u.id) }));
+      await writeDatabaseAsync(restored);
 
       return NextResponse.json({
         success: true,

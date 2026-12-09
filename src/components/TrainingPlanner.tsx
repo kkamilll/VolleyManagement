@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
@@ -8,24 +8,17 @@ import {
   Calendar,
   Clock,
   MapPin,
-  Flame,
   Plus,
   Trash2,
   Edit3,
-  Save,
   Pencil,
   Undo2,
   Image as ImageIcon,
-  Video,
-  ExternalLink,
   CheckCircle2,
-  AlertCircle,
-  HelpCircle,
   MessageSquare,
   Users,
   Compass,
   Trophy,
-  ArrowRight,
   Sparkles,
   ChevronLeft,
   ChevronRight,
@@ -33,26 +26,23 @@ import {
   ChevronDown,
   X,
   Play,
-  Share2,
-  Printer,
   FileText,
   Download,
-  Upload,
   Swords,
   Target,
-  Filter,
-  Search
+  
 } from 'lucide-react';
 import {
   TrainingPlan,
   TrainingExercise,
   TrainingConclusion,
-  TrainingComment,
   EventItem,
   TacticalMaterial
 } from '@/lib/types';
 import { drawVolleyballCourt, CourtViewMode } from '@/lib/court';
 import { getGoogleMapsUrl } from '@/lib/maps';
+import { getOwnTeamName, isOwnTeam } from '@/lib/own-team';
+import { safeUrl } from '@/lib/safe-url';
 
 export function TrainingPlannerContent({ 
   defaultTab, 
@@ -85,12 +75,10 @@ export function TrainingPlannerContent({
   const [players, setPlayers] = useState<{ id: string; name: string; number?: number; position: string }[]>([]);
   const [selectedPlan, setSelectedPlan] = useState<TrainingPlan | null>(null);
   const [selectedEventId, setSelectedEventId] = useState<string | null>(queryEventId || null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
-  // Active sub-tab inside the selected plan
   const [activeTab, setActiveTab] = useState<'EXERCISES' | 'MATERIALS' | 'CONCLUSIONS' | 'COMMENTS'>(defaultTab || 'EXERCISES');
 
-  // Materials & Event Type Filter: Mecz, Sparing, Turniej, Trening, Wszystkie
   const [materials, setMaterials] = useState<TacticalMaterial[]>([]);
   const [eventTypeFilter, setEventTypeFilter] = useState<'ALL' | 'TRENING' | 'SPARING' | 'MECZ' | 'TURNIEJ'>(() => {
     if (fixedEventType) return fixedEventType;
@@ -104,7 +92,6 @@ export function TrainingPlannerContent({
     return 'ALL';
   });
 
-  // Filtry statusu rozpisania i czasu dla treningów klubowych
   const [trainingStatusFilter, setTrainingStatusFilter] = useState<'ALL' | 'PLANNED' | 'UNPLANNED'>('ALL');
   const [trainingTimeFilter, setTrainingTimeFilter] = useState<'UPCOMING' | 'ALL' | 'PAST'>('ALL');
   const [showEventDropdown, setShowEventDropdown] = useState(false);
@@ -173,20 +160,18 @@ export function TrainingPlannerContent({
     }
   }, [defaultTab]);
 
-  // Modals & form state
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [newPlanTitle, setNewPlanTitle] = useState('');
   const [newPlanDate, setNewPlanDate] = useState(new Date().toISOString().split('T')[0]);
   const [newPlanTime, setNewPlanTime] = useState('19:30 - 21:00');
   const [newPlanLocation, setNewPlanLocation] = useState('Hala POSiR, ul. Chwiałkowskiego 34, Poznań');
-  const [newPlanDuration, setNewPlanDuration] = useState(90);
+  const [newPlanDuration] = useState(90);
   const [newPlanMainGoal, setNewPlanMainGoal] = useState('');
   const [newPlanIntensity, setNewPlanIntensity] = useState<'NISKA' | 'SREDNIA' | 'WYSOKA' | 'MECZOWA'>('WYSOKA');
-  const [newPlanEquipment, setNewPlanEquipment] = useState('16 piłek Mikasa V200W, 4 pachołki, tablica taktyczna, taśmy');
+  const [newPlanEquipment] = useState('16 piłek Mikasa V200W, 4 pachołki, tablica taktyczna, taśmy');
   const [newPlanEventId, setNewPlanEventId] = useState('');
   const [creating, setCreating] = useState(false);
 
-  // Exercise Editor Modal state
   const [editingExercise, setEditingExercise] = useState<TrainingExercise | null>(null);
   const [showExerciseModal, setShowExerciseModal] = useState(false);
   const [exTitle, setExTitle] = useState('');
@@ -199,26 +184,22 @@ export function TrainingPlannerContent({
   const [exDrawingData, setExDrawingData] = useState<string | undefined>(undefined);
   const [savingExercise, setSavingExercise] = useState(false);
 
-  // Drawing Canvas inside Exercise Editor
   const [isDrawingMode, setIsDrawingMode] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const [isDrawing, setIsDrawing] = useState(false);
   const [drawColor, setDrawColor] = useState('#00e5ff'); // Electric cyan
-  const [lineWidth, setLineWidth] = useState(3);
+  const [lineWidth] = useState(3);
   const [history, setHistory] = useState<ImageData[]>([]);
   const [courtView, setCourtView] = useState<CourtViewMode>('FULL');
 
-  // Conclusion Form state
   const [conclType, setConclType] = useState<TrainingConclusion['type']>('PLUS');
   const [conclTargetPlayerId, setConclTargetPlayerId] = useState('');
   const [conclContent, setConclContent] = useState('');
   const [savingConcl, setSavingConcl] = useState(false);
 
-  // Comment Form state
   const [commentContent, setCommentContent] = useState('');
   const [savingComment, setSavingComment] = useState(false);
 
-  // Fetch training plans & events & materials
   const fetchPlans = async () => {
     try {
       setLoading(true);
@@ -263,7 +244,6 @@ export function TrainingPlannerContent({
           ? allEvents.filter(e => e.type === 'TRENING')
           : allEvents;
 
-        // Wybierz najbliższe nadchodzące wydarzenie (w kolejności chronologicznej)
         const futureEvents = [...candidateEvents]
           .filter((e: EventItem) => new Date(e.date).getTime() >= Date.now() - 3600000 * 24)
           .sort((a: EventItem, b: EventItem) => new Date(a.date).getTime() - new Date(b.date).getTime());
@@ -275,7 +255,6 @@ export function TrainingPlannerContent({
         const match = pList.find((p: TrainingPlan) => p.eventId === targetEventId || p.id === targetEventId);
         setSelectedPlan(match || null);
 
-        // Auto-synchronizuj filtr z typem jednostki, jeśli przyszliśmy z Terminarza
         if (queryEventId) {
           const matchedEv = allEvents.find(e => e.id === targetEventId);
           if (matchedEv) {
@@ -398,7 +377,6 @@ export function TrainingPlannerContent({
     fetchPlans();
   }, []);
 
-  // Sync canvas background whenever entering drawing mode, changing courtView, or changing exercise
   useEffect(() => {
     if (isDrawingMode && canvasRef.current) {
       const canvas = canvasRef.current;
@@ -407,7 +385,6 @@ export function TrainingPlannerContent({
 
       drawVolleyballCourt(ctx, canvas.width, canvas.height, courtView);
 
-      // If existing drawingData exists, render it on top
       if (exDrawingData) {
         const img = new Image();
         img.onload = () => {
@@ -436,14 +413,12 @@ export function TrainingPlannerContent({
     }
   };
 
-  // Drawing handlers
   const startDrawing = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    // Save history for undo
     setHistory(prev => [...prev.slice(-10), ctx.getImageData(0, 0, canvas.width, canvas.height)]);
 
     const rect = canvas.getBoundingClientRect();
@@ -515,7 +490,6 @@ export function TrainingPlannerContent({
     }
   };
 
-  // Open exercise modal
   const handleOpenExerciseModal = (exercise?: TrainingExercise) => {
     if (exercise) {
       setEditingExercise(exercise);
@@ -542,7 +516,6 @@ export function TrainingPlannerContent({
     setShowExerciseModal(true);
   };
 
-  // Save exercise
   const handleSaveExercise = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activePlan || !exTitle.trim()) return;
@@ -592,7 +565,6 @@ export function TrainingPlannerContent({
     }
   };
 
-  // Delete exercise
   const handleDeleteExercise = async (exerciseId: string) => {
     if (!activePlan) return;
     if (!confirm('Czy na pewno chcesz usunąć to ćwiczenie z planu?')) return;
@@ -618,7 +590,6 @@ export function TrainingPlannerContent({
     }
   };
 
-    // Quick 1-click plan creation for a selected Terminarz event
   const handleQuickCreatePlanForEvent = async (ev: EventItem) => {
     setCreating(true);
     try {
@@ -666,7 +637,6 @@ export function TrainingPlannerContent({
     }
   };
 
-  // Create new plan
   const handleCreatePlan = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newPlanTitle.trim() || !newPlanMainGoal.trim()) return;
@@ -711,7 +681,6 @@ export function TrainingPlannerContent({
     }
   };
 
-  // Add conclusion
   const handleAddConclusion = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activePlan || !conclContent.trim()) return;
@@ -748,7 +717,6 @@ export function TrainingPlannerContent({
     }
   };
 
-  // Add comment
   const handleAddComment = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!activePlan || !commentContent.trim()) return;
@@ -783,7 +751,6 @@ export function TrainingPlannerContent({
     }
   };
 
-  // Bazowa lista wydarzeń (filtrowana według trybu i typu)
   const baseTypeEvents: EventItem[] = useMemo(() => {
     const filter = fixedEventType || eventTypeFilter;
     return events.filter(e => {
@@ -815,7 +782,6 @@ export function TrainingPlannerContent({
     });
   }, [events, eventTypeFilter, fixedEventType, mode]);
 
-  // Liczniki statusu rozpisania dla treningów klubowych
   const allTrainingsCount = useMemo(() => baseTypeEvents.length, [baseTypeEvents]);
   const plannedTrainingsCount = useMemo(() => {
     return baseTypeEvents.filter(e => {
@@ -830,7 +796,6 @@ export function TrainingPlannerContent({
     return baseTypeEvents.filter(e => new Date(e.date).getTime() >= today.getTime()).length;
   }, [baseTypeEvents]);
 
-  // Końcowa przefiltrowana lista wydarzeń (z filtrami statusu rozpisania i czasu)
   const filteredEvents: EventItem[] = useMemo(() => {
     let list = baseTypeEvents;
 
@@ -838,14 +803,12 @@ export function TrainingPlannerContent({
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      // Zakres czasowy (prawdziwe filtrowanie bez cichego pokazywania archiwalnych)
       if (trainingTimeFilter === 'UPCOMING') {
         list = list.filter(e => new Date(e.date).getTime() >= today.getTime());
       } else if (trainingTimeFilter === 'PAST') {
         list = list.filter(e => new Date(e.date).getTime() < today.getTime());
       }
 
-      // Status rozpisania konspektu
       if (trainingStatusFilter === 'PLANNED') {
         list = list.filter(e => {
           const p = plans.find(planItem => planItem.eventId === e.id || planItem.id === e.id);
@@ -876,16 +839,12 @@ export function TrainingPlannerContent({
       return timeB - timeA; // Reverse chronological for past
     });
   }, [baseTypeEvents, mode, fixedEventType, trainingTimeFilter, trainingStatusFilter, plans]);
-
-  const trainingsCount = useMemo(() => events.filter(e => e.type === 'TRENING').length, [events]);
   const sparringsCount = useMemo(() => events.filter(e => e.type === 'SPARING').length, [events]);
   const matchesCount = useMemo(() => events.filter(e => e.type === 'MECZ' || Boolean(e.opponent && e.title.toLowerCase().includes('lals'))).length, [events]);
   const tournamentsCount = useMemo(() => events.filter(e => e.type === 'TURNIEJ').length, [events]);
 
-  // Currently active event from Terminarz
   const activeEvent: EventItem | null = filteredEvents.find(e => e.id === selectedEventId) || filteredEvents[0] || null;
 
-  // Automatyczny wybór pierwszego wydarzenia z przefiltrowanej listy, gdy filtr wyklucza poprzednie
   useEffect(() => {
     if (filteredEvents.length > 0) {
       const exists = filteredEvents.some(e => e.id === selectedEventId);
@@ -897,12 +856,10 @@ export function TrainingPlannerContent({
     }
   }, [filteredEvents, selectedEventId, plans]);
 
-  // Active plan associated strictly with this active event
   const activePlan: TrainingPlan | null = activeEvent
     ? (plans.find(p => p.eventId === activeEvent.id || p.id === activeEvent.id) || null)
     : (selectedPlan && events.some(e => e.id === selectedPlan.eventId) ? selectedPlan : null);
 
-  // Materials linked to this active event
   const eventMaterials: TacticalMaterial[] = useMemo(() => {
     if (!activeEvent) return materials;
     return materials.filter(m => m.eventId === activeEvent.id || !m.eventId);
@@ -928,7 +885,6 @@ export function TrainingPlannerContent({
 
   return (
     <div className={hideHeader ? "w-full space-y-4" : "w-full max-w-[2000px] mx-auto px-2 sm:px-6 lg:px-10 xl:px-12 pt-4 sm:pt-6 pb-24 md:pb-12 space-y-4"}>
-      {/* Top Header */}
       {!hideHeader && (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-sky-200">
           <div className="flex items-center gap-3">
@@ -967,12 +923,9 @@ export function TrainingPlannerContent({
         </div>
       )}
 
-      {/* Main Layout - Jedno pod drugim (Full width stacked layout) */}
       <div className="flex flex-col gap-6 w-full">
-        {/* Górna sekcja: Czysty, dwurzędowy selektor wydarzenia (bez ścisku) */}
         <div className="w-full space-y-3">
           <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
-            {/* RZĄD 1: Nagłówek po lewej + Kalendarz & Terminarz po prawej */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3 min-w-0">
                 <div className="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shadow-xs shrink-0">
@@ -1009,7 +962,6 @@ export function TrainingPlannerContent({
                 </div>
               </div>
 
-              {/* Przycisk Mini-Kalendarza (floating popover) + link do Terminarza (równo 50/50 na telefonie) */}
               <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
                 <div ref={miniCalendarRef} className="relative">
                   <button
@@ -1031,7 +983,6 @@ export function TrainingPlannerContent({
                     <span>Kalendarz</span>
                   </button>
 
-                  {/* FLOATING POPOVER MINI-KALENDARZA */}
                   {showMiniCalendar && (() => {
                     const year = miniCalMonth.getFullYear();
                     const month = miniCalMonth.getMonth();
@@ -1178,7 +1129,6 @@ export function TrainingPlannerContent({
               </div>
             </div>
 
-            {/* RZĄD 2: Pełnoszerokościowy selektor treningu ze strzałkami */}
             {filteredEvents.length > 0 ? (
               <div className="flex items-center gap-1.5 w-full">
                 <button
@@ -1301,7 +1251,6 @@ export function TrainingPlannerContent({
               </div>
             )}
 
-            {/* Pasek Filtrów i Zakresu: równa siatka segmentowa Angels Navy & Gold */}
             {!hideTypeFilter && (
               mode === 'MATCHES' ? (
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/90">
@@ -1409,7 +1358,6 @@ export function TrainingPlannerContent({
               ) : null
             )}
 
-            {/* Informacja, gdy lista jest pusta */}
             {filteredEvents.length === 0 && (
               <div className="text-center py-6 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2 mt-2">
                 <Volleyball className="w-8 h-8 text-emerald-500 mx-auto opacity-75" />
@@ -1436,16 +1384,13 @@ export function TrainingPlannerContent({
           </div>
         </div>
 
-        {/* Dolna sekcja: Wybrany Plan i Konspekt (Full width) */}
         <div className="w-full space-y-4">
           {!activePlan ? (
             activeEvent ? (() => {
-              const roundMatch = activeEvent.title.match(/R(\d+)/i) || activeEvent.title.match(/Runda\s*(\d+)/i);
-              const roundNum = roundMatch ? roundMatch[1] : null;
               let oppName = activeEvent.opponent || '';
               if (!oppName && activeEvent.title.includes(' vs ')) {
                 const parts = activeEvent.title.split(' vs ');
-                oppName = parts[0].includes('Angels') ? parts[1].trim() : parts[0].replace(/.*:\s*/, '').trim();
+                oppName = isOwnTeam(parts[0]) ? parts[1].trim() : parts[0].replace(/.*:\s*/, '').trim();
               }
               const attendingCount = activeEvent.attendees?.filter(a => a.status === 'BEDE').length || 0;
 
@@ -1464,7 +1409,7 @@ export function TrainingPlannerContent({
                       </div>
 
                       <h4 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight font-athletic">
-                        {activeEvent.type === 'TRENING' ? activeEvent.title : `Angels ZTP vs ${oppName || 'Rywal'}`}
+                        {activeEvent.type === 'TRENING' ? activeEvent.title : `${getOwnTeamName()} vs ${oppName || 'Rywal'}`}
                       </h4>
 
                       <div className="flex items-center gap-3 text-xs text-slate-500 flex-wrap">
@@ -1489,7 +1434,6 @@ export function TrainingPlannerContent({
                       </div>
                     </div>
 
-                    {/* Dwa czyste przyciski akcji */}
                     <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto pt-1 sm:pt-0">
                       {canManage && (
                         <button
@@ -1522,14 +1466,13 @@ export function TrainingPlannerContent({
             )
           ) : (
             <div className="space-y-4">
-              {/* Event Plan Header Card */}
               <div className="p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-white via-white to-slate-50 border border-slate-200 shadow-sm space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
                         activeEvent?.type === 'SPARING' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
-                        activeEvent?.type === 'MECZ' ? 'bg-indigo-100 text-indigo-900 border border-indigo-300' :
+                        activeEvent?.type === 'MECZ' ? 'bg-sky-100 text-sky-900 border border-sky-300' :
                         'bg-emerald-100 text-emerald-900 border border-emerald-300'
                       }`}>
                         {activeEvent?.type === 'SPARING' ? 'Założenia Sparingowe' : activeEvent?.type === 'MECZ' ? 'Plan Meczowy LALS' : 'Plan Treningowy'}
@@ -1590,7 +1533,6 @@ export function TrainingPlannerContent({
                   </div>
                 </div>
 
-                {/* Main Goals & Equipment */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
                   <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
                     <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
@@ -1617,14 +1559,13 @@ export function TrainingPlannerContent({
                     </p>
                     {activePlan.coachNotes && (
                       <p className="text-[11px] text-slate-500 italic pt-1 border-t border-slate-200">
-                        "{activePlan.coachNotes}"
+                        „{activePlan.coachNotes}”
                       </p>
                     )}
                   </div>
                 </div>
               </div>
 
-              {/* Sub-tabs: Ćwiczenia / Materiały / Wnioski / Dyskusja - równa siatka Angels Navy & Gold */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
                 <button
                   onClick={() => setActiveTab('EXERCISES')}
@@ -1675,7 +1616,6 @@ export function TrainingPlannerContent({
                 </button>
               </div>
 
-              {/* TAB 1: EXERCISES TIMELINE */}
               {activeTab === 'EXERCISES' && (
                 <div className="space-y-4">
                   {(!activePlan.exercises || activePlan.exercises.length === 0) ? (
@@ -1749,7 +1689,6 @@ export function TrainingPlannerContent({
                             </div>
                           </div>
 
-                          {/* Exercise Description & Key Points */}
                           <div className="grid grid-cols-1 md:grid-cols-12 gap-4">
                             <div className="md:col-span-7 space-y-2">
                               <p className="text-xs text-slate-700 leading-relaxed whitespace-pre-wrap text-justified-clean">
@@ -1772,7 +1711,7 @@ export function TrainingPlannerContent({
                               {ex.videoUrl && (
                                 <div className="pt-2">
                                   <a
-                                    href={ex.videoUrl}
+                                    href={safeUrl(ex.videoUrl)}
                                     target="_blank"
                                     rel="noreferrer"
                                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-300 text-xs font-bold transition shadow-2xs"
@@ -1784,7 +1723,6 @@ export function TrainingPlannerContent({
                               )}
                             </div>
 
-                            {/* Media Visual: Court Drawing or Graphics */}
                             <div className="md:col-span-5 flex flex-col gap-2">
                               {ex.courtDrawing ? (
                                 <div className="rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 p-1 group relative shadow-2xs">
@@ -1830,7 +1768,6 @@ export function TrainingPlannerContent({
                 </div>
               )}
 
-              {/* TAB: MATERIALS & ATTACHMENTS */}
               {activeTab === 'MATERIALS' && (
                 <div className="space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white rounded-3xl border border-slate-200 shadow-sm">
@@ -1914,7 +1851,7 @@ export function TrainingPlannerContent({
                             <div className="flex items-center gap-1.5">
                               {mat.fileUrl && (
                                 <a
-                                  href={mat.fileUrl}
+                                  href={safeUrl(mat.fileUrl)}
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1 transition"
@@ -1941,10 +1878,8 @@ export function TrainingPlannerContent({
                 </div>
               )}
 
-              {/* TAB 2: CONCLUSIONS & DEBRIEF */}
               {activeTab === 'CONCLUSIONS' && (
                 <div className="space-y-4">
-                  {/* Add Conclusion Form (for Staff) */}
                   {canManage && (
                     <form
                       onSubmit={handleAddConclusion}
@@ -2016,7 +1951,6 @@ export function TrainingPlannerContent({
                     </form>
                   )}
 
-                  {/* List of conclusions */}
                   {(!activePlan.conclusions || activePlan.conclusions.length === 0) ? (
                     <div className="text-center py-8 px-4 bg-slate-100/30 rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">
                       Brak wpisanych wniosków po tym treningu.
@@ -2059,10 +1993,8 @@ export function TrainingPlannerContent({
                 </div>
               )}
 
-              {/* TAB 3: TEAM COMMENTS & DISCUSSION */}
               {activeTab === 'COMMENTS' && (
                 <div className="space-y-4">
-                  {/* Comment Form */}
                   <form
                     onSubmit={handleAddComment}
                     className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2"
@@ -2089,7 +2021,6 @@ export function TrainingPlannerContent({
                     </div>
                   </form>
 
-                  {/* Comments list */}
                   {(!activePlan.comments || activePlan.comments.length === 0) ? (
                     <div className="text-center py-6 text-xs text-slate-500">
                       Brak komentarzy do tego treningu. Bądź pierwszy!
@@ -2116,7 +2047,6 @@ export function TrainingPlannerContent({
         </div>
       </div>
 
-      {/* MODAL: CREATE TRAINING PLAN */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-xl shadow-sm relative space-y-4 animate-in fade-in zoom-in-95">
@@ -2259,7 +2189,6 @@ export function TrainingPlannerContent({
         </div>
       )}
 
-      {/* MODAL: ADD MATERIAL */}
       {showAddMaterialModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-xl relative space-y-4 animate-in fade-in zoom-in-95">
@@ -2387,7 +2316,6 @@ export function TrainingPlannerContent({
         </div>
       )}
 
-      {/* MODAL: EXERCISE EDITOR (WITH DRAWING CANVAS, GRAPHICS, VIDEO) */}
       {showExerciseModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
           <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 w-full max-w-3xl shadow-sm space-y-4 my-auto animate-in fade-in zoom-in-95">
@@ -2495,7 +2423,6 @@ export function TrainingPlannerContent({
                 </div>
               </div>
 
-              {/* INTERACTIVE DRAWING CANVAS ACCORDION */}
               <div className="border border-slate-200 rounded-2xl p-3.5 bg-slate-50 space-y-3">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
                   <div className="flex items-center gap-2">
@@ -2523,9 +2450,7 @@ export function TrainingPlannerContent({
 
                 {isDrawingMode && (
                   <div className="space-y-3 pt-2.5 border-t border-slate-200">
-                    {/* Drawing Toolbar: Court Switcher + Color Picker + Tools */}
                     <div className="flex flex-wrap items-center justify-between gap-2.5 bg-white p-2 rounded-2xl border border-slate-200 shadow-2xs">
-                      {/* Wybór widoku boiska: Całe boisko vs Połowa */}
                       <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200">
                         <button
                           type="button"
@@ -2552,7 +2477,6 @@ export function TrainingPlannerContent({
                         </button>
                       </div>
 
-                      {/* Kolory pisaka */}
                       <div className="flex items-center gap-1.5">
                         <span className="text-[10px] font-black uppercase text-slate-400">Kolor:</span>
                         {['#00e5ff', '#facc15', '#f8fafc', '#ef4444', '#10b981'].map(c => (
@@ -2569,7 +2493,6 @@ export function TrainingPlannerContent({
                         ))}
                       </div>
 
-                      {/* Akcje Cofnij / Wyczyść */}
                       <div className="flex items-center gap-1.5">
                         <button
                           type="button"
@@ -2592,7 +2515,6 @@ export function TrainingPlannerContent({
                       </div>
                     </div>
 
-                    {/* Canvas */}
                     <div className="relative mx-auto rounded-xl overflow-hidden border border-slate-300 bg-slate-100 flex justify-center">
                       <canvas
                         ref={canvasRef}

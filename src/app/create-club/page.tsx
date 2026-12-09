@@ -18,12 +18,10 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { CLUB_THEMES, ClubTheme } from '@/lib/club-types';
-import { useAuth } from '@/context/AuthContext';
 import { useClub } from '@/context/ClubContext';
 
 export default function CreateClubPage() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
   const { refreshClub, isSuperAdmin, loadingClub } = useClub();
 
   const [name, setName] = useState('');
@@ -127,7 +125,6 @@ export default function CreateClubPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form */}
         <form
           onSubmit={handleSubmit}
           className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"
@@ -151,7 +148,6 @@ export default function CreateClubPage() {
             </div>
           )}
 
-          {/* 1. Club Details */}
           <div className="space-y-3.5">
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <Building2 className="w-4 h-4 text-amber-600" />
@@ -200,7 +196,6 @@ export default function CreateClubPage() {
               </div>
             </div>
 
-            {/* Theme Picker */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1.5 flex items-center gap-1.5">
                 <Palette className="w-3.5 h-3.5 text-amber-600" />
@@ -228,7 +223,6 @@ export default function CreateClubPage() {
               </div>
             </div>
 
-            {/* Optional Logo */}
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Herb / Logo drużyny (opcjonalnie)</label>
               <div className="flex flex-col sm:flex-row gap-2">
@@ -248,7 +242,6 @@ export default function CreateClubPage() {
             </div>
           </div>
 
-          {/* 2. Manager / Admin Account */}
           <div className="space-y-3.5 pt-4 border-t border-slate-100">
             <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
               <User className="w-4 h-4 text-amber-600" />
@@ -310,7 +303,6 @@ export default function CreateClubPage() {
           </button>
         </form>
 
-        {/* Live Preview Card */}
         <div className="lg:col-span-5 space-y-4 lg:sticky lg:top-24">
           <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
             <div className={`h-2 w-full bg-gradient-to-r ${selectedTheme.ribbonClass}`} />

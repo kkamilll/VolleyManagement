@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission, getActiveClubIdFromCookies } from '@/lib/auth';
 import { DEFAULT_CLUB_ID, getClubByIdAsync } from '@/lib/clubs';
 import { LeagueTableTeam, LeaguePhoto, LeaguePhase, VolleyStationScheduleMatch } from '@/lib/types';
 
 const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
-  // 4 października 2026, Niedziela
   {
     round: 2,
     matchNumber: 1850,
@@ -45,7 +44,6 @@ const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
     dateStr: '4 października 2026, Niedziela',
     url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583853/'
   },
-  // 18 października 2026, Niedziela
   {
     round: 5,
     matchNumber: 1889,
@@ -85,7 +83,6 @@ const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
     dateStr: '18 października 2026, Niedziela',
     url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583850/'
   },
-  // 31 października 2026, Sobota
   {
     round: 7,
     matchNumber: 1926,
@@ -125,7 +122,6 @@ const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
     dateStr: '31 października 2026, Sobota',
     url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583847/'
   },
-  // 8 listopada 2026, Niedziela
   {
     round: 9,
     matchNumber: 1949,
@@ -165,7 +161,6 @@ const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
     dateStr: '8 listopada 2026, Niedziela',
     url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584336/'
   },
-  // 15 listopada 2026, Niedziela (Terminarz)
   {
     round: 11,
     matchNumber: 1971,
@@ -199,7 +194,6 @@ const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
     dateStr: '15 listopada 2026, Niedziela',
     url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584361/'
   },
-  // 29 listopada 2026, Niedziela (Terminarz)
   {
     round: 13,
     matchNumber: 1996,
@@ -222,7 +216,6 @@ const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
     dateStr: '29 listopada 2026, Niedziela',
     url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584385/'
   },
-  // 13 grudnia 2026, Niedziela (Terminarz)
   {
     round: 16,
     matchNumber: 2036,
@@ -256,7 +249,6 @@ const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
     dateStr: '13 grudnia 2026, Niedziela',
     url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584422/'
   },
-  // 20 grudnia 2026, Niedziela (Terminarz)
   {
     round: 18,
     matchNumber: 2057,
@@ -458,7 +450,6 @@ export async function GET(request: Request) {
   const activeClub = await getClubByIdAsync(activeClubId);
   const db = await getEffectiveDatabaseAsync(seasonId);
 
-  // Phases: only the default Angels ZTP club falls back to seed LALS data
   const leaguePhases: LeaguePhase[] = (db.leaguePhases && db.leaguePhases.length > 0)
     ? db.leaguePhases
     : isDefaultClub
@@ -525,7 +516,7 @@ export async function POST(request: Request) {
     const canManageLeague = hasPermission(user, 'canManageMatches');
     const canManagePhotos = hasPermission(user, 'canManageEvents') || hasPermission(user, 'canManageMatches');
     const body = await request.json();
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
 
     if (body.action === 'ADD_PHOTO') {
       if (!canManagePhotos) {
@@ -553,7 +544,7 @@ export async function POST(request: Request) {
 
       if (!db.leaguePhotos) db.leaguePhotos = [];
       db.leaguePhotos.unshift(newPhoto);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({
         success: true,
@@ -594,7 +585,7 @@ export async function POST(request: Request) {
 
       if (!db.leaguePhotos) db.leaguePhotos = [];
       db.leaguePhotos = [...newPhotos, ...db.leaguePhotos];
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({
         success: true,
@@ -610,7 +601,7 @@ export async function POST(request: Request) {
       const { seriesId } = body;
       if (seriesId) {
         db.leaguePhotos = (db.leaguePhotos || []).filter(p => p.seriesId !== seriesId);
-        writeDatabase(db);
+        await writeDatabaseAsync(db);
         return NextResponse.json({ success: true, message: 'Cała seria zdjęć została usunięta' });
       }
     }
@@ -621,7 +612,7 @@ export async function POST(request: Request) {
       }
       const { photoId } = body;
       db.leaguePhotos = (db.leaguePhotos || []).filter(p => p.id !== photoId);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, message: 'Zdjęcie usunięte' });
     }
 
@@ -639,7 +630,7 @@ export async function POST(request: Request) {
           p.isActive = (p.id === phaseId);
         });
       }
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, activeLeaguePhaseId: phaseId, message: 'Przełączono aktywną fazę rozgrywek' });
     }
 
@@ -660,7 +651,7 @@ export async function POST(request: Request) {
       } else {
         db.leaguePhases.push(phase);
       }
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, phase: db.leaguePhases.find(p => p.id === phase.id), message: 'Faza zaktualizowana' });
     }
 
@@ -687,7 +678,7 @@ export async function POST(request: Request) {
         createdAt: new Date().toISOString()
       };
       db.leaguePhases.push(newPhase);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, phase: newPhase, message: 'Nowa faza ligowa została utworzona!' });
     }
 
@@ -704,7 +695,7 @@ export async function POST(request: Request) {
           db.activeLeaguePhaseId = db.leaguePhases[0].id;
           db.leaguePhases[0].isActive = true;
         }
-        writeDatabase(db);
+        await writeDatabaseAsync(db);
         return NextResponse.json({ success: true, message: 'Faza została usunięta', activeLeaguePhaseId: db.activeLeaguePhaseId });
       } else {
         return NextResponse.json({ error: 'Nie można usunąć jedynej fazy w lidze' }, { status: 400 });
@@ -756,7 +747,7 @@ export async function POST(request: Request) {
 
       if (!db.leaguePhases) db.leaguePhases = [];
       db.leaguePhases.push(newPhase);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({
         success: true,
@@ -775,7 +766,6 @@ export async function POST(request: Request) {
       if (!db.teamCrests) db.teamCrests = {};
       db.teamCrests[cleanName] = logoUrl;
 
-      // Zaktualizuj także herby w tabeli ligowej
       if (db.leagueTable) {
         db.leagueTable.forEach(t => {
           if (t.teamName.toLowerCase().trim() === cleanName.toLowerCase()) {
@@ -793,7 +783,7 @@ export async function POST(request: Request) {
         });
       }
 
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({
         success: true,
         message: `Herb drużyny "${cleanName}" został zapisany!`,
@@ -824,7 +814,7 @@ export async function POST(request: Request) {
           });
         }
 
-        writeDatabase(db);
+        await writeDatabaseAsync(db);
         return NextResponse.json({
           success: true,
           message: `Herb drużyny "${cleanName}" został usunięty`,
@@ -850,7 +840,7 @@ export async function POST(request: Request) {
           targetPhase.teamsCount = table.length;
         }
         db.leagueTable = table;
-        writeDatabase(db);
+        await writeDatabaseAsync(db);
         return NextResponse.json({ success: true, message: 'Tabela ligowa zaktualizowana' });
       }
     }

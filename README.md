@@ -79,6 +79,21 @@ npm run build
 npm run start
 ```
 
+### Type checking & linting
+
+```bash
+npm run typecheck
+npm run lint
+```
+
+A GitHub Actions workflow (`.github/workflows/ci.yml`) runs the type check, ESLint and production build on every push and pull request.
+
+### Security notes
+
+- `JWT_SECRET` and `SUPERADMIN_PASSWORD` **must** be set in production. Without `SUPERADMIN_PASSWORD`, SuperAdmin login is disabled.
+- Login is limited to 10 failed attempts per IP + login per 15 minutes; registration to 10 attempts per IP per hour.
+- Members of a suspended club lose access immediately, including existing sessions.
+
 ---
 
 ## Environment Variables

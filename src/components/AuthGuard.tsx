@@ -3,6 +3,7 @@
 import React, { useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { usePathname, useRouter } from 'next/navigation';
+import { getOwnTeamName } from '@/lib/own-team';
 
 const PUBLIC_ROUTES = ['/portal', '/login', '/register'];
 
@@ -31,14 +32,13 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     }
   }, [user, loading, isPublicRoute, isAuthOnlyRoute, isSuperAdminAccount, isSuperAdminAllowedRoute, router]);
 
-  // Only show a loading placeholder when we do not yet have a cached user and auth state is still resolving
   if (loading && !user && !isPublicRoute) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-[#f6f8fb] text-slate-800 p-4">
         <div className="relative w-16 h-16 mb-4 animate-pulse">
           <img
             src="/logo.jpg"
-            alt="Angels ZTP"
+            alt={getOwnTeamName()}
             className="w-full h-full object-contain rounded-2xl shadow-md border border-slate-200"
           />
         </div>
@@ -50,7 +50,6 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
     );
   }
 
-  // If not logged in and on a protected route and finished loading, do not flash protected content
   if (!user && !loading && !isPublicRoute) {
     return null;
   }

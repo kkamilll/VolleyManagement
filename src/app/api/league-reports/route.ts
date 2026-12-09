@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest } from '@/lib/db';
-import { getServerUser, hasPermission } from '@/lib/auth';
+import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
+import { getServerUser, hasPermission, getOwnTeamMatcherForRequest } from '@/lib/auth';
 import {
   parseVolleyStationMultiReport,
   parseVolleyStationSchedule,
@@ -8,7 +8,7 @@ import {
   computeLeaderboards,
   computeLeaderboardsFromRankings
 } from '@/lib/volleystation-parser';
-import { LeagueMatchReport, MatchResult, Announcement } from '@/lib/types';
+import { LeagueMatchReport, MatchResult } from '@/lib/types';
 
 export async function GET(request: Request) {
   const user = await getServerUser();
@@ -26,9 +26,8 @@ export async function GET(request: Request) {
 
   const leaderboards = (db.leaguePlayerRankings && db.leaguePlayerRankings.length > 0)
     ? computeLeaderboardsFromRankings(db.leaguePlayerRankings)
-    : computeLeaderboards(sortedReports);
+    : computeLeaderboards(sortedReports, await getOwnTeamMatcherForRequest());
 
-  // Enrich reports with linked match info
   const matchesMap = new Map<string, MatchResult>();
   (db.matches || []).forEach(m => {
     matchesMap.set(m.id, m);
@@ -84,17 +83,16 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Wklej tekst ze statystykami lub terminarzem VolleyStation' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
+    const isOwnTeam = await getOwnTeamMatcherForRequest();
     if (!db.leagueReports) db.leagueReports = [];
     if (!db.matches) db.matches = [];
 
-    // Check if user is importing a PLAYER RANKING / INDIVIDUAL STATS table
     if (rawText.includes('Pozycja') && (rawText.includes('Akcje') || rawText.includes('Punkty') || rawText.includes('ABS') || rawText.includes('%Druż'))) {
-      const parsedRankings = parseVolleyStationPlayerRankings(rawText);
+      const parsedRankings = parseVolleyStationPlayerRankings(rawText, isOwnTeam);
       if (parsedRankings.length > 0) {
         db.leaguePlayerRankings = parsedRankings;
 
-        // Sync Angels ZTP players stats into db.users
         const angelsRankings = parsedRankings.filter((p: any) => p.isAngels);
         if (db.users) {
           db.users = db.users.map((u: any) => {
@@ -118,7 +116,7 @@ export async function POST(request: Request) {
           });
         }
 
-        writeDatabase(db);
+        await writeDatabaseAsync(db);
         return NextResponse.json({
           success: true,
           type: 'RANKINGS',
@@ -129,23 +127,20 @@ export async function POST(request: Request) {
       }
     }
 
-    // Check if user is importing a SCHEDULE / TERMINARZ
     const scheduleMatches = parseVolleyStationSchedule(rawText);
     if (scheduleMatches.length > 0 && (mode === 'schedule' || !rawText.includes('Nr\nZawodnik'))) {
       let createdCount = 0;
       let updatedCount = 0;
 
       scheduleMatches.forEach(sm => {
-        const isAngelsHome = sm.homeTeam.toLowerCase().includes('angel');
-        const isAngelsAway = sm.awayTeam.toLowerCase().includes('angel');
+        const isAngelsHome = isOwnTeam(sm.homeTeam);
+        const isAngelsAway = isOwnTeam(sm.awayTeam);
 
-        // Only process matches concerning Angels ZTP if not specified otherwise
         const opponent = isAngelsHome ? sm.awayTeam : (isAngelsAway ? sm.homeTeam : `${sm.homeTeam} vs ${sm.awayTeam}`);
         const isHome = isAngelsHome;
         const ourSets = isAngelsHome ? sm.homeSetsWon : sm.awaySetsWon;
         const oppSets = isAngelsHome ? sm.awaySetsWon : sm.homeSetsWon;
 
-        // Check if match already exists
         const matchDate = sm.date || date || new Date().toISOString();
         let existing = db.matches.find(m => 
           m.opponent.toLowerCase().includes(opponent.toLowerCase()) || 
@@ -187,7 +182,6 @@ export async function POST(request: Request) {
           createdCount++;
         }
 
-        // Jeśli mecz jest zaplanowany (przyszły mecz z terminarza), dodaj go również do kalendarza wydarzeń zespołu (db.events)
         if (!sm.isFinished && (isAngelsHome || isAngelsAway)) {
           if (!db.events) db.events = [];
           const eventExists = db.events.find(e => 
@@ -230,7 +224,7 @@ export async function POST(request: Request) {
         readBy: [{ userId: user.id, userName: user.name, readAt: new Date().toISOString() }]
       });
 
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({
         success: true,
         type: 'SCHEDULE',
@@ -241,7 +235,6 @@ export async function POST(request: Request) {
       });
     }
 
-    // Otherwise, parse full Match Reports (support single or multiple matches)
     const reports = parseVolleyStationMultiReport(rawText, date);
     if (reports.length === 0) {
       return NextResponse.json({
@@ -260,13 +253,9 @@ export async function POST(request: Request) {
         newReport.matchTitle = matchTitle.trim();
       }
 
-      // Check if auto-creating or linking match
       const homeTeam = newReport.homeTeam;
       const awayTeam = newReport.awayTeam;
-      const isOurTeamHome = homeTeam.teamName.toLowerCase().includes('angel');
-      const isOurTeamAway = awayTeam.teamName.toLowerCase().includes('angel');
-
-      const ourTeam = isOurTeamHome ? homeTeam : (isOurTeamAway ? awayTeam : awayTeam);
+      const isOurTeamHome = isOwnTeam(homeTeam.teamName);
       const opponentTeam = isOurTeamHome ? awayTeam : homeTeam;
 
       const ourSetsWon = isOurTeamHome ? (newReport.homeSetsWon ?? 0) : (newReport.awaySetsWon ?? 0);
@@ -294,7 +283,6 @@ export async function POST(request: Request) {
             newReport.matchId = targetMatch.id;
           }
         } else {
-          // Check if match for this opponent exists around this date
           let targetMatch = db.matches.find(m => 
             m.opponent.toLowerCase().includes(opponentTeam.teamName.toLowerCase()) || 
             opponentTeam.teamName.toLowerCase().includes(m.opponent.toLowerCase())
@@ -334,7 +322,6 @@ export async function POST(request: Request) {
         }
       }
 
-      // Check for duplicate report with same title/date
       const existingIdx = db.leagueReports.findIndex(r => 
         r.matchTitle.toLowerCase() === newReport.matchTitle.toLowerCase() ||
         (r.homeTeam.teamName === newReport.homeTeam.teamName && r.awayTeam.teamName === newReport.awayTeam.teamName)
@@ -365,7 +352,7 @@ export async function POST(request: Request) {
       readBy: [{ userId: user.id, userName: user.name, readAt: new Date().toISOString() }]
     });
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,
@@ -400,7 +387,7 @@ export async function PATCH(request: Request) {
       return NextResponse.json({ error: 'Brak ID raportu' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const report = (db.leagueReports || []).find(r => r.id === reportId);
     if (!report) {
       return NextResponse.json({ error: 'Raport nie istnieje' }, { status: 404 });
@@ -409,7 +396,6 @@ export async function PATCH(request: Request) {
     const oldMatchId = report.matchId;
     report.matchId = matchId || undefined;
 
-    // Unlink old match if any
     if (oldMatchId) {
       const oldMatch = db.matches.find(m => m.id === oldMatchId);
       if (oldMatch && oldMatch.reportId === reportId) {
@@ -417,7 +403,6 @@ export async function PATCH(request: Request) {
       }
     }
 
-    // Link new match if provided
     if (matchId) {
       const newMatch = db.matches.find(m => m.id === matchId);
       if (newMatch) {
@@ -425,7 +410,7 @@ export async function PATCH(request: Request) {
       }
     }
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,
@@ -455,13 +440,13 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Brak ID raportu' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     db.matches.forEach(m => {
       if (m.reportId === id) m.reportId = undefined;
     });
 
     db.leagueReports = (db.leagueReports || []).filter(r => r.id !== id);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({ success: true, message: 'Raport został usunięty' });
   } catch (error) {

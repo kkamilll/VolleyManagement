@@ -28,7 +28,7 @@ export default function RegisterPage() {
     setError(null);
     setLoading(true);
 
-    const success = await register({
+    const result = await register({
       name,
       email,
       password,
@@ -42,10 +42,10 @@ export default function RegisterPage() {
 
     setLoading(false);
 
-    if (success) {
+    if (result.ok) {
       router.push('/');
     } else {
-      setError('Nieprawidłowy kod zaproszenia lub konto z tym adresem e-mail już istnieje.');
+      setError(result.error || 'Nieprawidłowy kod zaproszenia lub konto z tym adresem e-mail już istnieje.');
     }
   };
 
@@ -54,17 +54,16 @@ export default function RegisterPage() {
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(99,102,241,0.10),transparent_55%)]" />
 
       <div className="max-w-lg w-full bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/5 relative z-10 overflow-hidden">
-        <div className="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-amber-500 to-emerald-500" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-slate-900 via-amber-500 to-slate-900" />
 
         <div className="p-6 sm:p-9 space-y-6">
-          {/* Header */}
           <div className="text-center space-y-2.5">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20 flex items-center justify-center border border-indigo-500/20">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-900 text-white shadow-md shadow-slate-900/20 flex items-center justify-center border border-sky-500/20">
               <Volleyball className="w-8 h-8" />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-indigo-700 text-[10px] font-athletic font-bold tracking-widest uppercase">
-              <Volleyball className="w-3 h-3 text-indigo-600" />
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-athletic font-bold tracking-widest uppercase">
+              <Volleyball className="w-3 h-3 text-sky-600" />
               <span>Rejestracja Zawodnika</span>
             </div>
 
@@ -83,20 +82,19 @@ export default function RegisterPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Kod zaproszenia klubu */}
             <div>
               <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
                 Kod zaproszenia klubu *
               </label>
               <div className="relative">
-                <KeyRound className="w-4 h-4 text-indigo-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                <KeyRound className="w-4 h-4 text-sky-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   required
                   placeholder="Wpisz kod otrzymany od trenera lub kierownika"
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-                  className="w-full h-11 bg-indigo-50/50 border border-indigo-200 rounded-xl pl-10 pr-4 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 transition"
+                  className="w-full h-11 bg-sky-50/50 border border-sky-200 rounded-xl pl-10 pr-4 text-xs sm:text-sm font-mono font-bold uppercase tracking-wider text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition"
                 />
               </div>
               <p className="text-[11px] text-slate-500 mt-1">
@@ -104,7 +102,6 @@ export default function RegisterPage() {
               </p>
             </div>
 
-            {/* Rola w drużynie */}
             <div>
               <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
                 Rola w zespole *
@@ -115,7 +112,7 @@ export default function RegisterPage() {
                   onClick={() => setRole('ZAWODNIK')}
                   className={`h-10 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     role === 'ZAWODNIK'
-                      ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
                       : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >
@@ -146,7 +143,6 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {/* Imię i Nazwisko oraz Email */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
@@ -160,7 +156,7 @@ export default function RegisterPage() {
                     placeholder="Jan Kowalski"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 transition"
+                    className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition"
                   />
                 </div>
               </div>
@@ -177,13 +173,12 @@ export default function RegisterPage() {
                     placeholder="twoj@email.pl"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 transition"
+                    className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Hasło */}
             <div>
               <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
                 Hasło *
@@ -196,15 +191,14 @@ export default function RegisterPage() {
                   placeholder="Minimum 6 znaków"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 transition"
+                  className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-3.5 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition"
                 />
               </div>
             </div>
 
-            {/* Parametry boiskowe dla zawodnika */}
             {role === 'ZAWODNIK' && (
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-                <span className="text-[10px] font-black font-athletic text-indigo-600 uppercase tracking-widest block">
+                <span className="text-[10px] font-black font-athletic text-sky-600 uppercase tracking-widest block">
                   Parametry Boiskowe
                 </span>
                 <div className="grid grid-cols-2 gap-3">
@@ -215,7 +209,7 @@ export default function RegisterPage() {
                       placeholder="np. 17"
                       value={number}
                       onChange={(e) => setNumber(e.target.value)}
-                      className="w-full h-10 bg-white border border-slate-200 rounded-xl px-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+                      className="w-full h-10 bg-white border border-slate-200 rounded-xl px-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition"
                     />
                   </div>
                   <div>
@@ -223,7 +217,7 @@ export default function RegisterPage() {
                     <select
                       value={position}
                       onChange={(e) => setPosition(e.target.value as PlayerPosition)}
-                      className="w-full h-10 bg-white border border-slate-200 rounded-xl px-3 text-xs text-slate-900 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+                      className="w-full h-10 bg-white border border-slate-200 rounded-xl px-3 text-xs text-slate-900 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition"
                     >
                       <option value="Przyjmujący">Przyjmujący</option>
                       <option value="Atakujący">Atakujący</option>
@@ -242,7 +236,7 @@ export default function RegisterPage() {
                       placeholder="np. 194"
                       value={height}
                       onChange={(e) => setHeight(e.target.value)}
-                      className="w-full h-10 bg-white border border-slate-200 rounded-xl px-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+                      className="w-full h-10 bg-white border border-slate-200 rounded-xl px-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition"
                     />
                   </div>
                   <div>
@@ -254,7 +248,7 @@ export default function RegisterPage() {
                         placeholder="500 123 456"
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
-                        className="w-full h-10 bg-white border border-slate-200 rounded-xl pl-8 pr-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/15 transition"
+                        className="w-full h-10 bg-white border border-slate-200 rounded-xl pl-8 pr-3 text-xs text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:ring-2 focus:ring-sky-500/15 transition"
                       />
                     </div>
                   </div>
@@ -265,7 +259,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-black uppercase shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98]"
+              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white font-black uppercase shadow-md shadow-slate-900/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98]"
             >
               {loading ? 'Rejestrowanie profilu...' : 'Utwórz konto i dołącz'}
               <ArrowRight className="w-4 h-4" />
@@ -273,7 +267,7 @@ export default function RegisterPage() {
           </form>
 
           <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-4 text-xs font-bold">
-            <Link href="/login" className="text-indigo-600 hover:text-indigo-800 transition">
+            <Link href="/login" className="text-sky-600 hover:text-sky-800 transition">
               Masz już konto? Zaloguj się
             </Link>
             <span className="text-slate-300">•</span>

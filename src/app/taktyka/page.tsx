@@ -5,81 +5,56 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useSeasonArchive } from '@/lib/season-archive-context';
+import { hasPermission } from '@/lib/permissions';
 import { drawVolleyballCourt, CourtViewMode } from '@/lib/court';
 import { getGoogleMapsUrl } from '@/lib/maps';
+import { getOwnTeamName } from '@/lib/own-team';
+import { safeUrl, openSafeUrl } from '@/lib/safe-url';
 import {
   Target,
   Pencil,
   Undo2,
   Trash2,
   Save,
-  RotateCw,
   RotateCcw,
   Move,
   Eye,
-  CheckCircle2,
-  AlertCircle,
-  Sparkles,
   Users,
   Compass,
   ArrowRight,
-  Shield,
-  Flame,
   Volleyball,
-  Calendar,
   Trophy,
   Camera,
-  MessageSquare,
   Check,
-  X,
-  Edit3,
-  CornerDownRight,
-  Send,
-  HelpCircle,
-  Filter,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Crown,
   Swords,
-  UserCheck,
   Plus,
-  CheckCircle,
   MapPin,
   FileText,
-  File,
   Download,
   ExternalLink,
   Upload,
   FolderArchive,
   Lock,
-  Unlock,
-  FlaskConical,
   Smartphone,
   Maximize2,
   Play,
-  Image as ImageIcon,
-  Video
+  Image as ImageIcon
 } from 'lucide-react';
 import {
   TacticalPlay,
-  TacticalPost,
   RotationCode,
   TacticalPhase,
   CourtPlayerPosition,
-  PlayerRoleCode,
   TacticScope,
   EventItem,
   MatchResult,
-  TacticalMaterial,
-  AttendanceRecord
+  TacticalMaterial
 } from '@/lib/types';
 
-// Default initial positions for 5-1 rotations on Full Court (Siatka w połowie: y=50%, Angels ZTP: y=52-95%)
-// Domyślne pozycje wyjściowe systemu 5-1:
-// - Środkowi (Ś1, Ś2 / Libero: L)
-// - Przyjmujący (P1, P2)
-// - Rozgrywający (R) i Atakujący (A)
 const ROTATION_DEFAULTS: Record<RotationCode, Record<TacticalPhase, CourtPlayerPosition[]>> = {
   P1: {
     PRZYJECIE: [
@@ -292,24 +267,11 @@ function TacticsContent() {
   const queryEventId = searchParams.get('eventId');
   const queryMatchId = searchParams.get('matchId');
   const queryTacticId = searchParams.get('tacticId');
-  const queryType = searchParams.get('type');
 
   const { user } = useAuth();
   const { isArchiveMode } = useSeasonArchive();
-  const canEdit = !isArchiveMode && Boolean(
-    user && (
-      user.role === 'TRENER' ||
-      user.role === 'KIEROWNIK' ||
-      user.isCaptain ||
-      user.id === 'usr_pujanek' ||
-      user.id === 'usr_kierownik' ||
-      (user.email && (user.email.toLowerCase().includes('pujanek') || user.email.toLowerCase().includes('kremer'))) ||
-      user.permissions?.canManageTactics ||
-      user.permissions?.isAdmin
-    )
-  );
+  const canEdit = !isArchiveMode && hasPermission(user, 'canManageTactics');
 
-  // Section switcher: 1. Tablica, 2. Rozpiski Meczowe, 3. Sparingi, 4. Turnieje
   const [tacticsSection, setTacticsSection] = useState<'board' | 'matches' | 'sparingi' | 'turnieje'>('board');
   const [showTargetDropdown, setShowTargetDropdown] = useState(false);
   const targetDropdownRef = useRef<HTMLDivElement>(null);
@@ -348,21 +310,17 @@ function TacticsContent() {
     }
   }, [searchParams]);
 
-  // Tactical board state
   const courtContainerRef = useRef<HTMLDivElement | null>(null);
   const [rotation, setRotation] = useState<RotationCode>('P1');
   const [phase, setPhase] = useState<TacticalPhase>('PRZYJECIE');
   const [positions, setPositions] = useState<CourtPlayerPosition[]>(ROTATION_DEFAULTS.P1.PRZYJECIE);
   const [selectedPlayerId, setSelectedPlayerId] = useState<string | null>(null);
-  const selectedPlayer = positions.find(p => p.id === selectedPlayerId);
   const hasLibero = useMemo(() => positions.some(p => p.roleCode === 'L'), [positions]);
   const [draggingId, setDraggingId] = useState<string | null>(null);
 
-  // Volleyball Ball marker on court
   const [showBall, setShowBall] = useState(true);
   const [ballPos, setBallPos] = useState<{ x: number; y: number }>({ x: 50, y: 68 });
 
-  // Opponent team markers on full court (domyślnie wyłączone, aby nie zaciemniać tablicy)
   const [showOpponents, setShowOpponents] = useState(false);
   const [opponentPositions, setOpponentPositions] = useState<CourtPlayerPosition[]>([
     { id: 'opp_b1', name: 'Blok L', number: 4, roleCode: 'B1', zone: 4, x: 20, y: 44, task: 'Blok lewy skrzydłowy' },
@@ -373,7 +331,6 @@ function TacticsContent() {
     { id: 'opp_d1', name: 'Obrona I', number: 1, roleCode: 'O1', zone: 1, x: 78, y: 18, task: 'Obrona po prostej' }
   ]);
 
-  // Tool selection: 'move' (default drag & drop) or drawing tools
   const [activeTool, setActiveTool] = useState<'move' | 'pen' | 'marker' | 'arrow' | 'eraser'>('move');
   const [showDrawingTools, setShowDrawingTools] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -383,26 +340,16 @@ function TacticsContent() {
   const [history, setHistory] = useState<ImageData[]>([]);
   const startPos = useRef<{ x: number; y: number } | null>(null);
 
-  // Playbook & Saved Tactics
   const [tactics, setTactics] = useState<TacticalPlay[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
   const [matches, setMatches] = useState<MatchResult[]>([]);
-  const [players, setPlayers] = useState<any[]>([]);
+  const [, setPlayers] = useState<any[]>([]);
   const [selectedTactic, setSelectedTactic] = useState<TacticalPlay | null>(null);
-  const [showScopeFilters, setShowScopeFilters] = useState(false);
-  const [scopeFilter, setScopeFilter] = useState<'WSZYSTKIE' | TacticScope>('WSZYSTKIE');
-  const [playbookCategory, setPlaybookCategory] = useState<'WSZYSTKIE' | 'MECZE_LALS' | 'SPARINGI' | 'OGOLNA' | 'TRENING'>('WSZYSTKIE');
-  const [playbookMatchFilter, setPlaybookMatchFilter] = useState<string>('WSZYSCY');
-  const [playbookSearch, setPlaybookSearch] = useState<string>('');
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
-  // Unit context selector state: 'GENERAL' | 'EVENT_<id>' | 'MATCH_<id>'
   const [selectedContextKey, setSelectedContextKey] = useState<string>('GENERAL');
   const [unitDirectives, setUnitDirectives] = useState<string[]>([]);
-  const [showDirectiveEditor, setShowDirectiveEditor] = useState(false);
-  const [newDirectiveInput, setNewDirectiveInput] = useState('');
 
-  // Tactical Materials (PDF & Graphics)
   const [materials, setMaterials] = useState<TacticalMaterial[]>([]);
   const [showAddMaterialModal, setShowAddMaterialModal] = useState(false);
   const [materialTitle, setMaterialTitle] = useState('');
@@ -414,7 +361,6 @@ function TacticsContent() {
   const [materialEventId, setMaterialEventId] = useState('');
   const [materialDescription, setMaterialDescription] = useState('');
   const [uploadingMaterial, setUploadingMaterial] = useState(false);
-  const [materialFilter, setMaterialFilter] = useState<'ALL' | 'PDF' | 'IMAGE' | 'VIDEO'>('ALL');
   const [showQuickDrawModal, setShowQuickDrawModal] = useState(false);
   const [quickDrawTitle, setQuickDrawTitle] = useState('');
   const [quickDrawPhase, setQuickDrawPhase] = useState<TacticalPhase>('PRZYJECIE');
@@ -428,7 +374,6 @@ function TacticsContent() {
   const [selectedPdfViewer, setSelectedPdfViewer] = useState<TacticalMaterial | null>(null);
   const [selectedImagePreview, setSelectedImagePreview] = useState<TacticalMaterial | null>(null);
 
-  // Save Modal State
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [lastAddedTactic, setLastAddedTactic] = useState<{
     id: string;
@@ -437,7 +382,6 @@ function TacticsContent() {
     rotation?: string;
     phase?: string;
   } | null>(null);
-  const [savedPostNotification, setSavedPostNotification] = useState<{ id: string; title: string; matchTitle: string } | null>(null);
   const [showAddNoteModal, setShowAddNoteModal] = useState(false);
   const [notePostTitle, setNotePostTitle] = useState('');
   const [notePostContent, setNotePostContent] = useState('');
@@ -448,74 +392,10 @@ function TacticsContent() {
   const [linkedMatchId, setLinkedMatchId] = useState<string>('');
   const [tacticComment, setTacticComment] = useState('');
   const [saving, setSaving] = useState(false);
-  const noteTextareaRef = useRef<HTMLTextAreaElement | null>(null);
-  const [showCourtPositions, setShowCourtPositions] = useState(false);
 
-  const insertTagIntoNote = (tag: string) => {
-    const textarea = noteTextareaRef.current;
-    if (!textarea) {
-      setTacticComment(prev => prev ? `${prev} ${tag} ` : `${tag} `);
-      return;
-    }
-    const start = textarea.selectionStart ?? tacticComment.length;
-    const end = textarea.selectionEnd ?? tacticComment.length;
-    const before = tacticComment.substring(0, start);
-    const after = tacticComment.substring(end);
-    const spaceBefore = before.length > 0 && !before.endsWith(' ') && !before.endsWith('\n') ? ' ' : '';
-    const spaceAfter = ' ';
-    const newText = `${before}${spaceBefore}${tag}${spaceAfter}${after}`;
-    setTacticComment(newText);
-    setTimeout(() => {
-      textarea.focus();
-      const newPos = start + spaceBefore.length + tag.length + spaceAfter.length;
-      textarea.setSelectionRange(newPos, newPos);
-    }, 10);
-  };
+  const [isSandboxMode] = useState(false);
 
-  // Player Suggestions / Discussion Feed State
-  const [newPostContent, setNewPostContent] = useState('');
-  const [submittingPost, setSubmittingPost] = useState(false);
-  const [editingPostModal, setEditingPostModal] = useState<TacticalPost | null>(null);
-  const [editCoachFeedback, setEditCoachFeedback] = useState('');
-  const [postFilter, setPostFilter] = useState<'ALL' | 'PENDING' | 'ACCEPTED'>('ALL');
-
-  // Player Read-Only & Sandbox State
-  const [isSandboxMode, setIsSandboxMode] = useState(false);
-
-  const [submittingRequest, setSubmittingRequest] = useState(false);
-
-  // Board Orientation: 'vertical' (pionowo) vs 'horizontal' (poziomo)
   const [boardOrientation, setBoardOrientation] = useState<'vertical' | 'horizontal'>('vertical');
-
-  // Full squad list for @ mentions & tactical notes
-  const allSquadMembers = useMemo(() => {
-    const list = (players && players.length > 0 ? players : [
-      { id: 'usr_kremer', name: 'Łukasz Kremer', number: 17, role: 'KIEROWNIK', isCaptain: true },
-      { id: 'usr_rutkowski', name: 'Hubert Rutkowski', number: null, role: 'TRENER', isCoach: true },
-      { id: 'usr_obara', name: 'Hubert Obara', number: 12, role: 'ZAWODNIK' },
-      { id: 'usr_pujanek', name: 'Kamil Pujanek', number: 4, role: 'KIEROWNIK', isCaptain: false },
-      { id: 'usr_smigiel', name: 'Michał Śmigiel', number: 8, role: 'ZAWODNIK' },
-      { id: 'usr_augustynek', name: 'Bartosz Augustynek', number: 97, role: 'ZAWODNIK' },
-      { id: 'usr_graczyk', name: 'Piotr Graczyk', number: 7, role: 'ZAWODNIK' },
-      { id: 'usr_kruk', name: 'Dominik Kruk', number: 10, role: 'ZAWODNIK' },
-      { id: 'usr_krupa', name: 'Tomasz Krupa', number: 1, role: 'ZAWODNIK' },
-      { id: 'usr_noak', name: 'Maciej Noak', number: 47, role: 'ZAWODNIK' },
-      { id: 'usr_krol', name: 'Wit Król', number: 91, role: 'ZAWODNIK' },
-      { id: 'usr_ordon', name: 'Karol Ordon', number: 28, role: 'ZAWODNIK' },
-      { id: 'usr_suwalski', name: 'Stanisław Suwalski', number: 55, role: 'ZAWODNIK' },
-      { id: 'usr_zadlo', name: 'Tomasz Żądło', number: 5, role: 'ZAWODNIK' },
-      { id: 'usr_kulupa', name: 'Paweł Kulupa', number: 3, role: 'ZAWODNIK' },
-      { id: 'usr_shetty', name: 'Vikhyath Shetty', number: 19, role: 'ZAWODNIK' }
-    ]);
-
-    return [...list].sort((a: any, b: any) => {
-      if (a.isCoach || a.role === 'TRENER') return -1;
-      if (b.isCoach || b.role === 'TRENER') return 1;
-      if (a.isCaptain && !b.isCaptain) return -1;
-      if (!a.isCaptain && b.isCaptain) return 1;
-      return (a.number || 999) - (b.number || 999);
-    });
-  }, [players]);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -533,10 +413,8 @@ function TacticsContent() {
     }
   };
 
-  // Can the user effectively drag/draw right now?
   const isEffectiveEditor = !isArchiveMode && Boolean(canEdit || isSandboxMode);
 
-  // Dedykowana lista opcji wyboru meczu / wydarzenia w zależności od wybranej sekcji (zabezpieczona przed duplikatami)
   const sectionTargetOptions = useMemo(() => {
     if (tacticsSection === 'matches') {
       const list: Array<{
@@ -613,7 +491,6 @@ function TacticsContent() {
     return [];
   }, [tacticsSection, matches, events]);
 
-  // Active target event or match based on unit selector (with bi-directional auto-sync & section scoping)
   const activeTargetEvent = useMemo(() => {
     if (tacticsSection !== 'board') {
       const exists = sectionTargetOptions.some(opt => opt.key === selectedContextKey);
@@ -650,10 +527,6 @@ function TacticsContent() {
     return null;
   }, [selectedContextKey, matches, events, tacticsSection, sectionTargetOptions]);
 
-  // Backward compatibility alias for single targetEvent
-  const targetEvent = activeTargetEvent;
-
-  // Materiały taktyczne (pliki, wideo, zdjęcia) dla aktualnego meczu/wydarzenia
   const currentUnitMaterials = useMemo(() => {
     return materials.filter(m => {
       if (activeTargetEvent && m.eventId === activeTargetEvent.id) return true;
@@ -670,7 +543,6 @@ function TacticsContent() {
     });
   }, [materials, activeTargetEvent, activeTargetMatch]);
 
-  // Zapisane schematy i tablice taktyczne dla aktualnego meczu/wydarzenia (Feed postów ze schematami)
   const currentUnitTactics = useMemo(() => {
     return tactics.filter(t => {
       if (activeTargetEvent && t.eventId === activeTargetEvent.id) return true;
@@ -688,9 +560,6 @@ function TacticsContent() {
     });
   }, [tactics, activeTargetEvent, activeTargetMatch]);
 
-
-
-  // Załaduj zapisany schemat z listy meczu bezpośrednio na główną tablicę taktyczną
   const handleLoadTacticToBoard = (tac: TacticalPlay) => {
     setSelectedTactic(tac);
     setLastAddedTactic(null);
@@ -709,23 +578,6 @@ function TacticsContent() {
     setTacticsSection('board');
   };
 
-  // Otwórz czystą tablicę taktyczną z ustawionym kontekstem tego meczu
-  const handleOpenBoardForCurrentTarget = () => {
-    if (activeTargetEvent) {
-      setLinkedEventId(activeTargetEvent.id);
-      setLinkedMatchId('');
-      setSelectedContextKey(`EVENT_${activeTargetEvent.id}`);
-      setTacticTitle(`Mecz vs ${activeTargetEvent.opponent || 'Rywal'}: Ustawienie ${rotation} (${phase})`);
-    } else if (activeTargetMatch) {
-      setLinkedMatchId(activeTargetMatch.id);
-      setLinkedEventId('');
-      setSelectedContextKey(`MATCH_${activeTargetMatch.id}`);
-      setTacticTitle(`Mecz vs ${activeTargetMatch.opponent}: Ustawienie ${rotation} (${phase})`);
-    }
-    setTacticsSection('board');
-  };
-
-  // Otwórz modal dodawania załącznika / wideo / zdjęcia dla tego meczu
   const handleOpenAddMaterialForCurrentTarget = (initialType: 'IMAGE' | 'PDF' | 'VIDEO' = 'IMAGE') => {
     const defaultScope: TacticScope = tacticsSection === 'matches' ? 'MECZ_LIGOWY' : tacticsSection === 'sparingi' ? 'SPARING' : 'TURNIEJ';
     setMaterialScope(defaultScope);
@@ -743,7 +595,6 @@ function TacticsContent() {
     setShowAddMaterialModal(true);
   };
 
-  // Szybkie rysowanie schematu boiska w dedykowanym modalu dla tego meczu
   const handleOpenQuickDrawModal = () => {
     const opp = activeTargetEvent?.opponent || activeTargetMatch?.opponent || 'Rywal';
     setQuickDrawTitle(`Mecz vs ${opp}: Schemat ${rotation} (${phase})`);
@@ -753,13 +604,11 @@ function TacticsContent() {
     setShowQuickDrawModal(true);
   };
 
-  // Funkcja pomocnicza: Wyciąganie ID i miniatury YouTube
   const getYoutubeId = (url: string) => {
     const m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/);
     return m ? m[1] : null;
   };
 
-  // Quick Draw Mouse & Touch handlers
   const startQuickDraw = (e: React.MouseEvent<HTMLCanvasElement> | React.TouchEvent<HTMLCanvasElement>) => {
     const canvas = quickDrawCanvasRef.current;
     if (!canvas) return;
@@ -838,7 +687,6 @@ function TacticsContent() {
     drawVolleyballCourt(ctx, canvas.width, canvas.height, quickDrawCourtView);
   };
 
-  // Quick draw canvas background initializer
   useEffect(() => {
     if (showQuickDrawModal && quickDrawCanvasRef.current) {
       const canvas = quickDrawCanvasRef.current;
@@ -895,56 +743,6 @@ function TacticsContent() {
     }
   };
 
-    // Pełna zunifikowana lista wszystkich meczów i wydarzeń do wyboru w nagłówku tablicy
-  const allTargetOptions = useMemo(() => {
-    const list: Array<{
-      key: string;
-      id: string;
-      type: string;
-      title: string;
-      opponent: string;
-      date: string;
-      icon: string;
-    }> = [];
-    const seen = new Set<string>();
-
-    events.forEach(e => {
-      const oppKey = `${e.type}_${(e.opponent || e.title).toLowerCase().trim()}`;
-      if (!seen.has(oppKey)) {
-        seen.add(oppKey);
-        const icon = e.type === 'TRENING' ? '🏐' : e.type === 'SPARING' ? '⚔️' : e.type === 'TURNIEJ' ? '🏆' : '🏐';
-        list.push({
-          key: `EVENT_${e.id}`,
-          id: e.id,
-          type: e.type,
-          title: e.opponent ? `${e.title.includes('(R') ? e.title.split(':')[0] + ' ' : ''}vs ${e.opponent}` : e.title,
-          opponent: e.opponent || e.title,
-          date: e.date,
-          icon
-        });
-      }
-    });
-
-    matches.forEach(m => {
-      const oppKey = `MECZ_${m.opponent.toLowerCase().trim()}`;
-      if (!seen.has(oppKey)) {
-        seen.add(oppKey);
-        list.push({
-          key: `MATCH_${m.id}`,
-          id: m.id,
-          type: 'MECZ',
-          title: `vs ${m.opponent}`,
-          opponent: m.opponent,
-          date: m.date,
-          icon: '🏆'
-        });
-      }
-    });
-
-    return list.sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-  }, [events, matches]);
-
-  // Automatyczny wybór pierwszego meczu/wydarzenia przy wejściu w sekcję rozpisek
   useEffect(() => {
     if (tacticsSection !== 'board') {
       const matchExists = sectionTargetOptions.some(opt => opt.key === selectedContextKey);
@@ -961,7 +759,6 @@ function TacticsContent() {
     }
   }, [tacticsSection, sectionTargetOptions, selectedContextKey]);
 
-  // Indeks aktualnie wybranego meczu w liście danej sekcji
   const currentSectionTargetIndex = useMemo(() => {
     return sectionTargetOptions.findIndex(opt => opt.key === selectedContextKey);
   }, [sectionTargetOptions, selectedContextKey]);
@@ -978,36 +775,10 @@ function TacticsContent() {
     }
   };
 
-  // Dodawanie i usuwanie dyrektyw punktowych
-  const handleAddUnitDirective = () => {
-    if (!newDirectiveInput.trim()) return;
-    setUnitDirectives(prev => [...prev, newDirectiveInput.trim()]);
-    setNewDirectiveInput('');
-  };
-
-  const handleRemoveUnitDirective = (index: number) => {
-    setUnitDirectives(prev => prev.filter((_, i) => i !== index));
-  };
-
-  // Przypisanie zawodnika ze składu do pozycji nominalnej (R, Ś1, P1, A, Ś2, P2, L)
-  const handleAssignPlayerToCourtRole = (roleCode: string, memberId: string) => {
-    const member = allSquadMembers.find(m => m.id === memberId);
-    if (!member) return;
-    setPositions(prev =>
-      prev.map(p =>
-        p.roleCode === roleCode
-          ? { ...p, name: `${member.name} (${roleCode})`, number: member.number || p.number }
-          : p
-      )
-    );
-  };
-
-  // Przełączanie pozycji na tablicy: Libero (L) ⇄ Środkowy (Ś)
   const handleToggleLiberoMiddle = () => {
     setPositions(prev => {
       const hasL = prev.some(p => p.roleCode === 'L');
       if (hasL) {
-        // Zamień Libero (L) na Środkowego (Ś)
         return prev.map(p => {
           if (p.roleCode === 'L') {
             const hasS1 = prev.some(item => item.roleCode === 'Ś1' || item.roleCode === 'Ś');
@@ -1022,7 +793,6 @@ function TacticsContent() {
           return p;
         });
       } else {
-        // Zamień Środkowego w II linii (strefy 1, 6, 5 lub Ś2 / Ś) na Libero (L)
         const target = prev.find(p => p.roleCode === 'Ś2' || p.roleCode === 'Ś' || ((p.roleCode === 'Ś1' || p.roleCode.startsWith('Ś')) && [1, 6, 5].includes(p.zone)));
         const targetId = target?.id || prev.find(p => p.roleCode.startsWith('Ś'))?.id;
         if (!targetId) return prev;
@@ -1041,7 +811,6 @@ function TacticsContent() {
     });
   };
 
-  // Zmiana roli konkretnego gracza na boisku (np. bezpośrednio po kliknięciu znacznika gracza)
   const handleSetPlayerRole = (playerId: string, newRole: string) => {
     setPositions(prev =>
       prev.map(p => {
@@ -1065,7 +834,6 @@ function TacticsContent() {
     );
   };
 
-  // Sync context key when URL searchParams provide an ID
   useEffect(() => {
     if (queryEventId) {
       setSelectedContextKey(`EVENT_${queryEventId}`);
@@ -1076,7 +844,6 @@ function TacticsContent() {
     }
   }, [queryEventId, queryMatchId]);
 
-  // Synchronize tactical directives and scope when active target changes
   useEffect(() => {
     if (!activeTargetEvent && !activeTargetMatch) {
       setTacticComment('');
@@ -1086,7 +853,6 @@ function TacticsContent() {
       return;
     }
 
-    // 1. Sprawdź, czy istnieje już zapisana taktyka dla tego meczu / wydarzenia w bazie
     let foundTactic: TacticalPlay | null = null;
     if (activeTargetEvent) {
       foundTactic = tactics.find(t => t.eventId === activeTargetEvent.id) || null;
@@ -1107,7 +873,6 @@ function TacticsContent() {
       return;
     }
 
-    // 2. Jeśli nie ma jeszcze zapisanej taktyki/odprawy w bazie, zostaw pole puste (bez sztucznych tekstów)
     if (activeTargetEvent) {
       setLinkedEventId(activeTargetEvent.id);
       setLinkedMatchId('');
@@ -1132,7 +897,6 @@ function TacticsContent() {
     }
   }, [activeTargetEvent, activeTargetMatch, tactics]);
 
-  // Fetch tactics and events
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -1184,14 +948,12 @@ function TacticsContent() {
     fetchData();
   }, []);
 
-  // Sync positions when rotation or phase changes
   const applyPreset = (rot: RotationCode, ph: TacticalPhase) => {
     setRotation(rot);
     setPhase(ph);
     if (ROTATION_DEFAULTS[rot] && ROTATION_DEFAULTS[rot][ph]) {
       setPositions([...ROTATION_DEFAULTS[rot][ph]]);
     }
-    // Set smart ball position for the phase
     if (ph === 'ZAGRYWKA') {
       setBallPos({ x: 80, y: 94 });
     } else if (ph === 'ATAK') {
@@ -1205,13 +967,6 @@ function TacticsContent() {
     applyPreset(rotation, phase);
   };
 
-  const handleUpdatePlayerTask = (playerId: string, newTask: string) => {
-    setPositions(prev =>
-      prev.map(p => (p.id === playerId ? { ...p, task: newTask } : p))
-    );
-  };
-
-  // Smooth real-time Drag & Drop listener for players, opponents, and ball
   useEffect(() => {
     if (!draggingId) return;
 
@@ -1226,7 +981,6 @@ function TacticsContent() {
       let rawY: number;
 
       if (boardOrientation === 'horizontal') {
-        // Horizontal mapping: screenX is y (opponents on left, Angels on right), screenY is 100 - x
         rawY = mousePercentX;
         rawX = 100 - mousePercentY;
       } else {
@@ -1280,14 +1034,12 @@ function TacticsContent() {
     };
   }, [draggingId, boardOrientation]);
 
-  // Canvas setup & resize observer
   useEffect(() => {
     const resizeCanvas = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       const parent = canvas.parentElement;
       if (parent) {
-        // preserve existing content if any
         const tempCanvas = document.createElement('canvas');
         tempCanvas.width = canvas.width;
         tempCanvas.height = canvas.height;
@@ -1315,7 +1067,6 @@ function TacticsContent() {
     };
   }, [boardOrientation]);
 
-  // Save canvas state to history for undo
   const saveCanvasState = () => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -1353,7 +1104,6 @@ function TacticsContent() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
   };
 
-  // Drawing event handlers (Mouse + Touch)
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (lastAddedTactic) setLastAddedTactic(null);
     if (activeTool === 'move') return;
@@ -1422,7 +1172,6 @@ function TacticsContent() {
     startPos.current = null;
   };
 
-  // Touch drawing handlers for smartphones and tablets
   const handleTouchStart = (e: React.TouchEvent<HTMLCanvasElement>) => {
     if (lastAddedTactic) setLastAddedTactic(null);
     if (activeTool === 'move' || e.touches.length === 0) return;
@@ -1514,13 +1263,11 @@ function TacticsContent() {
     ctx.lineWidth = width;
     ctx.lineCap = 'round';
 
-    // Shaft
     ctx.beginPath();
     ctx.moveTo(fromX, fromY);
     ctx.lineTo(toX, toY);
     ctx.stroke();
 
-    // Head
     ctx.beginPath();
     ctx.moveTo(toX, toY);
     ctx.lineTo(
@@ -1536,7 +1283,6 @@ function TacticsContent() {
     ctx.restore();
   };
 
-  // Optional click to move selected player (when in 'move' mode and can edit)
   const handleCourtClick = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!isEffectiveEditor) return;
     if (activeTool !== 'move') return;
@@ -1579,7 +1325,6 @@ function TacticsContent() {
     setShowSaveModal(true);
   };
 
-  // Load a saved tactic onto the board (with legacy auto-adaptation)
   const loadSavedTactic = (tactic: TacticalPlay) => {
     setSelectedTactic(tactic);
     setTacticTitle(tactic.title || '');
@@ -1614,7 +1359,6 @@ function TacticsContent() {
     setTacticsSection('board');
   };
 
-  // Start fresh clean draft on the board
   const handleStartNewDraft = () => {
     setSelectedTactic(null);
     setLastAddedTactic(null);
@@ -1629,7 +1373,6 @@ function TacticsContent() {
     applyPreset(rotation, phase);
   };
 
-  // 1-Click Update of current loaded tactic (overwrites canvas & player positions)
   const handleQuickUpdateCurrentTactic = async () => {
     if (!selectedTactic) return;
     setSaving(true);
@@ -1675,7 +1418,6 @@ function TacticsContent() {
     }
   };
 
-  // Save current tactic & drawing to DB
   const handleSaveTactic = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!tacticTitle.trim()) return;
@@ -1735,147 +1477,6 @@ function TacticsContent() {
     }
   };
 
-  // Populate court positions using confirmed attendees from the active event
-  const handlePopulateConfirmedPlayers = () => {
-    if (!activeTargetEvent) {
-      alert('Wybierz konkretne wydarzenie (trening, sparing lub mecz) z listy powyżej.');
-      return;
-    }
-    const confirmed = (activeTargetEvent.attendees || []).filter(a => a.status === 'BEDE');
-    if (confirmed.length === 0) {
-      alert(`Brak potwierdzonych obecności (status "Będę") w ankiecie dla: ${activeTargetEvent.title}.`);
-      return;
-    }
-
-    // Attach player details (number, position) if known
-    const attendeesWithInfo = confirmed.map(c => {
-      const p = players.find(pl => pl.id === c.userId || pl.name.toLowerCase() === c.userName.toLowerCase());
-      return {
-        userId: c.userId,
-        name: c.userName,
-        number: p?.number || 99,
-        position: p?.position || ''
-      };
-    });
-
-    // Helper queues by position
-    const setters = attendeesWithInfo.filter(p => p.position.toLowerCase().includes('rozgr') || p.position.toLowerCase().includes('setter'));
-    const outsides = attendeesWithInfo.filter(p => p.position.toLowerCase().includes('przyjm') || p.position.toLowerCase().includes('outside'));
-    const middles = attendeesWithInfo.filter(p => p.position.toLowerCase().includes('środ') || p.position.toLowerCase().includes('middle'));
-    const opposites = attendeesWithInfo.filter(p => p.position.toLowerCase().includes('atak') || p.position.toLowerCase().includes('opposite'));
-    const liberos = attendeesWithInfo.filter(p => p.position.toLowerCase().includes('libero'));
-
-    const unassigned = [...attendeesWithInfo];
-
-    const pickPlayer = (group: typeof attendeesWithInfo) => {
-      if (group.length > 0) {
-        const p = group.shift()!;
-        const idx = unassigned.findIndex(u => u.userId === p.userId);
-        if (idx !== -1) unassigned.splice(idx, 1);
-        return p;
-      }
-      if (unassigned.length > 0) {
-        return unassigned.shift()!;
-      }
-      return null;
-    };
-
-    const assignedR = pickPlayer(setters);
-    const assignedP1 = pickPlayer(outsides);
-    const assignedS1 = pickPlayer(middles);
-    const assignedA = pickPlayer(opposites);
-    const assignedP2 = pickPlayer(outsides);
-    const assignedL = pickPlayer(liberos);
-
-    const updated = positions.map(pos => {
-      let assigned = null;
-      if (pos.roleCode === 'R' && assignedR) assigned = assignedR;
-      else if (pos.roleCode === 'P1' && assignedP1) assigned = assignedP1;
-      else if (pos.roleCode === 'Ś1' && assignedS1) assigned = assignedS1;
-      else if (pos.roleCode === 'A' && assignedA) assigned = assignedA;
-      else if (pos.roleCode === 'P2' && assignedP2) assigned = assignedP2;
-      else if ((pos.roleCode === 'L' || pos.roleCode === 'Ś2') && assignedL) assigned = assignedL;
-
-      if (assigned) {
-        return {
-          ...pos,
-          name: `${assigned.name} (${pos.roleCode})`,
-          number: assigned.number
-        };
-      }
-      return pos;
-    });
-
-    setPositions(updated);
-    alert(`Ustawiono ${Math.min(confirmed.length, 6)} potwierdzonych graczy z ankiety (${confirmed.map(c => c.userName).join(', ')}) na nominalnych pozycjach boiskowych!`);
-  };
-
-  // 1-Click Save board tactic directly as a post to the active match
-  const handleSaveAsMatchPost = async () => {
-    if (!activeTargetEvent && !activeTargetMatch && selectedContextKey === 'GENERAL') {
-      handleOpenSaveModal();
-      return;
-    }
-    setSaving(true);
-    try {
-      const canvas = canvasRef.current;
-      const drawingData = canvas ? canvas.toDataURL('image/png') : undefined;
-
-      const opp = activeTargetEvent?.opponent || activeTargetMatch?.opponent || 'Rywal';
-      const unitType = activeTargetEvent?.type || 'MECZ';
-      const typeLabel = unitType === 'TRENING' ? 'Trening' : unitType === 'SPARING' ? 'Sparing' : unitType === 'TURNIEJ' ? 'Turniej' : 'Mecz';
-      
-      const title = `Schemat taktyczny: Ustawienie ${rotation} (${phase})`;
-      const desc = tacticComment.trim() || `Wariant taktyczny z tablicy: rotacja ${rotation}, faza ${phase}`;
-
-      const res = await fetch('/api/tactics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'TACTIC',
-          tactic: {
-            title,
-            phase,
-            rotation,
-            scope: unitType === 'TRENING' ? 'TRENING' : unitType === 'SPARING' ? 'SPARING' : unitType === 'TURNIEJ' ? 'TURNIEJ' : 'MECZ_LIGOWY',
-            eventId: activeTargetEvent?.id,
-            matchId: activeTargetMatch?.id,
-            targetOpponent: opp,
-            description: desc,
-            courtPositions: positions,
-            directives: [],
-            drawingData,
-            tacticalNotes: desc
-          }
-        })
-      });
-
-      if (res.ok) {
-        const d = await res.json();
-        await fetchData();
-        if (d.tactic) {
-          setLastAddedTactic({
-            id: d.tactic.id,
-            title: d.tactic.title || title,
-            matchTitle: `${typeLabel} vs ${opp}`,
-            rotation: d.tactic.rotation || rotation,
-            phase: d.tactic.phase || phase
-          });
-          setSelectedTactic(null);
-        }
-      } else {
-        const err = await res.json();
-        alert(err.error || 'Błąd zapisu schematu');
-      }
-    } catch (e) {
-      console.error(e);
-      alert('Wystąpił błąd podczas zapisywania');
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Save text note directly as a post to the active match
   const handleSaveNotePost = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!notePostContent.trim()) return;
@@ -1924,212 +1525,6 @@ function TacticsContent() {
     }
   };
 
-  // 1-Click Save linked directly to active target unit
-  const handleQuickSaveForUnit = async () => {
-    if (!activeTargetEvent && !activeTargetMatch) {
-      handleOpenSaveModal();
-      return;
-    }
-    setSaving(true);
-    try {
-      const canvas = canvasRef.current;
-      const drawingData = canvas ? canvas.toDataURL('image/png') : undefined;
-
-      let defaultTitle = '';
-      let scope: TacticScope = 'OGOLNA';
-      let eventId: string | undefined = undefined;
-      let matchId: string | undefined = undefined;
-      let desc = tacticComment.trim() ? tacticComment : '';
-
-      if (activeTargetEvent) {
-        eventId = activeTargetEvent.id;
-        const dateStr = new Date(activeTargetEvent.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
-        if (activeTargetEvent.type === 'TRENING') {
-          scope = 'TRENING';
-          defaultTitle = `Trening [${dateStr}]: ${activeTargetEvent.title} • Rotacja ${rotation} (${phase})`;
-          if (!desc) desc = `Założenia treningowe: ${unitDirectives.join('; ')}`;
-        } else if (activeTargetEvent.type === 'SPARING') {
-          scope = 'SPARING';
-          defaultTitle = `Sparing [${dateStr}] vs ${activeTargetEvent.opponent || 'Rywal'}: Rotacja ${rotation} (${phase})`;
-          if (!desc) desc = `Plan sparingowy: ${unitDirectives.join('; ')}`;
-        } else if (activeTargetEvent.type === 'TURNIEJ') {
-          scope = 'TURNIEJ';
-          defaultTitle = `Turniej [${dateStr}] ${activeTargetEvent.title}: Rotacja ${rotation} (${phase})`;
-          if (!desc) desc = `Taktyka turniejowa: ${unitDirectives.join('; ')}`;
-        } else {
-          scope = 'MECZ_LIGOWY';
-          defaultTitle = `Mecz LALS [${dateStr}] vs ${activeTargetEvent.opponent || 'Rywal'}: Rotacja ${rotation} (${phase})`;
-          if (!desc) desc = `Odprawa meczowa LALS: ${unitDirectives.join('; ')}`;
-        }
-      } else if (activeTargetMatch) {
-        matchId = activeTargetMatch.id;
-        scope = 'MECZ_LIGOWY';
-        const dateStr = new Date(activeTargetMatch.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' });
-        defaultTitle = `Mecz LALS [${dateStr}] vs ${activeTargetMatch.opponent}: Rotacja ${rotation} (${phase})`;
-        if (!desc) desc = `Odprawa na mecz ligowy: ${unitDirectives.join('; ')}`;
-      }
-
-      const res = await fetch('/api/tactics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'TACTIC',
-          tactic: {
-            title: defaultTitle,
-            phase,
-            rotation,
-            scope,
-            eventId,
-            matchId,
-            description: desc,
-            courtPositions: positions,
-            directives: unitDirectives.filter(d => !/^[A-Za-zżźćńółęąśŻŹĆĄŚĘŁÓŃ\s]+\s*\([A-Z0-9ŚśŁł]+\)\s*:/i.test(d)),
-            drawingData,
-            tacticalNotes: desc
-          }
-        })
-      });
-
-      if (res.ok) {
-        const d = await res.json();
-        await fetchData();
-        if (d.tactic) {
-          setLastAddedTactic({
-            id: d.tactic.id,
-            title: d.tactic.title || tacticTitle,
-            matchTitle: activeTargetEvent ? activeTargetEvent.title : (activeTargetMatch ? `vs ${activeTargetMatch.opponent}` : 'Ogólna'),
-            rotation,
-            phase
-          });
-          setSelectedTactic(null);
-        }
-        alert(`Pomyślnie zapisano taktykę dla tej jednostki! Pojawi się ona bezpośrednio w terminarzu i profilu meczu.`);
-      } else {
-        const err = await res.json();
-        alert(err.error || 'Błąd zapisu taktyki');
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setSaving(false);
-    }
-  };
-
-  // Add a player suggestion / discussion post
-  const handleAddPost = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedTactic || !newPostContent.trim()) return;
-    setSubmittingPost(true);
-    try {
-      const res = await fetch('/api/tactics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'ADD_POST',
-          tacticId: selectedTactic.id,
-          content: newPostContent
-        })
-      });
-      const d = await res.json();
-      if (res.ok) {
-        setNewPostContent('');
-        await fetchData();
-        // Update selected tactic posts
-        if (selectedTactic) {
-          const updatedPosts = [d.post, ...(selectedTactic.posts || [])];
-          setSelectedTactic({ ...selectedTactic, posts: updatedPosts });
-        }
-        alert(d.message || 'Twoja sugestia została dodana!');
-      } else {
-        alert(d.error || 'Błąd dodawania wpisu');
-      }
-    } catch (e) {
-      console.error(e);
-    } finally {
-      setSubmittingPost(false);
-    }
-  };
-
-
-
-  // Update post status (Accept / Reject / Comment)
-  const handleUpdatePostStatus = async (
-    postId: string,
-    status: 'ZAAKCEPTOWANY' | 'ODRZUCONY',
-    coachComment?: string
-  ) => {
-    if (!selectedTactic) return;
-    try {
-      const res = await fetch('/api/tactics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'UPDATE_POST_STATUS',
-          tacticId: selectedTactic.id,
-          postId,
-          status,
-          coachComment
-        })
-      });
-      if (res.ok) {
-        setEditingPostModal(null);
-        setEditCoachFeedback('');
-        await fetchData();
-        // Update local state
-        if (selectedTactic && selectedTactic.posts) {
-          const updated = selectedTactic.posts.map(p =>
-            p.id === postId ? { ...p, status, coachComment: coachComment || p.coachComment } : p
-          );
-          setSelectedTactic({ ...selectedTactic, posts: updated });
-        }
-      } else {
-        const err = await res.json();
-        alert(err.error || 'Błąd aktualizacji statusu');
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  };
-
-  // Grant editing permission to a player upon request
-  const handleGrantTacticEdit = async (targetUserId: string, postId: string) => {
-    if (!selectedTactic) return;
-    const confirmGrant = window.confirm('Czy na pewno chcesz odblokować temu zawodnikowi pełne uprawnienia do edycji tablicy taktycznej?');
-    if (!confirmGrant) return;
-
-    try {
-      const res = await fetch('/api/tactics', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          type: 'GRANT_PLAYER_TACTIC_EDIT',
-          targetUserId,
-          postId,
-          tacticId: selectedTactic.id
-        })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        alert(data.message || 'Uprawnienia zostały pomyślnie nadane!');
-        await fetchData();
-        if (selectedTactic.posts) {
-          const updated = selectedTactic.posts.map(p =>
-            p.id === postId
-              ? { ...p, status: 'ZAAKCEPTOWANY' as const, coachComment: `🔑 Trener ${user?.name || 'Hubert'} zaakceptował prośbę i odblokował uprawnienia do edycji taktyki!` }
-              : p
-          );
-          setSelectedTactic({ ...selectedTactic, posts: updated });
-        }
-      } else {
-        alert(data.error || 'Błąd przyznawania uprawnień');
-      }
-    } catch (e) {
-      console.error(e);
-      alert('Wystąpił błąd podczas nadawania uprawnień');
-    }
-  };
-
-  // Material handlers (PDF & Graphics)
   const handleMaterialFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -2232,33 +1627,6 @@ function TacticsContent() {
     }
   };
 
-  const filteredMaterials = useMemo(() => {
-    return materials.filter(m => {
-      if (materialFilter === 'PDF' && m.type !== 'PDF') return false;
-      if (materialFilter === 'IMAGE' && m.type !== 'IMAGE') return false;
-      return true;
-    });
-  }, [materials, materialFilter]);
-
-  const isLockedToUnit = Boolean(queryEventId || queryMatchId);
-
-  const unitTactics = useMemo(() => {
-    if (!isLockedToUnit) return [];
-    return tactics.filter(t => {
-      if (queryEventId && (t.eventId === queryEventId || (activeTargetEvent && t.eventId === activeTargetEvent.id))) {
-        return true;
-      }
-      if (queryMatchId && (t.matchId === queryMatchId || (activeTargetMatch && t.matchId === activeTargetMatch.id))) {
-        return true;
-      }
-      if (queryTacticId && t.id === queryTacticId) {
-        return true;
-      }
-      return false;
-    });
-  }, [tactics, isLockedToUnit, queryEventId, queryMatchId, queryTacticId, activeTargetEvent, activeTargetMatch]);
-
-  // Comprehensive helper to get context & metadata for any tactic
   const getTacticTargetInfo = (tac: TacticalPlay) => {
     if (tac.matchId) {
       const m = matches.find(match => match.id === tac.matchId);
@@ -2364,120 +1732,12 @@ function TacticsContent() {
     };
   };
 
-  // Unique match/event list for dropdown filter
-  const availableMatchOptions = useMemo(() => {
-    const list: { key: string; label: string; date?: string; type: 'MECZ' | 'SPARING' | 'OGOLNA' }[] = [
-      { key: 'WSZYSCY', label: 'Wszystkie mecze i rywale', type: 'OGOLNA' },
-      { key: 'OGOLNA', label: '📘 Tylko Baza Ogólna Zespołu', type: 'OGOLNA' }
-    ];
-
-    matches.forEach(m => {
-      const dateStr = m.date ? new Date(m.date).toLocaleDateString('pl-PL') : '';
-      list.push({
-        key: `MATCH_${m.id}`,
-        label: `🏆 Mecz LALS: vs ${m.opponent}${dateStr ? ` (${dateStr})` : ''}`,
-        date: m.date,
-        type: 'MECZ'
-      });
-    });
-
-    events
-      .filter(e => e.type === 'SPARING' || e.type === 'MECZ' || e.type === 'TURNIEJ')
-      .forEach(e => {
-        const dateStr = e.date ? new Date(e.date).toLocaleDateString('pl-PL') : '';
-        list.push({
-          key: `EVENT_${e.id}`,
-          label: `${e.type === 'MECZ' ? '🏆' : '⚔️'} ${e.title}${e.opponent ? ` vs ${e.opponent}` : ''}${dateStr ? ` (${dateStr})` : ''}`,
-          date: e.date,
-          type: e.type === 'MECZ' ? 'MECZ' : 'SPARING'
-        });
-      });
-
-    return list;
-  }, [matches, events]);
-
-  // Accurate counts for playbook category tabs
-  const categoryCounts = useMemo(() => {
-    let lals = 0;
-    let sparing = 0;
-    let ogolna = 0;
-    let trening = 0;
-
-    tactics.forEach(tac => {
-      const target = getTacticTargetInfo(tac);
-      if (target.isMatch || tac.scope === 'MECZ_LIGOWY') lals++;
-      else if (target.category === 'SPARINGI') sparing++;
-      else if (target.category === 'TRENING') trening++;
-      else ogolna++;
-    });
-
-    return {
-      all: tactics.length,
-      lals,
-      sparing,
-      ogolna,
-      trening
-    };
-  }, [tactics, matches, events]);
-
   const matchesCount = useMemo(() => events.filter(e => e.type === 'MECZ' || Boolean(e.opponent && e.title.toLowerCase().includes('lals'))).length, [events]);
   const sparringsCount = useMemo(() => events.filter(e => e.type === 'SPARING').length, [events]);
   const tournamentsCount = useMemo(() => events.filter(e => e.type === 'TURNIEJ').length, [events]);
-  const trainingsCount = useMemo(() => events.filter(e => e.type === 'TRENING').length, [events]);
-
-  const filteredTactics = useMemo(() => {
-    if (isLockedToUnit) {
-      return unitTactics;
-    }
-
-    return tactics.filter(tac => {
-      const target = getTacticTargetInfo(tac);
-
-      // 1. Category Filter
-      if (playbookCategory !== 'WSZYSTKIE') {
-        if (playbookCategory === 'MECZE_LALS') {
-          if (!target.isMatch && tac.scope !== 'MECZ_LIGOWY') return false;
-        } else if (playbookCategory === 'SPARINGI') {
-          if (target.category !== 'SPARINGI') return false;
-        } else if (playbookCategory === 'OGOLNA') {
-          if (target.category !== 'OGOLNA' && (tac.matchId || tac.eventId)) return false;
-        } else if (playbookCategory === 'TRENING') {
-          if (target.category !== 'TRENING') return false;
-        }
-      }
-
-      // 2. Specific Match/Event Dropdown Filter
-      if (playbookMatchFilter !== 'WSZYSCY') {
-        if (playbookMatchFilter === 'OGOLNA') {
-          if (tac.matchId || tac.eventId || tac.targetOpponent) return false;
-        } else if (playbookMatchFilter.startsWith('MATCH_')) {
-          const mId = playbookMatchFilter.replace('MATCH_', '');
-          if (tac.matchId !== mId) return false;
-        } else if (playbookMatchFilter.startsWith('EVENT_')) {
-          const eId = playbookMatchFilter.replace('EVENT_', '');
-          if (tac.eventId !== eId) return false;
-        }
-      }
-
-      // 3. Search Query Filter
-      if (playbookSearch.trim()) {
-        const q = playbookSearch.toLowerCase();
-        const inTitle = (tac.title || '').toLowerCase().includes(q);
-        const inDesc = (tac.description || '').toLowerCase().includes(q);
-        const inTarget = (target.label || '').toLowerCase().includes(q);
-        const inOpponent = (target.opponent || '').toLowerCase().includes(q);
-        const inRot = (tac.rotation || '').toLowerCase().includes(q);
-        const inPhase = (tac.phase || '').toLowerCase().includes(q);
-        if (!inTitle && !inDesc && !inTarget && !inOpponent && !inRot && !inPhase) return false;
-      }
-
-      return true;
-    });
-  }, [isLockedToUnit, unitTactics, tactics, playbookCategory, playbookMatchFilter, playbookSearch, matches, events]);
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-4 sm:pt-6 pb-28 md:pb-16 space-y-4 sm:space-y-5">
-      {/* GŁÓWNY NAGŁÓWEK MODUŁU */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0 shadow-sm">
@@ -2499,7 +1759,6 @@ function TacticsContent() {
         )}
       </div>
 
-      {/* GŁÓWNY PODZIAŁ MODUŁU TAKTYKI: RÓWNY PASEK 4 ZAKŁADEK */}
       <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           <button
@@ -2565,10 +1824,8 @@ function TacticsContent() {
         </div>
       </div>
 
-      {/* PASEK KONTEKSTU I ZAPISU TABLICY (DEDYKOWANY, CZYSTY RZĄD TYLKO W TRYBIE TABLICY) */}
       {tacticsSection === 'board' && (
         <div className="bg-white border border-slate-200/90 rounded-2xl p-2.5 sm:p-3 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
-          {/* Wybór kontekstu tablicy - nowoczesny selektor Angels Navy & Gold */}
           <div className="flex items-center gap-2 flex-1 min-w-0">
             <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-slate-400 shrink-0 pl-1">
               Przypisz do:
@@ -2748,7 +2005,6 @@ function TacticsContent() {
             )}
           </div>
 
-          {/* Narzędzia zapisu / wczytywania tablicy (równo 50/50 na telefonie) */}
           {canEdit && (
             <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto shrink-0">
               {tactics.length > 0 && (
@@ -2778,7 +2034,6 @@ function TacticsContent() {
 
       {tacticsSection === 'board' && (
         <>
-          {/* PASEK OSTATNIO DODANEGO SCHEMATU (Znika po kliknięciu Nowy szkic / dodaniu nowego / zamknięciu) */}
           {lastAddedTactic && (
             <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-50 border border-sky-300 border-l-4 border-l-sky-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-in slide-in-from-top duration-200 mb-3">
               <div className="flex items-center gap-2.5 min-w-0">
@@ -2835,7 +2090,6 @@ function TacticsContent() {
             </div>
           )}
 
-          {/* TRYB EDYCJI ISTNIEJĄCEGO SCHEMATU (Tylko gdy kliknięto 'Otwórz na tablicy' w feedzie meczu) */}
           {selectedTactic && (() => {
             const target = getTacticTargetInfo(selectedTactic);
             return (
@@ -2891,13 +2145,10 @@ function TacticsContent() {
             );
           })()}
 
-      {/* SEKCJA 1: TABLICA TAKTYCZNA (BOISKO I KONSOLA ROZGRYWANIA) */}
       <div className="bg-white border border-slate-300 rounded-3xl p-3 sm:p-5 shadow-md space-y-4 border-t-4 border-t-slate-900">
           
-          {/* KONSOLA TAKTYCZNA (NARZĘDZIA I ORIENTACJA BOISKA) */}
           <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5 sm:p-3 shadow-2xs space-y-2.5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-              {/* Równa, symetryczna siatka narzędzi boiska (3 kolumny telefon / 6 kolumn desktop) */}
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-1.5 flex-1">
                 <button
                   type="button"
@@ -2960,7 +2211,6 @@ function TacticsContent() {
                   <span>Piłka</span>
                 </button>
 
-                {/* Przycisk rozwijania narzędzi rysowania */}
                 <button
                   type="button"
                   onClick={() => {
@@ -2994,7 +2244,6 @@ function TacticsContent() {
                 </button>
               </div>
 
-              {/* Przełącznik orientacji boiska: pionowo (telefon) vs poziomo */}
               <div className="flex items-center justify-end shrink-0">
                 <div className="inline-flex items-center p-0.5 bg-white rounded-xl border border-slate-200/90 shadow-2xs w-full lg:w-auto h-10">
                   <button
@@ -3027,7 +2276,6 @@ function TacticsContent() {
               </div>
             </div>
 
-            {/* Rząd 3: Rozwijany panel narzędzi rysowania (widoczny tylko gdy włączono 'Rysuj') */}
             {(showDrawingTools || activeTool !== 'move') && (
               <div className="pt-2 border-t border-slate-200/80 flex items-center justify-between gap-2 flex-wrap animate-in fade-in duration-150">
                 <div className="flex items-center gap-1">
@@ -3073,7 +2321,6 @@ function TacticsContent() {
                   </button>
                 </div>
 
-                {/* Kolory pisaka */}
                 <div className="flex items-center gap-1 p-1 bg-white rounded-xl border border-slate-300">
                   {[
                     { hex: '#facc15', label: 'Żółty' },
@@ -3097,7 +2344,6 @@ function TacticsContent() {
                   ))}
                 </div>
 
-                {/* Akcje Cofnij / Wyczyść */}
                 <div className="flex items-center gap-1">
                   <button
                     type="button"
@@ -3122,7 +2368,6 @@ function TacticsContent() {
               </div>
             )}
 
-            {/* Rząd 4: Tytuł taktyki */}
             <div className="pt-1.5 border-t border-slate-200/80 flex items-center gap-2">
               <input
                 type="text"
@@ -3134,7 +2379,6 @@ function TacticsContent() {
             </div>
           </div>
 
-          {/* Full Volleyball Court Canvas Area */}
           <div
             id="tactical-court-container"
             ref={courtContainerRef}
@@ -3147,21 +2391,16 @@ function TacticsContent() {
             }`}
             onClick={handleCourtClick}
           >
-            {/* Outer Playing Boundary Line (White 2.5px with crisp glow) */}
             <div className="absolute inset-3 sm:inset-5 border-[2.5px] border-white rounded-xs pointer-events-none z-1 shadow-[0_0_8px_rgba(255,255,255,0.2)]" />
 
             {boardOrientation === 'vertical' ? (
               <>
-                {/* Top Half: Połowa Rywali (0% - 50%) - Authentic Taraflex Court */}
                 <div className="absolute top-3 sm:top-5 left-3 sm:left-5 right-3 sm:right-5 bottom-1/2 bg-gradient-to-b from-[#1a3375] via-[#1d3d8f] to-[#1e40af] pointer-events-none" />
 
-                {/* Opponent 3m Attack Line (at 33.3%) */}
                 <div className="absolute top-[33.3%] left-3 sm:left-5 right-3 sm:right-5 border-b-2 border-dashed border-rose-300/80 pointer-events-none z-5" />
-                {/* Opponent 3m Extension Dashes outside court */}
                 <div className="absolute top-[33.3%] left-0.5 sm:left-1 w-2 sm:w-3 border-b-2 border-dashed border-rose-300/60 pointer-events-none z-5" />
                 <div className="absolute top-[33.3%] right-0.5 sm:right-1 w-2 sm:w-3 border-b-2 border-dashed border-rose-300/60 pointer-events-none z-5" />
 
-                {/* Subtle Opponent Zone Watermarks */}
                 <div className="absolute top-7 left-6 text-xs font-black text-white/25 select-none pointer-events-none font-mono">V</div>
                 <div className="absolute top-7 left-1/2 -translate-x-1/2 text-xs font-black text-white/25 select-none pointer-events-none font-mono">VI</div>
                 <div className="absolute top-7 right-6 text-xs font-black text-white/25 select-none pointer-events-none font-mono">I</div>
@@ -3169,29 +2408,20 @@ function TacticsContent() {
                 <div className="absolute top-[42%] left-1/2 -translate-x-1/2 text-xs font-black text-white/25 select-none pointer-events-none font-mono">III</div>
                 <div className="absolute top-[42%] right-6 text-xs font-black text-white/25 select-none pointer-events-none font-mono">II</div>
 
-                {/* Center Net System: Realistyczna siatka siatkarska (taśma górna, splot oczek, taśma dolna) */}
                 <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 z-20 pointer-events-none flex items-center justify-between">
-                  {/* Left Post */}
                   <div className="w-3.5 sm:w-4 h-9 sm:h-10 bg-gradient-to-r from-slate-500 to-slate-400 rounded-r border border-slate-600 shadow-md -translate-x-0.5 shrink-0" />
 
-                  {/* Realistic Volleyball Net Band & Woven Mesh */}
                   <div className="flex-1 flex flex-col h-4.5 sm:h-5 shadow-sm relative overflow-hidden">
-                    {/* Top White Tape (5cm band) */}
                     <div className="h-1 sm:h-1.5 bg-white border-b border-slate-300 shadow-2xs w-full" />
-                    {/* Woven Dark Mesh */}
                     <div className="flex-1 volleyball-net-mesh-h w-full opacity-90" />
-                    {/* Bottom White Tape */}
                     <div className="h-0.5 sm:h-1 bg-white/95 border-t border-slate-300/80 w-full" />
                   </div>
 
-                  {/* Right Post */}
                   <div className="w-3.5 sm:w-4 h-9 sm:h-10 bg-gradient-to-l from-slate-500 to-slate-400 rounded-l border border-slate-600 shadow-md translate-x-0.5 shrink-0" />
                 </div>
 
-                {/* Center Line Under Net (Official 5cm White Line) */}
                 <div className="absolute top-1/2 left-3 sm:left-5 right-3 sm:right-5 h-[2px] bg-white pointer-events-none z-10 -translate-y-1/2" />
 
-                {/* Antennas (Czerwono-białe antenki na liniach bocznych - FIVB official) */}
                 <div
                   className="absolute left-3 sm:left-5 top-1/2 -translate-y-1/2 -translate-x-1/2 h-14 w-2 bg-[repeating-linear-gradient(to_bottom,#ef4444,#ef4444_7px,#ffffff_7px,#ffffff_14px)] rounded-full shadow-lg z-25 pointer-events-none border border-slate-900"
                   title="Antenka siatkarska lewa"
@@ -3201,16 +2431,12 @@ function TacticsContent() {
                   title="Antenka siatkarska prawa"
                 />
 
-                {/* Bottom Half: Połowa Angels ZTP (50% - 100%) - Authentic Taraflex Royal Blue */}
                 <div className="absolute top-1/2 left-3 sm:left-5 right-3 sm:right-5 bottom-3 sm:bottom-5 bg-gradient-to-b from-[#1e40af] via-[#214dc7] to-[#2563eb] pointer-events-none" />
 
-                {/* Angels ZTP 3m Attack Line (at 66.7%) */}
                 <div className="absolute top-[66.7%] left-3 sm:left-5 right-3 sm:right-5 border-b-2 border-dashed border-sky-200/90 pointer-events-none z-5" />
-                {/* Angels 3m Extension Dashes outside court */}
                 <div className="absolute top-[66.7%] left-0.5 sm:left-1 w-2 sm:w-3 border-b-2 border-dashed border-sky-300/60 pointer-events-none z-5" />
                 <div className="absolute top-[66.7%] right-0.5 sm:right-1 w-2 sm:w-3 border-b-2 border-dashed border-sky-300/60 pointer-events-none z-5" />
 
-                {/* Subtle Angels ZTP Zone Watermarks */}
                 <div className="absolute top-[55%] left-6 text-xs font-black text-white/25 select-none pointer-events-none font-mono">IV</div>
                 <div className="absolute top-[55%] left-1/2 -translate-x-1/2 text-xs font-black text-white/25 select-none pointer-events-none font-mono">III</div>
                 <div className="absolute top-[55%] right-6 text-xs font-black text-white/25 select-none pointer-events-none font-mono">II</div>
@@ -3220,16 +2446,12 @@ function TacticsContent() {
               </>
             ) : (
               <>
-                {/* Left Half: Połowa Rywali (0% - 50%) */}
                 <div className="absolute top-3 sm:top-5 left-3 sm:left-5 right-1/2 bottom-3 sm:bottom-5 bg-gradient-to-r from-[#1a3375] via-[#1d3d8f] to-[#1e40af] pointer-events-none" />
 
-                {/* Opponent 3m Attack Line (at 33.3%) */}
                 <div className="absolute left-[33.3%] top-3 sm:top-5 bottom-3 sm:bottom-5 border-r-2 border-dashed border-rose-300/80 pointer-events-none z-5" />
-                {/* Opponent 3m Extension Dashes outside court */}
                 <div className="absolute left-[33.3%] top-0.5 sm:top-1 h-2 sm:h-3 border-r-2 border-dashed border-rose-300/60 pointer-events-none z-5" />
                 <div className="absolute left-[33.3%] bottom-0.5 sm:bottom-1 h-2 sm:h-3 border-r-2 border-dashed border-rose-300/60 pointer-events-none z-5" />
 
-                {/* Opponent Zone Watermarks (Horizontal) */}
                 <div className="absolute top-6 left-7 text-xs font-black text-white/25 select-none pointer-events-none font-mono">V</div>
                 <div className="absolute top-1/2 -translate-y-1/2 left-7 text-xs font-black text-white/25 select-none pointer-events-none font-mono">VI</div>
                 <div className="absolute bottom-6 left-7 text-xs font-black text-white/25 select-none pointer-events-none font-mono">I</div>
@@ -3237,29 +2459,20 @@ function TacticsContent() {
                 <div className="absolute top-1/2 -translate-y-1/2 left-[41%] text-xs font-black text-white/25 select-none pointer-events-none font-mono">III</div>
                 <div className="absolute bottom-6 left-[41%] text-xs font-black text-white/25 select-none pointer-events-none font-mono">II</div>
 
-                {/* Center Net System: Czysta, profesjonalna siatka w pionie */}
                 <div className="absolute left-1/2 -translate-x-1/2 top-0 bottom-0 z-20 pointer-events-none flex flex-col items-center justify-between">
-                  {/* Top Post */}
                   <div className="h-3.5 sm:h-4 w-9 sm:w-10 bg-gradient-to-b from-slate-500 to-slate-400 rounded-b border border-slate-600 shadow-md -translate-y-0.5 shrink-0" />
 
-                  {/* Realistic Volleyball Net Band & Woven Mesh (Vertical) */}
                   <div className="flex-1 flex flex-row w-4.5 sm:w-5 shadow-sm relative overflow-hidden">
-                    {/* Left White Tape (5cm band) */}
                     <div className="w-1 sm:w-1.5 bg-white border-r border-slate-300 shadow-2xs h-full" />
-                    {/* Woven Dark Mesh */}
                     <div className="flex-1 volleyball-net-mesh-v h-full opacity-90" />
-                    {/* Right White Tape */}
                     <div className="w-0.5 sm:w-1 bg-white/95 border-l border-slate-300/80 h-full" />
                   </div>
 
-                  {/* Bottom Post */}
                   <div className="h-3.5 sm:h-4 w-9 sm:w-10 bg-gradient-to-t from-slate-500 to-slate-400 rounded-t border border-slate-600 shadow-md translate-y-0.5 shrink-0" />
                 </div>
 
-                {/* Center Line Under Net */}
                 <div className="absolute left-1/2 top-3 sm:top-5 bottom-3 sm:bottom-5 w-[2px] bg-white pointer-events-none z-10 -translate-x-1/2" />
 
-                {/* Antennas (Czerwono-białe antenki na liniach bocznych - góra i dół) */}
                 <div
                   className="absolute top-3 sm:top-5 left-1/2 -translate-x-1/2 -translate-y-1/2 w-14 h-2 bg-[repeating-linear-gradient(to_right,#ef4444,#ef4444_7px,#ffffff_7px,#ffffff_14px)] rounded-full shadow-lg z-25 pointer-events-none border border-slate-900"
                   title="Antenka siatkarska górna"
@@ -3269,16 +2482,12 @@ function TacticsContent() {
                   title="Antenka siatkarska dolna"
                 />
 
-                {/* Right Half: Połowa Angels ZTP (50% - 100%) */}
                 <div className="absolute top-3 sm:top-5 left-1/2 right-3 sm:right-5 bottom-3 sm:bottom-5 bg-gradient-to-r from-[#1e40af] via-[#214dc7] to-[#2563eb] pointer-events-none" />
 
-                {/* Angels ZTP 3m Attack Line (at 66.7%) */}
                 <div className="absolute left-[66.7%] top-3 sm:top-5 bottom-3 sm:bottom-5 border-r-2 border-dashed border-sky-200/90 pointer-events-none z-5" />
-                {/* Angels 3m Extension Dashes outside court */}
                 <div className="absolute left-[66.7%] top-0.5 sm:top-1 h-2 sm:h-3 border-r-2 border-dashed border-sky-300/60 pointer-events-none z-5" />
                 <div className="absolute left-[66.7%] bottom-0.5 sm:bottom-1 h-2 sm:h-3 border-r-2 border-dashed border-sky-300/60 pointer-events-none z-5" />
 
-                {/* Angels ZTP Zone Watermarks (Horizontal) */}
                 <div className="absolute top-6 left-[56%] text-xs font-black text-white/25 select-none pointer-events-none font-mono">II</div>
                 <div className="absolute top-1/2 -translate-y-1/2 left-[56%] text-xs font-black text-white/25 select-none pointer-events-none font-mono">III</div>
                 <div className="absolute bottom-6 left-[56%] text-xs font-black text-white/25 select-none pointer-events-none font-mono">IV</div>
@@ -3288,7 +2497,6 @@ function TacticsContent() {
               </>
             )}
 
-            {/* Draggable Volleyball Ball 🏐 */}
             {showBall && (
               <div
                 onMouseDown={e => {
@@ -3325,7 +2533,6 @@ function TacticsContent() {
               </div>
             )}
 
-            {/* Opponent Draggable Player Markers (when enabled) */}
             {showOpponents && opponentPositions.map(opp => {
               const isSelected = selectedPlayerId === opp.id;
               const isDragging = draggingId === opp.id;
@@ -3373,7 +2580,6 @@ function TacticsContent() {
               );
             })}
 
-            {/* Angels ZTP Draggable Player Markers */}
             {positions.map(player => {
               const isSelected = selectedPlayerId === player.id;
               const isDragging = draggingId === player.id;
@@ -3421,7 +2627,6 @@ function TacticsContent() {
                     {player.number ? `#${player.number}` : player.roleCode}
                   </div>
 
-                  {/* Szybkie menu akcji dla wybranego zawodnika: zmiana L ⇄ Ś */}
                   {isSelected && (
                     <div
                       onClick={e => e.stopPropagation()}
@@ -3474,7 +2679,6 @@ function TacticsContent() {
               );
             })}
 
-            {/* Drawing Canvas Layer Across the Entire Full Court */}
             <canvas
               ref={canvasRef}
               onMouseDown={handleMouseDown}
@@ -3491,18 +2695,13 @@ function TacticsContent() {
 
       </div>
 
-
-
       </>
       )}
 
-      {/* SEKCJA 2: ROZPISKI MECZOWE / SPARINGI / TURNIEJE (POSTY & TIMELINE TAKTYCZNY MECZU) */}
       {tacticsSection !== 'board' && (
         <div className="space-y-5 animate-in fade-in duration-200">
           
-          {/* 1. KARTA MECZU & SZYBKIE NARZĘDZIA */}
           <div className="bg-white border border-slate-200/90 rounded-2xl p-3.5 sm:p-5 shadow-2xs space-y-3.5">
-            {/* Wybór meczu i informacje */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
               {sectionTargetOptions.length > 0 ? (
                 <div className="flex items-center gap-1.5 w-full sm:max-w-xl">
@@ -3516,7 +2715,6 @@ function TacticsContent() {
                     <ChevronLeft className="w-4 h-4" />
                   </button>
 
-                  {/* Nowoczesny, stylowy selektor meczu (Angels Navy & Gold) */}
                   <div ref={targetDropdownRef} className="relative flex-1 min-w-0">
                     {(() => {
                       const activeOpt = sectionTargetOptions.find(o => o.key === selectedContextKey) || sectionTargetOptions[0];
@@ -3604,7 +2802,6 @@ function TacticsContent() {
                 <p className="text-xs text-slate-500">Brak zaplanowanych spotkań w tej kategorii.</p>
               )}
 
-              {/* Informacja o lokalizacji i frekwencji */}
               {(activeTargetEvent || activeTargetMatch) && (
                 <div className="flex items-center gap-2 text-xs text-slate-600 flex-wrap sm:justify-end">
                   <a
@@ -3631,7 +2828,6 @@ function TacticsContent() {
               )}
             </div>
 
-            {/* Narzędzia i formaty rozpiski: Równy pasek o stałej wysokości h-10 bez ścisku na tabletach */}
             {canEdit && (
               <div className="grid grid-cols-2 md:grid-cols-5 gap-2 pt-0.5">
                 <button
@@ -3688,7 +2884,6 @@ function TacticsContent() {
 
           </div>
 
-          {/* 4. FEED POSTÓW & ROZPISKA TAKTYCZNA DLA TEGO MECZU */}
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1">
               <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2 font-athletic">
@@ -3702,7 +2897,6 @@ function TacticsContent() {
               </span>
             </div>
 
-            {/* STAN PUSTY: GDY BRAK JESZCZE POSTÓW DLA TEGO MECZU */}
             {currentUnitTactics.length === 0 && currentUnitMaterials.length === 0 && !tacticComment.trim() && (
               <div className="bg-white border border-dashed border-slate-300 rounded-3xl p-8 sm:p-10 text-center space-y-4 shadow-sm">
                 <div className="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto border border-slate-800 shadow-xs">
@@ -3724,7 +2918,6 @@ function TacticsContent() {
               </div>
             )}
 
-            {/* GŁÓWNA NOTATKA / WYTYCZNE TRENERA (JEŚLI ISTNIEJĄ) */}
             {tacticComment.trim() && (
               <div className="bg-white border border-slate-200/90 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
                 <div className="flex items-center justify-between pb-3 border-b border-slate-100">
@@ -3737,7 +2930,7 @@ function TacticsContent() {
                         Założenia taktyczne i odprawa na mecz
                       </h4>
                       <span className="text-[10px] text-slate-500 font-medium">
-                        Wpis sztabu szkoleniowego Angels ZTP
+                        Wpis sztabu szkoleniowego {getOwnTeamName()}
                       </span>
                     </div>
                   </div>
@@ -3793,7 +2986,6 @@ function TacticsContent() {
               </div>
             )}
 
-            {/* LISTA POSTÓW: SCHEMATY Z TABLICY TAKTYCZNEJ */}
             {currentUnitTactics.map(tac => {
               const isVisible = tac.isVisibleToPlayers !== false;
               return (
@@ -3803,7 +2995,6 @@ function TacticsContent() {
                     isVisible ? 'border-slate-200/90' : 'border-amber-300/90 bg-amber-50/20'
                   }`}
                 >
-                  {/* Nagłówek posta ze schematem */}
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-base shadow-sm shrink-0 ${
@@ -3887,7 +3078,6 @@ function TacticsContent() {
                     </div>
                   </div>
 
-                  {/* UKŁAD Z RYSUNKIEM Z BOKU (DOKŁADNIE JAK W TRENINGACH / NA WZORZE) */}
                   {(() => {
                     const coachDirectives = (tac.directives || []).filter(
                       dir => !/^[A-Za-zżźćńółęąśŻŹĆĄŚĘŁÓŃ\s]+\s*\([A-Z0-9ŚśŁł]+\)\s*:/i.test(dir)
@@ -3897,7 +3087,6 @@ function TacticsContent() {
 
                     return (
                       <div className={`grid grid-cols-1 ${hasLeftContent ? 'md:grid-cols-12' : 'max-w-xl mx-auto'} gap-5 items-start pt-1`}>
-                        {/* LEWA STRONA: Opis, wytyczne i punkty kluczowe */}
                         {hasLeftContent && (
                           <div className="md:col-span-7 space-y-3">
                             {tac.description && (
@@ -3928,27 +3117,20 @@ function TacticsContent() {
                           </div>
                         )}
 
-                        {/* PRAWA STRONA: Boisko siatkarskie z pozycjami i nałożonym rysunkiem */}
                         <div className={`${hasLeftContent ? 'md:col-span-5' : 'w-full'} flex flex-col gap-2`}>
                       <div className="relative bg-slate-950 rounded-2xl border-2 border-slate-800 overflow-hidden group/draw shadow-md h-52 sm:h-56 w-full flex items-center justify-center p-2">
-                        {/* Właściwe boisko siatkarskie (Wymiary zgodne z tablicą pionową) */}
                         <div className="relative h-full aspect-[9/13] bg-[#1e40af] border-2 border-white rounded-sm overflow-hidden shadow-md">
-                          {/* Połowa Rywali (Góra: 0 - 50%) */}
                           <div className="absolute top-0 left-0 right-0 bottom-1/2 bg-gradient-to-b from-[#1e3a8a] to-[#1e40af]" />
 
-                          {/* Linia 3m rywali */}
                           <div className="absolute top-[33.3%] left-0 right-0 border-b border-dashed border-rose-300/60 pointer-events-none" />
 
-                          {/* Siatka na środku (50%) */}
                           <div className="absolute top-1/2 -translate-y-1/2 left-0 right-0 h-2 bg-white border-y border-slate-300 shadow-sm z-10 flex items-center justify-between pointer-events-none">
                             <div className="w-1.5 h-3 bg-slate-400 rounded-r border border-slate-600 -translate-x-0.5" />
                             <div className="w-1.5 h-3 bg-slate-400 rounded-l border border-slate-600 translate-x-0.5" />
                           </div>
 
-                          {/* Linia 3m Angels ZTP (66.7%) */}
                           <div className="absolute top-[66.7%] left-0 right-0 border-b border-dashed border-sky-200/80 pointer-events-none z-5" />
 
-                          {/* Subtelne oznaczenia stref */}
                           <div className="absolute top-[52%] left-1.5 text-[8px] font-black text-white/20 select-none pointer-events-none">IV</div>
                           <div className="absolute top-[52%] left-1/2 -translate-x-1/2 text-[8px] font-black text-white/20 select-none pointer-events-none">III</div>
                           <div className="absolute top-[52%] right-1.5 text-[8px] font-black text-white/20 select-none pointer-events-none">II</div>
@@ -3956,7 +3138,6 @@ function TacticsContent() {
                           <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[8px] font-black text-white/20 select-none pointer-events-none">VI</div>
                           <div className="absolute bottom-2 right-1.5 text-[8px] font-black text-white/20 select-none pointer-events-none">I</div>
 
-                          {/* Pozycje zawodników na boisku (Kółka ze skrótami ról) */}
                           {(tac.courtPositions && tac.courtPositions.length > 0 ? tac.courtPositions : (ROTATION_DEFAULTS[tac.rotation || 'P1']?.[tac.phase || 'PRZYJECIE'] || [])).map(p => (
                             <div
                               key={p.id || p.roleCode}
@@ -3976,7 +3157,6 @@ function TacticsContent() {
                             </div>
                           ))}
 
-                          {/* Warstwa odręcznego rysunku / szkicu (jeśli istnieje) */}
                           {tac.drawingData && (
                             <img
                               src={tac.drawingData}
@@ -3986,13 +3166,11 @@ function TacticsContent() {
                           )}
                         </div>
 
-                        {/* Oznaczenie: Schemat & Rysunek */}
                         <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/75 backdrop-blur-xs text-[10px] text-sky-400 font-bold border border-sky-400/30 flex items-center gap-1 z-30">
                           <Compass className="w-3 h-3 text-sky-400" />
                           <span>Boisko & Rysunek</span>
                         </div>
 
-                        {/* Przycisk otwarcia na pełnej tablicy taktycznej */}
                         <button
                           type="button"
                           onClick={() => handleLoadTacticToBoard(tac)}
@@ -4011,7 +3189,6 @@ function TacticsContent() {
               );
             })}
 
-            {/* LISTA POSTÓW: MATERIAŁY, WIDEO, ZDJĘCIA & DOKUMENTY PDF */}
             {currentUnitMaterials.map(mat => {
               const isVideo = mat.type === 'VIDEO' || mat.fileUrl.includes('youtube') || mat.fileUrl.includes('youtu.be') || mat.fileUrl.endsWith('.mp4');
               const ytId = getYoutubeId(mat.fileUrl);
@@ -4077,7 +3254,7 @@ function TacticsContent() {
                             if (mat.fileUrl.startsWith('data:application/pdf') || mat.fileUrl.endsWith('.pdf')) {
                               setSelectedPdfViewer(mat);
                             } else {
-                              window.open(mat.fileUrl, '_blank');
+                              openSafeUrl(mat.fileUrl);
                             }
                           }}
                           className="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-300 font-bold text-xs transition flex items-center gap-1.5 shadow-2xs"
@@ -4100,7 +3277,6 @@ function TacticsContent() {
                     </div>
                   </div>
 
-                  {/* Podgląd wideo lub zdjęcia */}
                   {isVideo ? (
                     ytId ? (
                       <div className="aspect-video w-full rounded-2xl overflow-hidden border border-slate-200 bg-slate-900">
@@ -4148,7 +3324,7 @@ function TacticsContent() {
                           if (mat.fileUrl.startsWith('data:application/pdf') || mat.fileUrl.endsWith('.pdf')) {
                             setSelectedPdfViewer(mat);
                           } else {
-                            window.open(mat.fileUrl, '_blank');
+                            openSafeUrl(mat.fileUrl);
                           }
                         }}
                         className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl text-xs font-bold transition shadow-xs"
@@ -4158,7 +3334,6 @@ function TacticsContent() {
                     </div>
                   )}
 
-                  {/* Opis materiału */}
                   {mat.description && (
                     <p className="text-xs text-slate-700 bg-slate-50 p-3 rounded-2xl border border-slate-200/60 leading-relaxed text-justified-clean">
                       {mat.description}
@@ -4172,7 +3347,6 @@ function TacticsContent() {
         </div>
       )}
 
-      {/* Modal: Wczytaj zapisany schemat na tablicę */}
       {showLoadTacticModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-xl shadow-xl space-y-4 max-h-[88vh] overflow-y-auto text-slate-800">
@@ -4234,7 +3408,6 @@ function TacticsContent() {
         </div>
       )}
 
-      {/* Modal: Dodaj Materiał Taktyczny (PDF / Grafika) */}
       {showAddMaterialModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-xl space-y-4 max-h-[92vh] overflow-y-auto text-slate-800">
@@ -4254,7 +3427,6 @@ function TacticsContent() {
             </div>
 
             <form onSubmit={handleSaveMaterial} className="space-y-4">
-              {/* Typ materiału: Zdjęcie / Wideo / PDF */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1.5">Typ załącznika</label>
                 <div className="grid grid-cols-3 gap-2 p-1 bg-slate-100 rounded-2xl border border-slate-200">
@@ -4309,7 +3481,6 @@ function TacticsContent() {
                 </div>
               </div>
 
-              {/* Input for Video Link or File Upload */}
               {materialType === 'VIDEO' ? (
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">
@@ -4366,7 +3537,6 @@ function TacticsContent() {
                 </div>
               )}
 
-              {/* Tytuł materiału */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Tytuł materiału *</label>
                 <input
@@ -4379,7 +3549,6 @@ function TacticsContent() {
                 />
               </div>
 
-              {/* Kategoria & Jednostka */}
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="block text-xs font-bold text-slate-700 mb-1">Kategoria</label>
@@ -4413,7 +3582,6 @@ function TacticsContent() {
                 </div>
               </div>
 
-              {/* Opis / Wskazówki */}
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Wskazówki trenera & opis</label>
                 <textarea
@@ -4446,7 +3614,6 @@ function TacticsContent() {
         </div>
       )}
 
-      {/* Modal: Szybkie Rysowanie Schematu Boiska dla Meczu */}
       {showQuickDrawModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
           <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 w-full max-w-3xl shadow-xl space-y-4 my-auto animate-in fade-in zoom-in-95">
@@ -4521,9 +3688,7 @@ function TacticsContent() {
                 </div>
               </div>
 
-              {/* Drawing Toolbar */}
               <div className="flex items-center justify-between gap-2.5 flex-wrap pt-2 border-t border-slate-200">
-                {/* Wybór widoku boiska: Całe boisko vs Połowa */}
                 <div className="flex items-center gap-1 bg-slate-100 p-0.5 rounded-xl border border-slate-200">
                   <button
                     type="button"
@@ -4588,7 +3753,6 @@ function TacticsContent() {
                 </div>
               </div>
 
-              {/* Interactive Canvas */}
               <div className="relative mx-auto rounded-2xl overflow-hidden border border-slate-300 bg-slate-950 flex justify-center shadow-inner">
                 <canvas
                   ref={quickDrawCanvasRef}
@@ -4630,7 +3794,6 @@ function TacticsContent() {
         </div>
       )}
 
-      {/* Modal: Pełnoekranowy Podgląd Mediów (Lightbox dla Wideo i Zdjęć) */}
       {previewMedia && (
         <div
           onClick={() => setPreviewMedia(null)}
@@ -4692,7 +3855,7 @@ function TacticsContent() {
             <div className="flex items-center justify-between pt-2 border-t border-slate-800 text-xs text-slate-400">
               <span>Dodano: {new Date(previewMedia.uploadedAt).toLocaleDateString('pl-PL')} przez {previewMedia.uploadedByName}</span>
               <a
-                href={previewMedia.fileUrl}
+                href={safeUrl(previewMedia.fileUrl)}
                 target="_blank"
                 rel="noreferrer"
                 className="text-sky-400 hover:underline flex items-center gap-1 font-bold"
@@ -4705,7 +3868,6 @@ function TacticsContent() {
         </div>
       )}
 
-      {/* Modal: PDF Viewer */}
       {selectedPdfViewer && (
         <div
           onClick={() => setSelectedPdfViewer(null)}
@@ -4726,7 +3888,7 @@ function TacticsContent() {
 
               <div className="flex items-center gap-2">
                 <a
-                  href={selectedPdfViewer.fileUrl}
+                  href={safeUrl(selectedPdfViewer.fileUrl)}
                   download={selectedPdfViewer.fileName || `${selectedPdfViewer.title}.pdf`}
                   className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5 shadow-2xs"
                 >
@@ -4744,7 +3906,7 @@ function TacticsContent() {
 
             <div className="flex-1 bg-slate-100 relative">
               <iframe
-                src={selectedPdfViewer.fileUrl}
+                src={safeUrl(selectedPdfViewer.fileUrl)}
                 title={selectedPdfViewer.title}
                 className="w-full h-full border-0"
               />
@@ -4753,7 +3915,6 @@ function TacticsContent() {
         </div>
       )}
 
-      {/* Modal: Image Lightbox for Tactics */}
       {selectedImagePreview && (
         <div
           onClick={() => setSelectedImagePreview(null)}
@@ -4780,7 +3941,7 @@ function TacticsContent() {
               )}
               <div className="pt-1 flex items-center justify-center gap-2">
                 <a
-                  href={selectedImagePreview.fileUrl}
+                  href={safeUrl(selectedImagePreview.fileUrl)}
                   download={selectedImagePreview.fileName || `${selectedImagePreview.title}.png`}
                   className="px-3 py-1.5 rounded-xl bg-white hover:bg-slate-100 border border-slate-200 text-xs font-bold text-slate-800 transition flex items-center gap-1.5 shadow-sm"
                 >
@@ -4793,7 +3954,6 @@ function TacticsContent() {
         </div>
       )}
 
-      {/* Save Tactic / Snapshot Modal */}
       {showSaveModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-xl relative text-slate-800">
@@ -4979,7 +4139,6 @@ function TacticsContent() {
                 />
               </div>
 
-              {/* Widoczność dla zawodników */}
               <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center gap-2.5">
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
@@ -5036,8 +4195,6 @@ function TacticsContent() {
         </div>
       )}
 
-
-      {/* Modal: Dodaj notatkę / wytyczne do meczu */}
       {showAddNoteModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-xl space-y-4 text-slate-800">

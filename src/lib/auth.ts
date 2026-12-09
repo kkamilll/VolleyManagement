@@ -1,9 +1,11 @@
 import crypto from 'crypto';
 import jwt from 'jsonwebtoken';
 import { cookies } from 'next/headers';
-import { User, UserPermissions } from './types';
+import { NextResponse } from 'next/server';
+import { User } from './types';
 import { readDatabaseAsync } from './db';
-import { ACTIVE_CLUB_COOKIE_NAME, DEFAULT_CLUB_ID, getClubById } from './clubs';
+import { ACTIVE_CLUB_COOKIE_NAME, DEFAULT_CLUB_ID, getClubById, getClubByIdAsync } from './clubs';
+import { createOwnTeamMatcher, type OwnTeamMatcher } from './own-team';
 import { JWT_SECRET } from './jwt';
 
 const IS_PROD = process.env.NODE_ENV === 'production';
@@ -56,48 +58,49 @@ export function isPlatformSuperAdmin(user: { id?: string; email?: string; isSupe
   return false;
 }
 
-export function hasPermission(user: User | null, perm: keyof UserPermissions): boolean {
-  if (!user) return false;
-  
-  // Kierownik, Kapitan (Łukasz Kremer) oraz Kamil Pujanek (Konto Główne / Admin) mają pełne, nadrzędne uprawnienia
-  const isSuperAdmin =
-    user.role === 'KIEROWNIK' ||
-    Boolean(user.isCaptain) ||
-    user.id === 'usr_pujanek' ||
-    user.id === 'usr_kierownik' ||
-    user.id === 'usr_kremer' ||
-    Boolean(user.permissions?.isAdmin) ||
-    (Boolean(user.email) && [
-      'kierownik@volley.pl',
-      'kamil.pujanek@volley.pl',
-      'lukasz.kremer@volley.pl'
-    ].includes(user.email.toLowerCase().trim()));
+export { hasPermission, isClubAdmin } from './permissions';
 
-  if (isSuperAdmin) return true;
+const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7;
 
-  // Indywidualne uprawnienia nadane użytkownikowi
-  if (user.permissions && user.permissions[perm] !== undefined) {
-    return Boolean(user.permissions[perm]);
+export function isHttpsRequest(request: Request): boolean {
+  return request.headers.get('x-forwarded-proto') === 'https' || request.url.startsWith('https://');
+}
+
+export function setSessionCookies(
+  response: NextResponse,
+  request: Request,
+  token: string,
+  activeClubId?: string
+): void {
+  const secure = isHttpsRequest(request);
+  response.cookies.set({
+    name: AUTH_COOKIE_NAME,
+    value: token,
+    httpOnly: true,
+    secure,
+    sameSite: 'lax',
+    path: '/',
+    maxAge: SESSION_MAX_AGE_SECONDS,
+  });
+  if (activeClubId) {
+    response.cookies.set({
+      name: ACTIVE_CLUB_COOKIE_NAME,
+      value: activeClubId,
+      httpOnly: false,
+      secure,
+      sameSite: 'lax',
+      path: '/',
+      maxAge: SESSION_MAX_AGE_SECONDS,
+    });
+  } else {
+    response.cookies.delete(ACTIVE_CLUB_COOKIE_NAME);
   }
+}
 
-  // Domyślne uprawnienia dla ról:
-  // TRENER: może układać taktyki, prowadzić treningi/sparingi, dodawać ogłoszenia i ankiety.
-  // ALE NIE MOŻE dodawać/edytować oficjalnych meczów ligowych (canManageMatches: false),
-  // ani zarządzać kasą/składkami (canManageFees: false), ani administrować kontami (isAdmin: false).
-  if (user.role === 'TRENER') {
-    if (perm === 'isAdmin') return false;
-    if (perm === 'canManageFees') return false;
-    if (perm === 'canManageMatches') return false;
-    if (perm === 'canManageStats') return false;
-    if (perm === 'canManageTactics') return true;
-    if (perm === 'canManageEvents') return true;
-    if (perm === 'canPostAnnouncements') return true;
-    if (perm === 'canCreatePolls') return true;
-    return false;
-  }
-
-  // ZAWODNICY: najniższe uprawnienia (tylko odczyt taktyki, zgłaszanie obecności, płatność składek, wysyłanie próśb)
-  return false;
+/** Token wystawiony przed ostatnią zmianą hasła jest unieważniony. */
+function isTokenRevoked(payload: TokenPayload, user: User): boolean {
+  if (!user.passwordChangedAt || !payload.iat) return false;
+  return payload.iat * 1000 < Date.parse(user.passwordChangedAt) - 1000;
 }
 
 export interface TokenPayload {
@@ -107,6 +110,7 @@ export interface TokenPayload {
   name: string;
   clubId?: string;
   isSuperAdmin?: boolean;
+  iat?: number;
 }
 
 export function signToken(user: User, clubId: string = DEFAULT_CLUB_ID): string {
@@ -170,11 +174,17 @@ export async function getServerUser(): Promise<(User & { clubId?: string; isSupe
     }
 
     const homeClubId = payload.clubId || DEFAULT_CLUB_ID;
+
+    // Zawieszony klub: istniejące sesje jego członków tracą dostęp natychmiast
+    const homeClub = getClubById(homeClubId);
+    if (homeClub && !homeClub.isActive && homeClubId !== DEFAULT_CLUB_ID) {
+      return null;
+    }
+
     const db = await readDatabaseAsync(homeClubId);
     const user = db.users.find(u => u.id === payload.userId);
-    if (!user) return null;
+    if (!user || isTokenRevoked(payload, user)) return null;
 
-    // Return without passwordHash
     const { passwordHash: _, ...safeUser } = user;
     return {
       ...(safeUser as User),
@@ -186,3 +196,8 @@ export async function getServerUser(): Promise<(User & { clubId?: string; isSupe
   }
 }
 
+/** Matcher "naszej drużyny" dla klubu z bieżącej sesji (użycie w API). */
+export async function getOwnTeamMatcherForRequest(): Promise<OwnTeamMatcher> {
+  const club = await getClubByIdAsync(getActiveClubIdFromCookies());
+  return createOwnTeamMatcher(club ? { name: club.name, shortName: club.shortName, logoUrl: club.logoUrl } : null);
+}

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
 import { EventItem, EventType, EventStatus, Announcement } from '@/lib/types';
 
@@ -42,7 +42,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Uzupełnij wymagane pola (Tytuł, typ wydarzenia, data, miejsce)' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
 
     const newEvent: EventItem = {
       id: `evt_${Date.now()}`,
@@ -66,7 +66,6 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString()
     };
 
-    // If costPerPerson is provided and type is TURNIEJ, automatically create a linked fee for players!
     if (newEvent.costPerPerson && newEvent.costPerPerson > 0 && newEvent.type === 'TURNIEJ') {
       const feeId = `fee_auto_${Date.now()}`;
       newEvent.linkedFeeId = feeId;
@@ -83,7 +82,6 @@ export async function POST(request: Request) {
         createdAt: new Date().toISOString()
       });
 
-      // Assign to existing players
       db.users.filter(u => u.role === 'ZAWODNIK').forEach(player => {
         db.payments.push({
           id: `pay_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
@@ -103,7 +101,6 @@ export async function POST(request: Request) {
 
     db.events.push(newEvent);
 
-    // Auto-create announcement notification for whole team!
     if (!db.announcements) db.announcements = [];
     const typeLabel = newEvent.type === 'MECZ' ? 'Mecz' : newEvent.type === 'SPARING' ? 'Sparing' : newEvent.type === 'TURNIEJ' ? 'Turniej' : 'Trening';
     const dateFormatted = new Date(newEvent.date).toLocaleDateString('pl-PL', { 
@@ -136,7 +133,7 @@ export async function POST(request: Request) {
     };
     db.announcements.unshift(newAnnouncement);
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,
@@ -173,7 +170,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Brak ID wydarzenia' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const event = db.events.find(e => e.id === id);
     if (!event) {
       return NextResponse.json({ error: 'Wydarzenie nie istnieje' }, { status: 404 });
@@ -184,6 +181,7 @@ export async function PUT(request: Request) {
     if (date !== undefined) event.date = date;
     if (endDate !== undefined) event.endDate = endDate;
     if (location !== undefined) event.location = location.trim();
+    if (description !== undefined) event.description = String(description).trim();
     if (locationUrl !== undefined) event.locationUrl = locationUrl ? locationUrl.trim() : undefined;
     if (opponent !== undefined) event.opponent = opponent.trim();
     if (opponentLogo !== undefined) {
@@ -201,7 +199,6 @@ export async function PUT(request: Request) {
       if (result && (!event.status || event.status !== 'ZAKONCZONY')) {
         event.status = 'ZAKONCZONY';
         
-        // Auto-create result notification
         if (!db.announcements) db.announcements = [];
         const won = (result.teamSetsWon || 0) > (result.opponentSetsWon || 0);
         db.announcements.unshift({
@@ -245,7 +242,7 @@ export async function PUT(request: Request) {
     if (socialDraft !== undefined) event.socialDraft = socialDraft;
     if (coachPostMatchNote !== undefined) event.coachPostMatchNote = coachPostMatchNote.trim();
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,
@@ -277,7 +274,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Brak ID wydarzenia' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const eventToDelete = db.events.find(e => e.id === id);
     if (eventToDelete?.linkedFeeId) {
       db.fees = db.fees.filter(f => f.id !== eventToDelete.linkedFeeId);
@@ -287,7 +284,7 @@ export async function DELETE(request: Request) {
       db.announcements = db.announcements.filter(a => !a.id.includes(id) && (!a.link || !a.link.includes(id)));
     }
     db.events = db.events.filter(e => e.id !== id);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({ success: true, message: 'Wydarzenie zostało pomyślnie usunięte' });
   } catch (error) {

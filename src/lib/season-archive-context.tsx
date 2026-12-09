@@ -52,7 +52,6 @@ export function SeasonArchiveProvider({ children }: { children: ReactNode }) {
   const [seasons, setSeasons] = useState<SeasonSummary[]>([]);
   const [loadingSeasons, setLoadingSeasons] = useState(false);
 
-  // Sync with cookie and localStorage on mount
   useEffect(() => {
     try {
       const match = document.cookie.match(/(?:^|; )active_season_id=([^;]*)/);

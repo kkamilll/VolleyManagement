@@ -47,18 +47,13 @@ function LoginFormInner() {
     setError(null);
     setLoading(true);
 
-    const success = await login(email, password);
+    const result = await login(email, password);
     setLoading(false);
 
-    if (success) {
-      const norm = email.trim().toLowerCase();
-      if (norm === 'admin' || norm === 'admin@volleyhub.pl') {
-        router.push('/superadmin');
-      } else {
-        router.push('/');
-      }
+    if (result.ok) {
+      router.push(result.redirectTo || '/');
     } else {
-      setError('Nieprawidłowy login lub hasło.');
+      setError(result.error || 'Nieprawidłowy login lub hasło.');
     }
   };
 
@@ -66,14 +61,12 @@ function LoginFormInner() {
     <div className="min-h-screen w-full flex items-center justify-center px-4 py-8 bg-[#f8fafc] relative overflow-hidden">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(99,102,241,0.10),transparent_55%)]" />
 
-      {/* Crisp Light Login Card */}
       <div className="max-w-md w-full bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/5 relative z-10 overflow-hidden">
-        <div className="h-1.5 w-full bg-gradient-to-r from-indigo-600 via-amber-500 to-emerald-500" />
+        <div className="h-1.5 w-full bg-gradient-to-r from-slate-900 via-amber-500 to-slate-900" />
 
         <div className="p-7 sm:p-9 space-y-6">
-          {/* Minimal Brand Header */}
           <div className="text-center space-y-3">
-            <div className="w-16 h-16 mx-auto rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-600/20 flex items-center justify-center overflow-hidden border border-indigo-500/20">
+            <div className="w-16 h-16 mx-auto rounded-2xl bg-slate-900 text-white shadow-md shadow-slate-900/20 flex items-center justify-center overflow-hidden border border-sky-500/20">
               {activeClub?.logoUrl ? (
                 <img
                   src={activeClub.logoUrl}
@@ -90,14 +83,12 @@ function LoginFormInner() {
             </h1>
           </div>
 
-          {/* Error Alert */}
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs text-center font-bold">
               {error}
             </div>
           )}
 
-          {/* Login Form */}
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
@@ -111,7 +102,7 @@ function LoginFormInner() {
                   placeholder="twoj@email.pl"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 transition"
+                  className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition"
                 />
               </div>
             </div>
@@ -128,7 +119,7 @@ function LoginFormInner() {
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:bg-white focus:ring-2 focus:ring-indigo-500/15 transition"
+                  className="w-full h-11 bg-slate-50 border border-slate-200 rounded-xl pl-10 pr-4 text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:border-sky-500 focus:bg-white focus:ring-2 focus:ring-sky-500/15 transition"
                 />
               </div>
             </div>
@@ -136,7 +127,7 @@ function LoginFormInner() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white font-black shadow-md shadow-indigo-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98] uppercase"
+              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white font-black shadow-md shadow-slate-900/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98] uppercase"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -152,9 +143,8 @@ function LoginFormInner() {
             </button>
           </form>
 
-          {/* Minimal Footer Links */}
           <div className="pt-4 border-t border-slate-100 flex items-center justify-center gap-4 text-xs font-bold">
-            <Link href="/register" className="text-indigo-600 hover:text-indigo-800 transition">
+            <Link href="/register" className="text-sky-600 hover:text-sky-800 transition">
               Dołącz kodem
             </Link>
             <span className="text-slate-300">•</span>

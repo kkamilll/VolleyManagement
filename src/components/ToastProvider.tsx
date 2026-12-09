@@ -24,7 +24,6 @@ interface ToastContextValue {
 
 const ToastContext = createContext<ToastContextValue | undefined>(undefined);
 
-// Standalone global dispatcher so toast can be called outside React hooks if needed
 let globalToastHandler: ((item: ToastItem) => void) | null = null;
 
 export const toast = {
@@ -59,7 +58,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
   const addToast = useCallback((item: ToastItem) => {
     setToasts(prev => {
-      // Limit to 4 toasts max to avoid screen clutter
       const next = [item, ...prev].slice(0, 4);
       return next;
     });
@@ -91,7 +89,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     showToast({ type: 'info', title: title || 'Informacja', message, duration });
   }, [showToast]);
 
-  // Connect global handler
   useEffect(() => {
     globalToastHandler = addToast;
     return () => {
@@ -99,7 +96,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     };
   }, [addToast]);
 
-  // Intelligent interceptor for native browser window.alert
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
@@ -109,7 +105,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       const msg = String(message || '');
       const lower = msg.toLowerCase();
 
-      // Detect error keywords
       if (
         lower.includes('błąd') ||
         lower.includes('error') ||
@@ -160,7 +155,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={{ showToast, success, error, warning, info, removeToast }}>
       {children}
 
-      {/* Floating Toasts Viewport - Fixed at top on mobile, top-right on desktop */}
       <div
         aria-live="polite"
         className="fixed top-4 left-3 right-3 sm:left-auto sm:right-6 sm:top-6 z-[9999] flex flex-col gap-2.5 pointer-events-none max-w-md w-full"
@@ -184,7 +178,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                   : 'bg-white/95 border-slate-300 text-slate-900 shadow-slate-500/10'
               }`}
             >
-              {/* Icon badge */}
               <div className={`p-1.5 rounded-xl shrink-0 mt-0.5 ${
                 isSuccess
                   ? 'bg-emerald-600 text-white'
@@ -200,7 +193,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 {!isSuccess && !isError && !isWarning && <Info className="w-4 h-4 stroke-[2.5]" />}
               </div>
 
-              {/* Content */}
               <div className="flex-1 min-w-0 pr-1">
                 {toastItem.title && (
                   <h5 className="text-xs font-black uppercase tracking-wider mb-0.5 leading-snug">
@@ -212,7 +204,6 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 </p>
               </div>
 
-              {/* Close button */}
               <button
                 type="button"
                 onClick={() => removeToast(toastItem.id)}

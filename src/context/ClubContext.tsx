@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import type { Club, ClubTheme } from '@/lib/club-types';
 import { CLUB_THEMES } from '@/lib/club-types';
+import { setActiveOwnTeam } from '@/lib/own-team';
 
 interface ClubContextType {
   club: Club | null;
@@ -55,6 +56,13 @@ export function ClubProvider({ children }: { children: React.ReactNode }) {
     refreshClub();
   }, [user?.id]);
 
+  // Tytuł karty przeglądarki z nazwą aktywnego klubu
+  useEffect(() => {
+    if (typeof document !== 'undefined' && club?.name) {
+      document.title = `${club.name} · VolleyManagement`;
+    }
+  }, [club?.name]);
+
   const effectiveIsSuperAdmin =
     isSuperAdmin ||
     Boolean((user as { isSuperAdmin?: boolean } | null)?.isSuperAdmin) ||
@@ -81,6 +89,9 @@ export function ClubProvider({ children }: { children: React.ReactNode }) {
   };
 
   const theme = CLUB_THEMES.find((t) => t.id === club?.themeId) || DEFAULT_THEME;
+
+  // Ustawiane synchronicznie przy renderze, aby dzieci od razu rozpoznawały "naszą drużynę"
+  setActiveOwnTeam(club ? { name: club.name, shortName: club.shortName, logoUrl: club.logoUrl } : null);
 
   return (
     <ClubContext.Provider

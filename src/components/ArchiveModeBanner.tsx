@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useSeasonArchive } from '@/lib/season-archive-context';
-import { FolderArchive, X, AlertCircle, Calendar, ArrowRight, ShieldAlert } from 'lucide-react';
+import { FolderArchive, X, ShieldAlert } from 'lucide-react';
 import Link from 'next/link';
 
 export default function ArchiveModeBanner() {
@@ -14,7 +14,6 @@ export default function ArchiveModeBanner() {
     <div className="sticky top-0 z-50 w-full bg-amber-50 border-b border-amber-300 shadow-sm backdrop-blur-md animate-fadeIn">
       <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         
-        {/* Left: Indicator & Info */}
         <div className="flex items-center gap-2.5 min-w-0">
           <div className="w-8 h-8 rounded-xl bg-amber-100 border border-amber-300 flex items-center justify-center text-amber-700 shrink-0 shadow-sm">
             <FolderArchive className="w-4 h-4 text-amber-600" />
@@ -40,9 +39,7 @@ export default function ArchiveModeBanner() {
           </div>
         </div>
 
-        {/* Right: Actions */}
         <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-          {/* Change archive dropdown */}
           {seasons.length > 1 && (
             <select
               value={activeSeason?.id || ''}
@@ -71,7 +68,6 @@ export default function ArchiveModeBanner() {
             <span>Centrum Archiwum</span>
           </Link>
 
-          {/* Big Exit Button */}
           <button
             onClick={exitArchiveMode}
             className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-sm transition flex items-center gap-1.5 cursor-pointer font-athletic"

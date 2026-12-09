@@ -1,5 +1,5 @@
+import { createOwnTeamMatcher, type OwnTeamMatcher } from './own-team';
 import {
-  VolleyStationPlayerStat,
   VolleyStationTeamStats,
   LeagueMatchReport,
   MatchSetScore,
@@ -47,8 +47,6 @@ export function parsePolishDate(dateStr: string): string | null {
 
   const monthIdx = POLISH_MONTHS[monthName];
   if (monthIdx === undefined) return null;
-
-  const d = new Date(Date.UTC(year, monthIdx, day, 18, 0, 0));
   return `${year}-${String(monthIdx + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}T18:00:00`;
 }
 
@@ -89,7 +87,6 @@ export function parseVolleyStationSchedule(raw: string): VolleyStationScheduleMa
   for (let idx = 0; idx < lines.length; idx++) {
     const line = lines[idx];
 
-    // Check if line contains a Polish date
     const parsedDate = parsePolishDate(line);
     if (parsedDate) {
       currentPendingDateIso = parsedDate;
@@ -107,7 +104,6 @@ export function parseVolleyStationSchedule(raw: string): VolleyStationScheduleMa
       continue;
     }
 
-    // Match all markdown links in this line
     const scheduleRegex = /\[Runda:\s*(\d+)\s*Nr\s*(\d+)(.*?)\]\((https?:\/\/[^\)]+)\)/g;
     let match: RegExpExecArray | null;
 
@@ -117,7 +113,6 @@ export function parseVolleyStationSchedule(raw: string): VolleyStationScheduleMa
       const content = match[3].trim();
       const url = match[4].trim();
 
-      // Extract matchId from url
       const urlMatch = url.match(/\/matches\/(\d+)/);
       const matchId = urlMatch ? urlMatch[1] : `vs_${matchNumber}`;
 
@@ -202,13 +197,11 @@ export function parseVolleyStation(raw: string): VolleyStationTeamStats[] {
       continue;
     }
 
-    // Skip table header lines
     if (['Nr', 'Zawodnik', 'ABS', 'Ata', 'Blk', 'Ser', 'Bł. przec.', 'B?. przec.', 'Bl. przec.'].includes(line)) {
       i++;
       continue;
     }
 
-    // Check for 'R' / 'Razem' totals
     if (line === 'R' || line.toLowerCase() === 'razem') {
       let nextLine = lines[i + 1];
       if (nextLine && nextLine.toLowerCase() === 'razem') {
@@ -312,23 +305,15 @@ export function parseVolleyStationFullReport(raw: string, defaultDate?: string):
   let homeSetsWon: number | undefined = undefined;
   let awaySetsWon: number | undefined = undefined;
 
-  // 1. Duration
   const durMatch = raw.match(/Czas trwania\s*[\r\n]+([^\r\n]+)/i);
   if (durMatch) duration = durMatch[1].trim();
 
-  // 2. Spectators
   const specMatch = raw.match(/Widzowie\s*[\r\n]+(\d+)/i);
   if (specMatch) spectators = parseInt(specMatch[1], 10);
 
-  // 3. Referee
   const refMatch = raw.match(/Pierwszy sędzia:\s*[\r\n]+([^\r\n]+)/i);
   if (refMatch) referee = refMatch[1].trim();
 
-  // 4. Sets breakdown from 'Wynik meczu'
-  // e.g.:
-  // Wynik meczu
-  // [G](...)25\n25\n22\n21\n15\n3
-  // [A](...)22\n21\n25\n25\n9\n2
   const wynikMatch = raw.match(
     /Wynik meczu\s*[\r\n]+\[(.*?)\](?:\(([^\)]+)\))?(\d+[\s\S]*?)\[(.*?)\](?:\(([^\)]+)\))?(\d+[\s\S]*?)(?:Czas trwania|MVP|Widzowie|Pierwszy|\[[A-Za-z])/i
   );
@@ -354,7 +339,6 @@ export function parseVolleyStationFullReport(raw: string, defaultDate?: string):
     }
   }
 
-  // 5. Parse Teams and Players
   const parsedTeams = parseVolleyStation(raw);
   const homeTeam = parsedTeams[0] || {
     teamName: 'Gospodarze',
@@ -367,7 +351,6 @@ export function parseVolleyStationFullReport(raw: string, defaultDate?: string):
     totals: { points: 0, attack: 0, block: 0, serve: 0, opponentErrors: 0 }
   };
 
-  // 6. MVP parsing with team separation
   // e.g. MVP\n[G](...)[9 - Bogdan VoropaiGladiatorzy BUD-WENT](...)
   const mvpMatch = raw.match(/MVP[\s\S]*?\[(\d+)\s*-\s*([^\]]+?)\](?:\(([^\)]+)\))?/i);
   if (mvpMatch) {
@@ -375,7 +358,6 @@ export function parseVolleyStationFullReport(raw: string, defaultDate?: string):
     let full = mvpMatch[2].trim();
     let mvpTeamName: string | undefined = undefined;
 
-    // Separate player name from team name
     if (awayTeam.teamName && full.endsWith(awayTeam.teamName)) {
       full = full.slice(0, -awayTeam.teamName.length).trim();
       mvpTeamName = awayTeam.teamName;
@@ -392,7 +374,6 @@ export function parseVolleyStationFullReport(raw: string, defaultDate?: string):
     };
   }
 
-  // 7. Find VolleyStation URL if present
   let volleyStationUrl: string | undefined = undefined;
   const anyUrlMatch = raw.match(/https?:\/\/panel\.volleystation\.com\/[^\s\)\"\']+/i);
   if (anyUrlMatch) {
@@ -427,12 +408,10 @@ export function parseVolleyStationFullReport(raw: string, defaultDate?: string):
  * Splits raw text containing multiple match reports (e.g. separated by 'i inny mecz' or multiple 'Wynik meczu')
  */
 export function parseVolleyStationMultiReport(raw: string, defaultDate?: string): LeagueMatchReport[] {
-  // Check if input contains schedule
   if (raw.includes('[Runda:') && !raw.includes('Wynik meczu')) {
     return [];
   }
 
-  // Split by 'i inny mecz' or by 'Wynik meczu'
   const sections = raw.split(/(?:i\s+inny\s+mecz|(?=Wynik meczu))/i)
     .map(s => s.trim())
     .filter(s => s.length > 20 && s.includes('Nr') && s.includes('Zawodnik'));
@@ -442,7 +421,6 @@ export function parseVolleyStationMultiReport(raw: string, defaultDate?: string)
   }
 
   return sections.map((sec, idx) => {
-    // Generate dates or use default
     return parseVolleyStationFullReport(sec, defaultDate);
   });
 }
@@ -461,19 +439,17 @@ export interface PlayerLeaderboardEntry {
   mvpCount: number;
 }
 
-export function computeLeaderboards(reports: LeagueMatchReport[]) {
+export function computeLeaderboards(reports: LeagueMatchReport[], isOwn: OwnTeamMatcher = createOwnTeamMatcher()) {
   const playerMap = new Map<string, PlayerLeaderboardEntry>();
 
   reports.forEach(report => {
-    // Tally MVP
     if (report.mvp && report.mvp.name) {
-      const mvpKey = `${report.mvp.name}_${report.mvp.teamName || ''}`;
       // will increment below
     }
 
     [report.homeTeam, report.awayTeam].forEach(team => {
       if (!team || !team.players) return;
-      const isAngels = team.teamName.toLowerCase().includes('angel');
+      const isAngels = isOwn(team.teamName);
 
       team.players.forEach(p => {
         const key = `${p.name}_${team.teamName}`;
@@ -514,7 +490,6 @@ export function computeLeaderboards(reports: LeagueMatchReport[]) {
   const topServers = [...allPlayers].sort((a, b) => b.totalServe - a.totalServe);
   const topMvps = [...allPlayers].filter(p => p.mvpCount > 0).sort((a, b) => b.mvpCount - a.mvpCount);
 
-  // Angels ZTP only leaders
   const angelsPlayers = allPlayers.filter(p => p.isAngels);
   const angelsScorers = [...angelsPlayers].sort((a, b) => b.totalPoints - a.totalPoints);
   const angelsAttackers = [...angelsPlayers].sort((a, b) => b.totalAttack - a.totalAttack);
@@ -600,7 +575,7 @@ export function computeLeaderboardsFromRankings(rankings: any[]) {
 /**
  * Parses official VolleyStation player rankings table copied directly from website
  */
-export function parseVolleyStationPlayerRankings(raw: string): any[] {
+export function parseVolleyStationPlayerRankings(raw: string, isOwn: OwnTeamMatcher = createOwnTeamMatcher()): any[] {
   if (!raw || !raw.trim()) return [];
 
   const teamMap: Record<string, string> = {
@@ -655,7 +630,7 @@ export function parseVolleyStationPlayerRankings(raw: string): any[] {
     const ralliesPlayedPercent = parts[12] || '-';
 
     const fullTeamName = teamMap[teamCode] || teamCode;
-    const isAngels = teamCode === 'ANG' || fullTeamName.toLowerCase().includes('angel');
+    const isAngels = isOwn(fullTeamName) || isOwn(teamCode);
     const number = isAngels ? angelsNumberMap[name] : undefined;
 
     parsed.push({
@@ -706,7 +681,6 @@ export function parseVolleyStationTable(raw: string): LeagueTableTeam[] {
     const line = rawLines[i];
     const lower = line.toLowerCase();
 
-    // Skip table header lines
     if (headerWords.has(lower) || /^(3-[012]|2-3|[01]-3)$/.test(line)) {
       i++;
       continue;
@@ -715,7 +689,6 @@ export function parseVolleyStationTable(raw: string): LeagueTableTeam[] {
     // Check if line is a tab-separated or multi-space line (Strategy 2)
     const tabCols = line.split(/\t|\s{3,}/).map(c => c.trim()).filter(Boolean);
     if (tabCols.length >= 7) {
-      // Possible single-line table row
       const firstIsNum = !isNaN(parseInt(tabCols[0], 10));
       const pos = firstIsNum ? parseInt(tabCols[0], 10) : (teams.length + 1);
       const teamRaw = firstIsNum ? tabCols[1] : tabCols[0];
@@ -809,7 +782,6 @@ export function parseVolleyStationTable(raw: string): LeagueTableTeam[] {
                 break;
               }
             }
-            // Check if token is a valid numeric value
             if (/^-?\d+(?:[.,]\d+)?$/.test(token) || /^\d+[:\-]\d+$/.test(token)) {
               numTokens.push(token);
               i++;

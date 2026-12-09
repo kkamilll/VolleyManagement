@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
 import { Announcement, AnnouncementCategory, AnnouncementPriority } from '@/lib/types';
 
@@ -12,7 +12,6 @@ export async function GET(request: Request) {
   const db = await getEffectiveDatabaseAsync(seasonId);
   const announcements: Announcement[] = db.announcements || [];
 
-  // Sort pinned first, then by date descending
   const sorted = [...announcements].sort((a, b) => {
     if (a.isPinned && !b.isPinned) return -1;
     if (!a.isPinned && b.isPinned) return 1;
@@ -73,10 +72,10 @@ export async function POST(request: Request) {
       ]
     };
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     if (!db.announcements) db.announcements = [];
     db.announcements.unshift(newAnnouncement);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,
@@ -108,9 +107,9 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Brak ID komunikatu' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     db.announcements = (db.announcements || []).filter(a => a.id !== id);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({ success: true, message: 'Komunikat został usunięty' });
   } catch (error) {

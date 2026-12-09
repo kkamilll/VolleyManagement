@@ -7,7 +7,6 @@ import { AnnouncementPriority, PlayerPosition, Role, User } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
-// GET: Download backup JSON for a single club (?clubId=...) or entire portal (?all=true)
 export async function GET(req: NextRequest) {
   try {
     const user = await getServerUser();
@@ -63,7 +62,6 @@ export async function GET(req: NextRequest) {
   }
 }
 
-// POST: Broadcast announcement to all active clubs OR reset a club manager's password
 export async function POST(req: NextRequest) {
   try {
     const user = await getServerUser();
@@ -136,7 +134,8 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Nie znaleziono użytkownika o takim adresie e-mail w tym klubie.' }, { status: 404 });
       }
 
-      targetUser.passwordHash = bcrypt.hashSync(String(newPassword), 8);
+      targetUser.passwordHash = bcrypt.hashSync(String(newPassword), 10);
+      targetUser.passwordChangedAt = new Date().toISOString();
       await writeDatabaseAsync(db, club.id);
 
       return NextResponse.json({
@@ -196,7 +195,7 @@ export async function POST(req: NextRequest) {
         position: assignedPosition,
         phone: phone ? String(phone).trim() : '',
         status: 'Aktywny',
-        passwordHash: bcrypt.hashSync(String(password), 8),
+        passwordHash: bcrypt.hashSync(String(password), 10),
         createdAt: new Date().toISOString(),
       };
 

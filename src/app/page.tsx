@@ -17,23 +17,18 @@ import {
   CreditCard,
   Pin,
   Clock,
-  ArrowRight,
-  Volleyball,
-  Shield,
-  Users,
-  Check
+  Users
 } from 'lucide-react';
 import { 
-  MatchResult, 
   EventItem, 
   Fee, 
   FeePayment, 
   Announcement,
-  AttendanceStatus,
-  User 
+  AttendanceStatus 
 } from '@/lib/types';
 import { TeamCrestBadge } from '@/lib/team-crests';
 import { getGoogleMapsUrl } from '@/lib/maps';
+import { isOwnTeam } from '@/lib/own-team';
 
 function DashboardContent() {
   const { user } = useAuth();
@@ -46,7 +41,7 @@ function DashboardContent() {
   const [treasury, setTreasury] = useState<any>(null);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [leagueData, setLeagueData] = useState<any>(null);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
   const [updatingAttendance, setUpdatingAttendance] = useState(false);
 
   const fetchData = async () => {
@@ -84,7 +79,6 @@ function DashboardContent() {
     fetchData();
   }, [user]);
 
-  // Quick 1-click attendance vote
   const handleQuickAttendance = async (eventId: string, status: AttendanceStatus) => {
     if (isArchiveMode) {
       alert('W trybie archiwum deklarowanie obecności jest zablokowane.');
@@ -111,7 +105,6 @@ function DashboardContent() {
     }
   };
 
-  // Nadchodzące wydarzenia (mecze, treningi, sparingi)
   const now = Date.now() - 3600000 * 12;
   const upcomingEvents = events
     .filter(e => new Date(e.date).getTime() >= now && !e.isCompleted && e.status !== 'ZAKONCZONY')
@@ -120,35 +113,29 @@ function DashboardContent() {
   const nextEvent = upcomingEvents[0];
   const followingEvents = upcomingEvents.slice(1, 4);
 
-  // Terminarz ligowy dla aktualnego klubu
   const clubScheduleMatches = (leagueData?.leagueSchedule || []).filter(
-    (m: any) => m.homeTeam === clubName || m.awayTeam === clubName
+    (m: any) => m.homeTeam === clubName || m.awayTeam === clubName || isOwnTeam(m.homeTeam) || isOwnTeam(m.awayTeam)
   );
-  const officialNextMatch = clubScheduleMatches.find((m: any) => !m.isFinished);
+  const officialNextMatch = clubScheduleMatches.find(
+    (m: any) => !m.isFinished && (!m.date || new Date(m.date).getTime() >= now)
+  );
 
-  // Zespoły najbliższego meczu
   const homeTeamName = officialNextMatch?.homeTeam || (nextEvent?.title?.includes('vs') ? nextEvent.title.split('vs')[0].replace(/^.*:\s*/, '').trim() : clubName);
   const awayTeamName = officialNextMatch?.awayTeam || nextEvent?.opponent || (nextEvent?.title?.includes('vs') ? nextEvent.title.split('vs')[1].trim() : 'Rywal');
-  const isAngelsHome = homeTeamName.toLowerCase().includes(clubName.toLowerCase());
-  const isAngelsAway = awayTeamName.toLowerCase().includes(clubName.toLowerCase());
 
-  // Status obecności użytkownika na najbliższym wydarzeniu
   const myStatusRecord = nextEvent?.attendees?.find(a => a.userId === user?.id);
   const attendingAttendees = nextEvent?.attendees?.filter(a => a.status === 'BEDE') || [];
   const attendingCount = attendingAttendees.length;
 
-  // Status składki klubowej użytkownika
   const currentPayment = userPayments.length > 0 ? userPayments[0] : null;
   const currentFee = currentPayment ? fees.find(f => f.id === currentPayment.feeId) : null;
   const unpaidUserPayments = userPayments.filter(p => p.status === 'OCZEKUJE' || p.status === 'ZALEGLE');
 
-  // Najważniejsze / pilne ogłoszenie sztabu
   const urgentAnnouncement = announcements.find(a => a.isPinned || a.priority === 'PILNY' || a.priority === 'WAZNY');
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-4 sm:pt-6 pb-28 sm:pb-12 space-y-5 sm:space-y-6">
       
-      {/* 1. NAGŁÓWEK: TYLKO NAJBLIŻSZE SPRAWY */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div>
           <div className="flex items-center gap-2">
@@ -173,17 +160,12 @@ function DashboardContent() {
         </div>
       </div>
 
-      {/* 2. NOWOCZESNA KARTA MECZU DNIA (PRO-SPORTS NAVY & GOLD MATCHDAY HERO) */}
       {(nextEvent || officialNextMatch) ? (
         <div className="relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-lg text-slate-900 transition-all duration-300">
-          {/* GÓRNA STREFA STADIONOWA (DARK NAVY & GOLD SCOREBOARD) */}
           <div className="relative bg-gradient-to-br from-slate-950 via-slate-900 to-[#111c36] text-white overflow-hidden">
-            {/* Subtelny złoty pasek na górnej krawędzi */}
             <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600" />
-            {/* Ambientowy blask stadionowy */}
             <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[220px] rounded-full bg-amber-400/10 blur-3xl" />
 
-            {/* GÓRNY PASEK: KATEGORIA, RUNDA, DATA I GODZINA */}
             <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 px-5 sm:px-7 pt-4 pb-3 border-b border-white/10">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 flex items-center gap-1.5 shadow-xs">
@@ -205,11 +187,9 @@ function DashboardContent() {
               </div>
             </div>
 
-            {/* GŁÓWNY POJEDYNEK DRUŻYN (SCOREBOARD DUEL) */}
             <div className="relative z-10 px-5 sm:px-8 py-6 sm:py-7">
               <div className="grid grid-cols-1 md:grid-cols-7 items-center gap-5 sm:gap-6">
                 
-                {/* DRUŻYNA 1 */}
                 <div className="md:col-span-3 flex items-center gap-4 sm:gap-5">
                   <TeamCrestBadge
                     teamName={homeTeamName}
@@ -225,7 +205,6 @@ function DashboardContent() {
                   </div>
                 </div>
 
-                {/* ŚRODEK (VS & HALA) */}
                 <div className="md:col-span-1 flex flex-col items-center justify-center text-center space-y-2 py-1 md:py-0">
                   <div className="w-11 h-11 rounded-full bg-amber-400/15 text-amber-400 font-black text-xs flex items-center justify-center border border-amber-400/40 shadow-sm font-athletic">
                     VS
@@ -242,7 +221,6 @@ function DashboardContent() {
                   </a>
                 </div>
 
-                {/* DRUŻYNA 2 */}
                 <div className="md:col-span-3 flex items-center md:flex-row-reverse gap-4 sm:gap-5 md:text-right">
                   <TeamCrestBadge
                     teamName={awayTeamName}
@@ -262,10 +240,8 @@ function DashboardContent() {
             </div>
           </div>
 
-          {/* DOLNY PASEK: OBECNOŚĆ, SKŁAD & TAKTYKA */}
           <div className="relative z-10 px-5 sm:px-8 py-3.5 bg-slate-50/60 border-t border-slate-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
             
-            {/* Twoja deklaracja obecności */}
             <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
               <span className="text-xs font-bold text-slate-700 shrink-0">
                 Twoja obecność:
@@ -313,7 +289,6 @@ function DashboardContent() {
               )}
             </div>
 
-            {/* Skład & Przejście do Taktyki */}
             <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full lg:w-auto">
               <Link 
                 href={nextEvent?.id ? `/events?eventId=${nextEvent.id}` : '/events'}
@@ -344,10 +319,8 @@ function DashboardContent() {
         </div>
       )}
 
-      {/* 3. DWIE GŁÓWNE SEKCJIE: KOLEJNE NAJBLIŻSZE TERMINY ORAZ TWOJE SPRAWY DO ZAŁATWIENIA */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         
-        {/* LEWA KOLUMNA: NAJBLIŻSZE KOLEJNE TERMINY (KALENDARZ NA DNI) */}
         <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 hover:shadow-md transition">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
@@ -380,7 +353,6 @@ function DashboardContent() {
                     className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200 hover:border-amber-400 transition-all flex items-center justify-between gap-3 text-xs group hover:shadow-sm"
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      {/* Date block on the left */}
                       <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center shrink-0 shadow-2xs group-hover:border-amber-400 transition">
                         <span className="text-[9px] font-black uppercase text-amber-600 font-mono">
                           {evDate.toLocaleDateString('pl-PL', { month: 'short' })}
@@ -442,10 +414,8 @@ function DashboardContent() {
           </Link>
         </div>
 
-        {/* PRAWA KOLUMNA: TWOJE BIEŻĄCE SPRAWY (SKŁADKA & PILNE OGŁOSZENIE) */}
         <div className="space-y-6">
 
-          {/* TWOJE SKŁADKI KLUBOWE */}
           <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 hover:shadow-md transition">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div className="flex items-center gap-2.5">
@@ -500,7 +470,6 @@ function DashboardContent() {
             </div>
           </div>
 
-          {/* WAŻNY KOMUNIKAT PRZEDMECZOWY (JEŚLI JEST) */}
           {urgentAnnouncement && (
             <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs space-y-2.5">
               <div className="flex items-center justify-between pb-2 border-b border-slate-100">

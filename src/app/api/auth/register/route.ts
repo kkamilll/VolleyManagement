@@ -1,33 +1,49 @@
 import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
-import { signToken, AUTH_COOKIE_NAME } from '@/lib/auth';
+import { signToken, setSessionCookies } from '@/lib/auth';
+import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
 import { User, Role, PlayerPosition } from '@/lib/types';
 import {
-  ACTIVE_CLUB_COOKIE_NAME,
-  DEFAULT_CLUB_ID,
-  getClubByIdAsync,
   getClubByInviteCodeAsync,
   listClubsAsync,
 } from '@/lib/clubs';
 
+const ALLOWED_ROLES: string[] = ['KIEROWNIK', 'TRENER', 'ZAWODNIK'];
+
 export async function POST(request: Request) {
   try {
-    const isHttps =
-      request.headers.get('x-forwarded-proto') === 'https' ||
-      request.url.startsWith('https://');
     const body = await request.json();
-    const { name, email, password, role, number, position, height, phone, inviteCode, clubId } = body;
+    const { name, email, password, role, number, position, height, phone, inviteCode } = body;
 
     if (!name || !email || !password) {
       return NextResponse.json({ error: 'Uzupełnij wymagane pola (Imię i nazwisko, e-mail, hasło)' }, { status: 400 });
+    }
+
+    const rate = checkRateLimit(`register:${getClientIp(request)}`, 10, 60 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: 'Zbyt wiele prób rejestracji z tego adresu. Spróbuj ponownie później.' },
+        { status: 429, headers: { 'Retry-After': String(rate.retryAfterSeconds) } }
+      );
+    }
+
+    if (typeof name !== 'string' || typeof email !== 'string' || typeof password !== 'string') {
+      return NextResponse.json({ error: 'Nieprawidłowe dane formularza' }, { status: 400 });
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      return NextResponse.json({ error: 'Podaj poprawny adres e-mail' }, { status: 400 });
+    }
+
+    if (name.trim().length < 2 || name.trim().length > 100) {
+      return NextResponse.json({ error: 'Imię i nazwisko musi mieć od 2 do 100 znaków' }, { status: 400 });
     }
 
     if (password.length < 6) {
       return NextResponse.json({ error: 'Hasło musi zawierać co najmniej 6 znaków' }, { status: 400 });
     }
 
-    // Require a valid invite code for self-registration (prevents unauthorized signups into any club)
     if (!inviteCode || !String(inviteCode).trim()) {
       return NextResponse.json(
         { error: 'Podaj kod zaproszenia klubu otrzymany od trenera lub kierownika.' },
@@ -45,7 +61,6 @@ export async function POST(request: Request) {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    // Ensure email is unique across all clubs so login always unambiguously identifies the user's club
     const allClubs = await listClubsAsync();
     for (const c of allClubs) {
       const cDb = await readDatabaseAsync(c.id);
@@ -56,11 +71,10 @@ export async function POST(request: Request) {
 
     const db = await readDatabaseAsync(targetClub.id);
 
-    // Bezpieczeństwo: Samodzielna rejestracja tworzy konto ze statusem ZAWODNIK.
     const hasUsers = Boolean(db.users && db.users.length > 0);
-    const assignedRole: Role = hasUsers ? 'ZAWODNIK' : ((role as Role) || 'KIEROWNIK');
+    const assignedRole: Role = hasUsers ? 'ZAWODNIK' : (ALLOWED_ROLES.includes(role) ? (role as Role) : 'KIEROWNIK');
 
-    const passwordHash = bcrypt.hashSync(password, 8);
+    const passwordHash = bcrypt.hashSync(password, 10);
     const newUser: User = {
       id: `usr_${Date.now()}`,
       name: name.trim(),
@@ -102,25 +116,7 @@ export async function POST(request: Request) {
       message: `Konto zostało pomyślnie utworzone w klubie ${targetClub.name}!`,
     });
 
-    response.cookies.set({
-      name: AUTH_COOKIE_NAME,
-      value: token,
-      httpOnly: true,
-      secure: isHttps,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-    });
-
-    response.cookies.set({
-      name: ACTIVE_CLUB_COOKIE_NAME,
-      value: targetClub.id,
-      httpOnly: false,
-      secure: isHttps,
-      sameSite: 'lax',
-      path: '/',
-      maxAge: 60 * 60 * 24 * 7,
-    });
+    setSessionCookies(response, request, token, targetClub.id);
 
     return response;
   } catch (error) {

@@ -4,6 +4,7 @@ import React, { useEffect, useState, useMemo, Suspense } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useSeasonArchive } from '@/lib/season-archive-context';
+import { hasPermission, canManageEvents } from '@/lib/permissions';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { 
   Volleyball, 
@@ -20,41 +21,29 @@ import {
   Award, 
   Flame, 
   Sparkles,
-  LayoutGrid,
   Target,
   Swords,
-  ArrowUpRight,
   CheckCircle2,
   AlertCircle,
   HelpCircle,
   Camera,
-  Image as ImageIcon,
   Edit2,
   Edit3,
-  ArrowUp,
-  ArrowDown,
   Layers,
-  Settings,
-  GitFork,
   Crown,
   ChevronLeft,
   ChevronRight,
   ChevronDown,
-  Filter,
   Search,
   Shield,
   X,
   Save,
-  Maximize2,
   Compass,
-  MessageSquare,
   Share2,
   Send,
   Zap,
   Copy,
-  Check,
   Radio,
-  Smartphone,
   Upload,
   Download,
   Info,
@@ -80,6 +69,9 @@ import { recognizeTextFromImage } from '@/lib/ocr';
 import { parseVolleyStationTable, parseVolleyStationSchedule, cleanTeamName } from '@/lib/volleystation-parser';
 import { TeamCrestBadge } from '@/lib/team-crests';
 import TeamCrestModal from '@/components/TeamCrestModal';
+import { useClub } from '@/context/ClubContext';
+import { isOwnTeam, getOwnTeamName } from '@/lib/own-team';
+import { safeUrl } from '@/lib/safe-url';
 
 function formatVolleyDate(dateStr: string): string {
   try {
@@ -104,7 +96,7 @@ type TurniejSubTab = 'drabinki' | 'zdjecia';
 
 const TOURNAMENT_PHASES: { id: TournamentPhase; label: string; badge: string; icon: string }[] = [
   { id: 'FAZA_GRUPOWA', label: 'Faza Grupowa', badge: 'bg-sky-50 text-sky-800 border-sky-300', icon: '🏐' },
-  { id: '1_16_FINALU', label: '1/16 Finału', badge: 'bg-indigo-50 text-indigo-800 border-indigo-200', icon: '⚔️' },
+  { id: '1_16_FINALU', label: '1/16 Finału', badge: 'bg-sky-50 text-sky-800 border-sky-200', icon: '⚔️' },
   { id: '1_8_FINALU', label: '1/8 Finału', badge: 'bg-purple-50 text-purple-800 border-purple-200', icon: '⚔️' },
   { id: '1_4_FINALU', label: '1/4 Finału (Ćwierćfinał)', badge: 'bg-violet-50 text-violet-800 border-violet-300', icon: '🛡️' },
   { id: '1_2_FINALU', label: '1/2 Finału (Półfinał)', badge: 'bg-amber-50 text-amber-800 border-amber-300', icon: '🔥' },
@@ -138,6 +130,8 @@ function TeamShieldBadge({ name }: { name: string; isAngels?: boolean }) {
 }
 
 function RozgrywkiContent() {
+  const { club: activeClub } = useClub();
+  const ownTeamName = activeClub?.name || getOwnTeamName();
   const { user } = useAuth();
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -146,14 +140,10 @@ function RozgrywkiContent() {
   const initialTab: TabType = (rawTab === 'mecze' || rawTab === 'liga') ? 'liga' : (rawTab === 'turnieje' ? 'turnieje' : 'sparingi');
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [ligaSubTab, setLigaSubTab] = useState<LigaSubTab>('tabela');
-  const [sparingSubTab, setSparingSubTab] = useState<SparingSubTab>('mecze');
-  const [turniejSubTab, setTurniejSubTab] = useState<TurniejSubTab>('drabinki');
-
-  // Collapsible Filters
-  const [showFilters, setShowFilters] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<'ALL' | 'UPCOMING' | 'FINISHED'>('ALL');
-  const activeFiltersCount = (statusFilter !== 'ALL' ? 1 : 0) + (searchQuery.trim() ? 1 : 0);
+  const [sparingSubTab] = useState<SparingSubTab>('mecze');
+  const [turniejSubTab] = useState<TurniejSubTab>('drabinki');
+  const [searchQuery] = useState('');
+  const [statusFilter] = useState<'ALL' | 'UPCOMING' | 'FINISHED'>('ALL');
 
   const [matches, setMatches] = useState<MatchResult[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -181,7 +171,6 @@ function RozgrywkiContent() {
   const [leagueScheduleStatus, setLeagueScheduleStatus] = useState<'ALL' | 'UPCOMING' | 'FINISHED'>('ALL');
   const [parsedScheduleMatchesToImport, setParsedScheduleMatchesToImport] = useState<VolleyStationScheduleMatch[]>([]);
 
-  // Dynamic LALS Phases & Groups Modals
   const [showCreatePhaseModal, setShowCreatePhaseModal] = useState(false);
   const [newPhaseName, setNewPhaseName] = useState('');
   const [newPhaseShortName, setNewPhaseShortName] = useState('');
@@ -189,24 +178,7 @@ function RozgrywkiContent() {
   const [newPhaseAdvTarget, setNewPhaseAdvTarget] = useState('Grupa Finałowa');
   const [creatingPhase, setCreatingPhase] = useState(false);
 
-  const [showSplitPhaseModal, setShowSplitPhaseModal] = useState(false);
-  const [splitSourcePhaseId, setSplitSourcePhaseId] = useState<string>('faza_1');
-  const [splitPhaseName, setSplitPhaseName] = useState('Grupa Mistrzowska (Miejsca 1-4)');
-  const [splitPhaseShortName, setSplitPhaseShortName] = useState('Mistrzowska');
-  const [splitStartRank, setSplitStartRank] = useState<number>(1);
-  const [splitEndRank, setSplitEndRank] = useState<number>(4);
-  const [splitAdvSpots, setSplitAdvSpots] = useState<number>(1);
-  const [splitAdvTarget, setSplitAdvTarget] = useState('Mistrz Ligi LALS');
-  const [splitCarryOverStats, setSplitCarryOverStats] = useState<boolean>(true);
-  const [splittingPhase, setSplittingPhase] = useState(false);
-
-  const [showConfigPhaseModal, setShowConfigPhaseModal] = useState(false);
-  const [configPhaseId, setConfigPhaseId] = useState<string>('faza_1');
-  const [configPhaseName, setConfigPhaseName] = useState('');
-  const [configPhaseShortName, setConfigPhaseShortName] = useState('');
-  const [configPhaseAdvSpots, setConfigPhaseAdvSpots] = useState<number>(3);
-  const [configPhaseAdvTarget, setConfigPhaseAdvTarget] = useState('');
-  const [updatingPhaseConfig, setUpdatingPhaseConfig] = useState(false);
+  const [, setShowConfigPhaseModal] = useState(false);
   const [selectedPhaseFilter, setSelectedPhaseFilter] = useState<string>('ALL');
   const [showEditTableModal, setShowEditTableModal] = useState(false);
   const [editingTablePhaseId, setEditingTablePhaseId] = useState<string>('faza_1');
@@ -220,15 +192,13 @@ function RozgrywkiContent() {
   const [tableImportTab, setTableImportTab] = useState<'text' | 'image'>('text');
   const [tableImagePreview, setTableImagePreview] = useState<string | null>(null);
 
-  // Import Terminarza & Wyników LALS (Tekst / Zdjęcie OCR)
   const [showImportScheduleModal, setShowImportScheduleModal] = useState(false);
   const [scheduleImportTab, setScheduleImportTab] = useState<'text' | 'image'>('text');
   const [rawScheduleInput, setRawScheduleInput] = useState('');
-  const [scheduleImagePreview, setScheduleImagePreview] = useState<string | null>(null);
+  const [, setScheduleImagePreview] = useState<string | null>(null);
   const [scheduleOcrLoading, setScheduleOcrLoading] = useState(false);
   const [scheduleOcrProgress, setScheduleOcrProgress] = useState(0);
 
-  // Herby Drużyn i Rywali
   const [teamCrests, setTeamCrests] = useState<Record<string, string>>({});
   const [showTeamCrestsModal, setShowTeamCrestsModal] = useState(false);
   const [scheduleOcrStatus, setScheduleOcrStatus] = useState('');
@@ -237,9 +207,8 @@ function RozgrywkiContent() {
   const [submittingScheduleImport, setSubmittingScheduleImport] = useState(false);
   const [leaguePhotos, setLeaguePhotos] = useState<LeaguePhoto[]>([]);
   const [tactics, setTactics] = useState<TacticalPlay[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [, setLoading] = useState(true);
 
-  // Stany zwijania / rozwijania kart dla sparingów, meczów ligowych i turniejów
   const [expandedSparrings, setExpandedSparrings] = useState<Record<string, boolean>>({});
   const [expandedMatches, setExpandedMatches] = useState<Record<string, boolean>>({});
   const [expandedTournaments, setExpandedTournaments] = useState<Record<string, boolean>>({});
@@ -254,12 +223,10 @@ function RozgrywkiContent() {
     setExpandedTournaments(prev => ({ ...prev, [id]: !prev[id] }));
   };
 
-  // Modals for Sparing / Tournament workflow
   const [showAddEventModal, setShowAddEventModal] = useState(false);
   const [eventTypeToCreate, setEventTypeToCreate] = useState<EventType>('SPARING');
   const [resultModalEvent, setResultModalEvent] = useState<EventItem | null>(null);
 
-  // Result Form State
   const [resTeamSets, setResTeamSets] = useState(3);
   const [resOppSets, setResOppSets] = useState(1);
   const [resSetsList, setResSetsList] = useState<VolleyballSet[]>([
@@ -273,10 +240,9 @@ function RozgrywkiContent() {
   const [resTournamentRank, setResTournamentRank] = useState('');
   const [submittingResult, setSubmittingResult] = useState(false);
 
-  // New Event Form State
   const [eventTitle, setEventTitle] = useState('');
   const [eventDate, setEventDate] = useState('');
-  const [eventEndDate, setEventEndDate] = useState('');
+  const [eventEndDate] = useState('');
   const [eventLocation, setEventLocation] = useState('Hala OSiR, ul. Sportowa 5');
   const [eventOpponent, setEventOpponent] = useState('');
   const [eventDescription, setEventDescription] = useState('');
@@ -286,13 +252,12 @@ function RozgrywkiContent() {
   const [eventResultSetsOpp, setEventResultSetsOpp] = useState(1);
   const [submittingEvent, setSubmittingEvent] = useState(false);
 
-  // Tournament Match & Phase states
   const [tournamentPhaseFilter, setTournamentPhaseFilter] = useState<Record<string, string>>({});
   const [showAddTournamentMatchModal, setShowAddTournamentMatchModal] = useState(false);
   const [selectedTournamentForMatch, setSelectedTournamentForMatch] = useState<EventItem | null>(null);
   const [matchFormPhase, setMatchFormPhase] = useState<TournamentPhase>('FAZA_GRUPOWA');
   const [matchFormRound, setMatchFormRound] = useState('');
-  const [matchFormTeamA, setMatchFormTeamA] = useState('Angels ZTP');
+  const [matchFormTeamA, setMatchFormTeamA] = useState(ownTeamName);
   const [matchFormTeamB, setMatchFormTeamB] = useState('');
   const [matchFormScoreA, setMatchFormScoreA] = useState('2');
   const [matchFormScoreB, setMatchFormScoreB] = useState('0');
@@ -309,7 +274,7 @@ function RozgrywkiContent() {
     setEditingMatchId(null);
     setMatchFormPhase('FAZA_GRUPOWA');
     setMatchFormRound(`Mecz ${(event.tournamentMatches || []).length + 1}`);
-    setMatchFormTeamA('Angels ZTP');
+    setMatchFormTeamA(ownTeamName);
     setMatchFormTeamB('');
     setMatchFormScoreA('2');
     setMatchFormScoreB('0');
@@ -325,7 +290,7 @@ function RozgrywkiContent() {
     setEditingMatchId(match.id);
     setMatchFormPhase((match.phase as TournamentPhase) || 'FAZA_GRUPOWA');
     setMatchFormRound(match.round || '');
-    setMatchFormTeamA(match.teamA || 'Angels ZTP');
+    setMatchFormTeamA(match.teamA || ownTeamName);
     setMatchFormTeamB(match.teamB || '');
     setMatchFormScoreA(match.scoreA !== undefined ? String(match.scoreA) : '2');
     setMatchFormScoreB(match.scoreB !== undefined ? String(match.scoreB) : '0');
@@ -346,7 +311,7 @@ function RozgrywkiContent() {
         id: editingMatchId || `tm_${Date.now()}`,
         phase: matchFormPhase,
         round: matchFormRound.trim() || 'Mecz turniejowy',
-        teamA: matchFormTeamA.trim() || 'Angels ZTP',
+        teamA: matchFormTeamA.trim() || ownTeamName,
         teamB: matchFormTeamB.trim() || 'Przeciwnik',
         scoreA: matchFormScoreA !== '' ? Number(matchFormScoreA) : undefined,
         scoreB: matchFormScoreB !== '' ? Number(matchFormScoreB) : undefined,
@@ -445,7 +410,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // League Modals
   const [showAddPhotoModal, setShowAddPhotoModal] = useState(false);
   const [photoUrl, setPhotoUrl] = useState('');
   const [photoTitle, setPhotoTitle] = useState('');
@@ -455,7 +419,6 @@ function RozgrywkiContent() {
   const [photoLinkedEventId, setPhotoLinkedEventId] = useState<string>('');
   const [photoSeriesTitle, setPhotoSeriesTitle] = useState<string>('');
   const [photoSeriesList, setPhotoSeriesList] = useState<Array<{ url: string; title?: string }>>([]);
-  const [photoFilterCategory, setPhotoFilterCategory] = useState<string>('ALL');
   const [submittingPhoto, setSubmittingPhoto] = useState(false);
   const [selectedPhotoPreview, setSelectedPhotoPreview] = useState<LeaguePhoto | null>(null);
   const [isDraggingPhotos, setIsDraggingPhotos] = useState(false);
@@ -463,12 +426,11 @@ function RozgrywkiContent() {
   const [processingPhotos, setProcessingPhotos] = useState(false);
   const [processingCount, setProcessingCount] = useState(0);
 
-  // League match manual entry modal
   const [showAddMatchModal, setShowAddMatchModal] = useState(false);
   const [matchPhaseId, setMatchPhaseId] = useState<string>('faza_1');
   const [matchOpponent, setMatchOpponent] = useState('');
   const [matchDate, setMatchDate] = useState('');
-  const [matchLocation, setMatchLocation] = useState('Hala Domowa Angels ZTP');
+  const [matchLocation, setMatchLocation] = useState(`Hala Domowa ${ownTeamName}`);
   const [matchIsHome, setMatchIsHome] = useState(true);
   const [matchMvp, setMatchMvp] = useState('');
   const [matchNotes, setMatchNotes] = useState('');
@@ -479,16 +441,13 @@ function RozgrywkiContent() {
   ]);
   const [submittingMatch, setSubmittingMatch] = useState(false);
 
-  // 1. Share / Export to WhatsApp / Messenger modal
   const [shareModalEvent, setShareModalEvent] = useState<EventItem | null>(null);
   const [copiedShareText, setCopiedShareText] = useState(false);
 
-  // 2. Auto-Lineup Generator modal
   const [lineupModalEvent, setLineupModalEvent] = useState<EventItem | null>(null);
   const [generatedLineup, setGeneratedLineup] = useState<any>(null);
   const [savingLineup, setSavingLineup] = useState(false);
 
-  // 3. Live Scorekeeper state
   const [liveModalEvent, setLiveModalEvent] = useState<EventItem | null>(null);
   const [liveTeamScore, setLiveTeamScore] = useState(0);
   const [liveOppScore, setLiveOppScore] = useState(0);
@@ -499,35 +458,14 @@ function RozgrywkiContent() {
   const [isServingTeam, setIsServingTeam] = useState(true);
   const [savingLiveScore, setSavingLiveScore] = useState(false);
 
-  // 4. Social Media Post Generator modal
   const [socialModalEvent, setSocialModalEvent] = useState<EventItem | null>(null);
   const [socialBestAction, setSocialBestAction] = useState('');
   const [socialNotes, setSocialNotes] = useState('');
   const [copiedSocialText, setCopiedSocialText] = useState(false);
 
   const { isArchiveMode } = useSeasonArchive();
-  const canManageMatches = !isArchiveMode && Boolean(
-    user && (
-      user.role === 'KIEROWNIK' ||
-      user.isCaptain ||
-      user.id === 'usr_pujanek' ||
-      user.id === 'usr_kierownik' ||
-      (user.email && (user.email.toLowerCase().includes('pujanek') || user.email.toLowerCase().includes('kremer'))) ||
-      user.permissions?.canManageMatches ||
-      user.permissions?.isAdmin
-    )
-  );
-  const canManage = !isArchiveMode && Boolean(
-    user && (
-      user.role === 'KIEROWNIK' ||
-      user.role === 'TRENER' ||
-      user.isCaptain ||
-      user.id === 'usr_pujanek' ||
-      user.id === 'usr_kierownik' ||
-      user.permissions?.canManageEvents ||
-      user.permissions?.isAdmin
-    )
-  );
+  const canManageMatches = !isArchiveMode && hasPermission(user, 'canManageMatches');
+  const canManage = !isArchiveMode && canManageEvents(user);
 
   const fetchData = async () => {
     try {
@@ -606,7 +544,6 @@ function RozgrywkiContent() {
     router.push(`/rozgrywki?tab=${tab}`);
   };
 
-  // 1. Attendance declaration vote
   const handleAttendance = async (eventId: string, status: AttendanceStatus, note?: string) => {
     if (!user) {
       alert('Musisz być zalogowany, aby zadeklarować obecność');
@@ -626,7 +563,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // 3. Open Result Input Modal
   const openResultModal = (event: EventItem) => {
     setResultModalEvent(event);
     if (event.result) {
@@ -711,7 +647,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // Create Event
   const handleCreateEvent = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmittingEvent(true);
@@ -768,9 +703,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // --- NOWE FUNKCJE: EXPORT NA CHAT, AUTO-LINEUP, LIVE SCOREKEEPER, SOCIAL MEDIA ---
-
-  // 1. Generator tekstu na WhatsApp / Messenger / Discord
   const generateChatAnnouncementText = (event: EventItem) => {
     const yesPlayers = event.attendees.filter(a => a.status === 'BEDE' && a.userRole === 'ZAWODNIK');
     const maybePlayers = event.attendees.filter(a => a.status === 'NIEPEWNE' && a.userRole === 'ZAWODNIK');
@@ -783,8 +715,8 @@ function RozgrywkiContent() {
     const typeLabel = event.type === 'SPARING' ? 'SPARING KONTROLNY' : event.type === 'TURNIEJ' ? 'TURNIEJ SIATKARSKI' : 'TRENING';
     const opponentStr = event.opponent ? `vs ${event.opponent}` : '';
 
-    let text = `🏐 *ANGELS ZTP — ${typeLabel}* 🏐\n`;
-    text += `⚔️ *Mecz:* Angels ZTP ${opponentStr}\n`;
+    let text = `🏐 *${ownTeamName.toUpperCase()} — ${typeLabel}* 🏐\n`;
+    text += `⚔️ *Mecz:* ${ownTeamName} ${opponentStr}\n`;
     text += `📅 *Termin:* ${dateStr}, godz. ${timeStr}\n`;
     text += `📍 *Hala:* ${event.location}\n\n`;
 
@@ -818,16 +750,13 @@ function RozgrywkiContent() {
     setTimeout(() => setCopiedShareText(false), 3000);
   };
 
-  // 2. Automatyczny Generator Wyjściowej Szóstki
   const handleOpenAutoLineup = (event: EventItem) => {
     setLineupModalEvent(event);
 
-    // Filter players who confirmed presence
     const declaredYesIds = event.attendees.filter(a => a.status === 'BEDE').map(a => a.userId);
     const availablePlayers = players.filter(p => declaredYesIds.includes(p.id));
     const pool = availablePlayers.length >= 6 ? availablePlayers : players; // fallback to full squad if few declared
 
-    // Categorize by position
     const setters = pool.filter(p => p.position === 'Rozgrywający');
     const opposites = pool.filter(p => p.position === 'Atakujący');
     const outsides = pool.filter(p => p.position === 'Przyjmujący');
@@ -846,7 +775,6 @@ function RozgrywkiContent() {
     ];
     const libero = liberos[0]?.name ? `${liberos[0].name} (#${liberos[0].number || 'L'})` : (pool.find(p => p.position === 'Libero')?.name || 'Brak Libero');
 
-    // Reserves
     const assignedNames = new Set([setter, opposite, ...outsideHitters, ...middleBlockers, libero]);
     const reserves = pool.filter(p => !Array.from(assignedNames).some(a => a.includes(p.name))).map(p => `${p.name} (#${p.number || '-'})`);
 
@@ -900,7 +828,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // 3. Live Scorekeeper Handlers
   const handleOpenLiveScorekeeper = (event: EventItem) => {
     setLiveModalEvent(event);
     if (event.liveScore) {
@@ -928,7 +855,6 @@ function RozgrywkiContent() {
     setLiveTeamScore(newTeamScore);
     setLiveOppScore(newOppScore);
 
-    // Save live score asynchronously
     if (liveModalEvent) {
       try {
         await fetch('/api/events', {
@@ -1030,7 +956,7 @@ function RozgrywkiContent() {
             opponentSetsWon: oppWonCount,
             sets: finalSets,
             mvp: liveModalEvent.result?.mvp || 'Wybierz po meczu',
-            notes: 'Mecz rozegrany z użyciem cyfrowego Live Scorekeepera Angels ZTP.'
+            notes: `Mecz rozegrany z użyciem cyfrowego Live Scorekeepera ${ownTeamName}.`
           },
           liveScore: {
             currentSet: liveCurrentSet,
@@ -1058,7 +984,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // 4. Social Media Post Generator
   const generateSocialPostText = (event: EventItem) => {
     const opp = event.opponent || 'Rywal';
     const won = event.result ? event.result.teamSetsWon : 3;
@@ -1069,10 +994,10 @@ function RozgrywkiContent() {
       ? event.result.sets.map(s => `${s.teamScore}:${s.opponentScore}`).join(', ')
       : '25:21, 25:19, 21:25, 25:18';
 
-    let text = `${isWin ? '🔥 ZWYCIĘSTWO ANGELS ZTP! 🦅🏐' : '⚔️ WALKA DO SAMEGO KOŃCA! 🏐'}\n\n`;
+    let text = `${isWin ? `🔥 ZWYCIĘSTWO ${ownTeamName.toUpperCase()}! 🦅🏐` : '⚔️ WALKA DO SAMEGO KOŃCA! 🏐'}\n\n`;
     text += `W dzisiejszym ${event.type === 'SPARING' ? 'sparingu kontrolnym' : 'meczu'} ${isWin ? 'pokonujemy' : 'ulegamy zespołowi'} ${opp}!\n\n`;
     text += `📊 WYNIK MECZU:\n`;
-    text += `ANGELS ZTP ${won} : ${lost} ${opp}\n`;
+    text += `${ownTeamName.toUpperCase()} ${won} : ${lost} ${opp}\n`;
     text += `(${setsText})\n\n`;
 
     if (event.result?.mvp) {
@@ -1086,7 +1011,7 @@ function RozgrywkiContent() {
     }
 
     text += `\nDziękujemy wszystkim za obecność i walkę na parkiecie! Kolejne wyzwanie już wkrótce!\n\n`;
-    text += `#AngelsZTP #Volleyball #Siatkowka #Matchday #Sparing #VolleyLife #KrakowSiatkowka #Zwyciestwo`;
+    text += `#${ownTeamName.replace(/\s+/g, '')} #Volleyball #Siatkowka #Matchday #Sparing #VolleyLife #KrakowSiatkowka #Zwyciestwo`;
     return text;
   };
 
@@ -1097,7 +1022,6 @@ function RozgrywkiContent() {
     setTimeout(() => setCopiedSocialText(false), 3000);
   };
 
-  // 5. Direct File Upload for League Photos & Series (Batch Drag & Drop + Auto Compression)
   const compressPhotoFile = (file: File): Promise<{ url: string; title: string }> => {
     return new Promise((resolve) => {
       const reader = new FileReader();
@@ -1182,10 +1106,6 @@ function RozgrywkiContent() {
     }
   };
 
-  const handlePhotoFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleMultiplePhotosUpload(e);
-  };
-
   const handleRemoveFromSeries = (idx: number) => {
     setPhotoSeriesList(prev => prev.filter((_, i) => i !== idx));
   };
@@ -1241,7 +1161,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // Add League Match
   const handleAddLeagueMatch = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!matchOpponent || !matchDate) return;
@@ -1411,7 +1330,6 @@ function RozgrywkiContent() {
         setShowCreatePhaseModal(false);
         await fetchData();
         await handleSwitchPhase(data.phase.id);
-        // Automatycznie otwórz edytor/importer tabeli, aby użytkownik mógł od razu wkleić nowe zestawienie
         handleOpenEditTable(data.phase.id, 'text');
       } else {
         alert(data.error || 'Błąd tworzenia fazy');
@@ -1421,109 +1339,6 @@ function RozgrywkiContent() {
       alert('Wystąpił błąd podczas tworzenia fazy');
     } finally {
       setCreatingPhase(false);
-    }
-  };
-
-  const handleOpenSplitPhase = (sourcePhaseId?: string) => {
-    const srcId = sourcePhaseId || activeLeaguePhaseId;
-    const src = leaguePhases.find(p => p.id === srcId) || currentLeaguePhase;
-    const count = src?.table?.length || leagueTable.length || 7;
-    setSplitSourcePhaseId(srcId);
-    setSplitStartRank(1);
-    const half = Math.min(4, Math.max(1, Math.ceil(count / 2)));
-    setSplitEndRank(half);
-    setSplitPhaseName(`Grupa Mistrzowska (Miejsca 1-${half})`);
-    setSplitPhaseShortName(`Mistrzowska (1-${half})`);
-    setSplitAdvSpots(1);
-    setSplitAdvTarget('Mistrz Ligi LALS');
-    setSplitCarryOverStats(true);
-    setShowSplitPhaseModal(true);
-  };
-
-  const handleSplitPhase = async () => {
-    if (!splitPhaseName.trim()) {
-      alert('Podaj nazwę nowej grupy');
-      return;
-    }
-    setSplittingPhase(true);
-    try {
-      const res = await fetch('/api/league', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'SPLIT_PHASE',
-          sourcePhaseId: splitSourcePhaseId,
-          newPhaseName: splitPhaseName.trim(),
-          newPhaseShortName: splitPhaseShortName.trim() || splitPhaseName.trim(),
-          startRank: Number(splitStartRank) || 1,
-          endRank: Number(splitEndRank) || 4,
-          advancementSpots: Number(splitAdvSpots) || 0,
-          advancementTargetName: splitAdvTarget.trim() || 'Mistrz Ligi',
-          carryOverStats: splitCarryOverStats
-        })
-      });
-      const data = await res.json();
-      if (res.ok && data.phase) {
-        setShowSplitPhaseModal(false);
-        await fetchData();
-        await handleSwitchPhase(data.phase.id);
-        alert(data.message || 'Podział grupy zakończony pomyślnie!');
-      } else {
-        alert(data.error || 'Błąd podziału grupy');
-      }
-    } catch (e) {
-      console.error(e);
-      alert('Wystąpił błąd podczas podziału grupy');
-    } finally {
-      setSplittingPhase(false);
-    }
-  };
-
-  const handleOpenConfigPhase = (phaseId?: string) => {
-    const target = leaguePhases.find(p => p.id === (phaseId || activeLeaguePhaseId)) || currentLeaguePhase;
-    if (!target) return;
-    setConfigPhaseId(target.id);
-    setConfigPhaseName(target.name);
-    setConfigPhaseShortName(target.shortName || target.name);
-    setConfigPhaseAdvSpots(target.advancementSpots ?? 0);
-    setConfigPhaseAdvTarget(target.advancementTargetName || '');
-    setShowConfigPhaseModal(true);
-  };
-
-  const handleSavePhaseConfig = async () => {
-    if (!configPhaseName.trim()) {
-      alert('Podaj nazwę fazy');
-      return;
-    }
-    setUpdatingPhaseConfig(true);
-    try {
-      const res = await fetch('/api/league', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          action: 'UPDATE_PHASE',
-          phase: {
-            id: configPhaseId,
-            name: configPhaseName.trim(),
-            shortName: configPhaseShortName.trim() || configPhaseName.trim(),
-            advancementSpots: Number(configPhaseAdvSpots) || 0,
-            advancementTargetName: configPhaseAdvTarget.trim()
-          }
-        })
-      });
-      const data = await res.json();
-      if (res.ok) {
-        setShowConfigPhaseModal(false);
-        await fetchData();
-        alert('Ustawienia fazy zostały pomyślnie zaktualizowane!');
-      } else {
-        alert(data.error || 'Błąd aktualizacji fazy');
-      }
-    } catch (e) {
-      console.error(e);
-      alert('Wystąpił błąd podczas zapisu konfiguracji fazy');
-    } finally {
-      setUpdatingPhaseConfig(false);
     }
   };
 
@@ -1566,7 +1381,6 @@ function RozgrywkiContent() {
     const textToParse = typeof overrideText === 'string' ? overrideText : rawTableInput;
     if (!textToParse.trim()) return;
 
-    // 1. Spróbuj inteligentnego parsera VolleyStation (obsługuje wklejanie bezpośrednio ze strony LALS/VolleyStation, ze schowka, z Excela)
     const vsParsed = parseVolleyStationTable(textToParse);
     if (vsParsed.length > 0) {
       setTableRows(vsParsed);
@@ -1578,10 +1392,8 @@ function RozgrywkiContent() {
     const parsed: LeagueTableTeam[] = [];
     
     lines.forEach((line, idx) => {
-      // Pomiń nagłówki tabeli (np. "Lp Drużyna M Pkt Sety...")
       if (/^(lp|poz|miejsce|drużyna|zespół|team|nr)\b/i.test(line)) return;
 
-      // 1. Spróbuj dopasować liczby na końcu linii: [Nazwa] [Mecze] [Punkty] [Sety wygrane:przegrane]? [Małe punkty]?
       const endStatsMatch = line.match(/(.*?)\s+(\d+)\s+(\d+)(?:\s+(\d+[:\-]\d+))?(?:\s+(\d+[:\-]\d+))?$/);
       if (endStatsMatch) {
         const lead = endStatsMatch[1].trim();
@@ -1590,7 +1402,6 @@ function RozgrywkiContent() {
         const setsStr = endStatsMatch[4] || '';
         const ptsStr = endStatsMatch[5] || '';
 
-        // Usuń ewentualną cyfrę pozycji z początku (np. "1. " lub "1 ")
         const posMatch = lead.match(/^(\d+)[.)\s]+(.*)$/);
         const pos = posMatch ? parseInt(posMatch[1]) : (parsed.length + 1);
         const teamName = posMatch ? posMatch[2].trim() : lead;
@@ -1628,7 +1439,6 @@ function RozgrywkiContent() {
         }
       }
 
-      // 2. Podział tabulatorem lub wieloma spacjami
       const parts = line.split(/\t|\s{2,}/).map(p => p.trim()).filter(Boolean);
       if (parts.length >= 3) {
         const firstIsNum = !isNaN(parseInt(parts[0]));
@@ -1659,7 +1469,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // OCR dla zdjęcia tabeli
   const handleTableImageOcr = async (file: File) => {
     setTableOcrLoading(true);
     setTableOcrProgress(0);
@@ -1681,7 +1490,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // Parser tekstu terminarza i wyników
   const handleParseScheduleText = (text: string) => {
     if (!text.trim()) {
       setParsedMatchesToImport([]);
@@ -1692,13 +1500,12 @@ function RozgrywkiContent() {
     const matchesList: any[] = [];
     const fixturesList: any[] = [];
 
-    // 1. Spróbuj oficjalnego parsera terminarza VolleyStation (obsługuje [Runda: ...], daty po polsku, godziny po południu)
     const vsSchedule = parseVolleyStationSchedule(text);
     if (vsSchedule.length > 0) {
       setParsedScheduleMatchesToImport(vsSchedule);
       vsSchedule.forEach(sm => {
-        const isAngelsHome = sm.homeTeam.toLowerCase().includes('angel');
-        const isAngelsAway = sm.awayTeam.toLowerCase().includes('angel');
+        const isAngelsHome = isOwnTeam(sm.homeTeam);
+        const isAngelsAway = isOwnTeam(sm.awayTeam);
         const isAngels = isAngelsHome || isAngelsAway;
 
         const opponent = isAngelsHome ? sm.awayTeam : (isAngelsAway ? sm.homeTeam : `${sm.homeTeam} vs ${sm.awayTeam}`);
@@ -1710,7 +1517,7 @@ function RozgrywkiContent() {
           const ourSets = isAngels ? (isAngelsAway ? sm.awaySetsWon : sm.homeSetsWon) : sm.homeSetsWon;
           const oppSets = isAngels ? (isAngelsAway ? sm.homeSetsWon : sm.awaySetsWon) : sm.awaySetsWon;
           matchesList.push({
-            title: isAngels ? `Angels ZTP vs ${opponent}` : `${sm.homeTeam} vs ${sm.awayTeam}`,
+            title: isAngels ? `${ownTeamName} vs ${opponent}` : `${sm.homeTeam} vs ${sm.awayTeam}`,
             opponent,
             date: dateIso,
             isHome,
@@ -1751,11 +1558,9 @@ function RozgrywkiContent() {
     const currentYear = new Date().getFullYear();
 
     lines.forEach(line => {
-      // 1. Szukaj daty (np. 14.11.2026 lub 14.11 lub 2026-11-14)
       const dateMatch = line.match(/(\d{1,2})[.\-/](\d{1,2})(?:[.\-/](\d{2,4}))?/) || line.match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
       let dateIso = '';
 
-      // 2. Szukaj godziny (np. 19:30 lub 18:00)
       const timeMatch = line.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
       const timeStr = timeMatch ? `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}` : '19:30';
 
@@ -1776,14 +1581,11 @@ function RozgrywkiContent() {
           dateIso = `${currentYear}-${m}-${d}T${timeStr}:00`;
         }
       } else {
-        // Jeśli nie ma daty, pomijamy linie nagłówkowe
         return;
       }
 
-      // 3. Sprawdź czy jest wynik meczu, np. 3:1, 3-0, 1:3
       const scoreMatch = line.match(/\b([0-3])\s*[:\-]\s*([0-3])\b/);
       
-      // 4. Szukaj setów w nawiasie, np. (25:21, 23:25, 25:18, 25:20)
       const setsMatch = line.match(/\(([^)]+)\)/);
       let detailedSets: VolleyballSet[] = [];
 
@@ -1801,7 +1603,6 @@ function RozgrywkiContent() {
         });
       }
 
-      // 5. Nazwy drużyn
       let cleanLine = line
         .replace(/(\d{1,2})[.\-/](\d{1,2})(?:[.\-/](\d{2,4}))?/, '')
         .replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/, '')
@@ -1814,11 +1615,9 @@ function RozgrywkiContent() {
         parts = cleanLine.split(/\s{2,}|\t/).map(p => p.trim()).filter(Boolean);
       }
 
-      let teamA = parts[0] || 'Angels ZTP';
+      let teamA = parts[0] || ownTeamName;
       let teamB = parts[1] || 'Przeciwnik';
-
-      const aIsAngels = teamA.toLowerCase().includes('angel');
-      const bIsAngels = teamB.toLowerCase().includes('angel');
+      const bIsAngels = isOwnTeam(teamB);
 
       let opponent = '';
       let isHome = true;
@@ -1831,7 +1630,6 @@ function RozgrywkiContent() {
         isHome = true;
       }
 
-      // Czy to rozegrany mecz z wynikiem, czy przyszły mecz terminarza?
       if (scoreMatch) {
         let setsA = parseInt(scoreMatch[1]);
         let setsB = parseInt(scoreMatch[2]);
@@ -1873,7 +1671,6 @@ function RozgrywkiContent() {
     setParsedFixturesToImport(fixturesList);
   };
 
-  // OCR dla zdjęcia terminarza
   const handleScheduleImageOcr = async (file: File) => {
     setScheduleOcrLoading(true);
     setScheduleOcrProgress(0);
@@ -1895,7 +1692,6 @@ function RozgrywkiContent() {
     }
   };
 
-  // Zapisz zaimportowane mecze i terminarz do bazy
   const handleSaveImportedSchedule = async () => {
     if (parsedMatchesToImport.length === 0 && parsedFixturesToImport.length === 0) {
       alert('Brak rozpoznanych meczów do zaimportowania.');
@@ -2014,23 +1810,6 @@ function RozgrywkiContent() {
     return true;
   });
 
-  const leagueMatchesList = matches.filter(m => {
-    if (m.matchType !== 'Mecz ligowy') return false;
-    if (selectedPhaseFilter !== 'ALL') {
-      const matchPhase = m.leaguePhaseId || 'faza_1';
-      if (matchPhase !== selectedPhaseFilter) return false;
-    }
-    if (searchQuery.trim()) {
-      const q = searchQuery.toLowerCase();
-      if (!m.opponent.toLowerCase().includes(q)) return false;
-    }
-    const isFinished = (m.sets && m.sets.length > 0) || (m.teamSetsWon > 0 || m.opponentSetsWon > 0);
-    if (statusFilter === 'UPCOMING' && isFinished) return false;
-    if (statusFilter === 'FINISHED' && !isFinished) return false;
-    return true;
-  });
-
-  // Zunifikowany oficjalny terminarz i wyniki meczów ligowych LALS (zgodny z VolleyStation)
   const unifiedLeagueSchedule = useMemo(() => {
     const items: Array<{
       id: string;
@@ -2055,10 +1834,9 @@ function RozgrywkiContent() {
 
     const norm = (s: string) => cleanTeamName(s || '').toLowerCase().trim();
 
-    // 1. Dodaj mecze z oficjalnego leagueSchedule (VolleyStation)
     (leagueSchedule || []).forEach(sm => {
-      const isHomeAngels = norm(sm.homeTeam).includes('angel');
-      const isAwayAngels = norm(sm.awayTeam).includes('angel');
+      const isHomeAngels = isOwnTeam(sm.homeTeam);
+      const isAwayAngels = isOwnTeam(sm.awayTeam);
       const isAngels = isHomeAngels || isAwayAngels;
       const isFinished = Boolean(sm.isFinished && sm.homeSetsWon !== undefined && sm.awaySetsWon !== undefined);
 
@@ -2069,7 +1847,6 @@ function RozgrywkiContent() {
           : (sm.awaySetsWon! > sm.homeSetsWon!);
       }
 
-      // Połącz z oficjalnym raportem VolleyStation z leagueReports
       const matchedReport = (leagueReports || []).find(rep => {
         if (rep.matchNumber && sm.matchNumber && String(rep.matchNumber) === String(sm.matchNumber)) return true;
         if (rep.round && sm.round && String(rep.round) === String(sm.round) &&
@@ -2079,7 +1856,6 @@ function RozgrywkiContent() {
         return false;
       });
 
-      // Połącz z ewentualnym szczegółowym raportem setów w matches
       const matchedLocal = matches.find(m =>
         m.matchType === 'Mecz ligowy' &&
         m.date.slice(0, 10) === (sm.date || '').slice(0, 10) &&
@@ -2127,7 +1903,6 @@ function RozgrywkiContent() {
       });
     });
 
-    // 1b. Dodaj oficjalne protokoły VolleyStation (leagueReports), jeśli któregoś brakuje w leagueSchedule
     (leagueReports || []).forEach(rep => {
       const alreadyPresent = items.some(it =>
         (rep.matchNumber && it.matchNumber && String(it.matchNumber) === String(rep.matchNumber)) ||
@@ -2135,8 +1910,8 @@ function RozgrywkiContent() {
           (norm(it.awayTeam) === norm(rep.awayTeam?.teamName || '') || norm(it.homeTeam) === norm(rep.homeTeam?.teamName || '')))
       );
       if (!alreadyPresent && rep.homeTeam && rep.awayTeam) {
-        const isHomeAngels = norm(rep.homeTeam.teamName).includes('angel');
-        const isAwayAngels = norm(rep.awayTeam.teamName).includes('angel');
+        const isHomeAngels = isOwnTeam(rep.homeTeam.teamName);
+        const isAwayAngels = isOwnTeam(rep.awayTeam.teamName);
         const isAngels = isHomeAngels || isAwayAngels;
         const hasSets = rep.homeSetsWon !== undefined && rep.awaySetsWon !== undefined;
         const isWin = isAngels && hasSets ? (isHomeAngels ? (rep.homeSetsWon! > rep.awaySetsWon!) : (rep.awaySetsWon! > rep.homeSetsWon!)) : undefined;
@@ -2167,7 +1942,6 @@ function RozgrywkiContent() {
       }
     });
 
-    // 2. Dodaj mecze z matches (jeśli jakiegoś brakuje w leagueSchedule)
     matches.filter(m => m.matchType === 'Mecz ligowy').forEach(m => {
       const alreadyPresent = items.some(it =>
         it.date.slice(0, 10) === m.date.slice(0, 10) &&
@@ -2175,8 +1949,8 @@ function RozgrywkiContent() {
       );
       if (!alreadyPresent) {
         const isAngelsWin = m.teamSetsWon > m.opponentSetsWon;
-        const homeName = m.isHome ? 'Angels ZTP' : m.opponent;
-        const awayName = m.isHome ? m.opponent : 'Angels ZTP';
+        const homeName = m.isHome ? ownTeamName : m.opponent;
+        const awayName = m.isHome ? m.opponent : ownTeamName;
         const homeSets = m.isHome ? m.teamSetsWon : m.opponentSetsWon;
         const awaySets = m.isHome ? m.opponentSetsWon : m.teamSetsWon;
 
@@ -2207,14 +1981,13 @@ function RozgrywkiContent() {
       }
     });
 
-    // 3. Dodaj nadchodzące mecze z events (jeśli nie ma ich w leagueSchedule)
     events.filter(e => e.type === 'MECZ').forEach(e => {
       const alreadyPresent = items.some(it =>
         it.date.slice(0, 10) === e.date.slice(0, 10) &&
         (norm(it.awayTeam) === norm(e.opponent || '') || norm(it.homeTeam) === norm(e.opponent || ''))
       );
       if (!alreadyPresent && e.opponent) {
-        let homeName = 'Angels ZTP';
+        let homeName = ownTeamName;
         let awayName = e.opponent;
         if (e.opponent.includes(' vs ')) {
           const parts = e.opponent.split(' vs ');
@@ -2235,31 +2008,27 @@ function RozgrywkiContent() {
           dateHeader: formatVolleyDate(e.date),
           timeStr: e.date.includes('T') ? e.date.slice(11, 16) : '18:00',
           isFinished: false,
-          isAngels: norm(homeName).includes('angel') || norm(awayName).includes('angel'),
+          isAngels: isOwnTeam(homeName) || isOwnTeam(awayName),
           phaseId: 'faza_1'
         });
       }
     });
 
     return items;
-  }, [leagueSchedule, matches, events, leagueReports]);
+  }, [leagueSchedule, matches, events, leagueReports, ownTeamName]);
 
   const filteredUnifiedSchedule = useMemo(() => {
     return unifiedLeagueSchedule.filter(item => {
-      // 1. Filtr fazy
       if (selectedPhaseFilter !== 'ALL') {
         const itemPhase = item.phaseId || 'faza_1';
         if (itemPhase !== selectedPhaseFilter) return false;
       }
 
-      // 2. Filtr zakresu (Wszyscy vs Tylko Angels)
       if (leagueScheduleScope === 'ANGELS' && !item.isAngels) return false;
 
-      // 3. Filtr statusu (Wszystkie vs Terminarz vs Wyniki)
       if (leagueScheduleStatus === 'UPCOMING' && item.isFinished) return false;
       if (leagueScheduleStatus === 'FINISHED' && !item.isFinished) return false;
 
-      // 4. Wyszukiwanie
       if (searchQuery.trim()) {
         const q = searchQuery.toLowerCase();
         const matchesQuery =
@@ -2274,7 +2043,6 @@ function RozgrywkiContent() {
     });
   }, [unifiedLeagueSchedule, selectedPhaseFilter, leagueScheduleScope, leagueScheduleStatus, searchQuery]);
 
-  // Grupowanie meczów ligowych według daty (dokładnie jak w VolleyStation)
   const groupedScheduleByDate = useMemo(() => {
     const map = new Map<string, { dateHeader: string; timestamp: number; matches: typeof filteredUnifiedSchedule }>();
 
@@ -2298,11 +2066,10 @@ function RozgrywkiContent() {
 
   const [sparringsPage, setSparringsPage] = useState(1);
   const [tournamentsPage, setTournamentsPage] = useState(1);
-  const [leagueMatchesPage, setLeagueMatchesPage] = useState(1);
+  const [, setLeagueMatchesPage] = useState(1);
   const [photosPage, setPhotosPage] = useState(1);
   const SPARRINGS_PER_PAGE = 10;
   const TOURNAMENTS_PER_PAGE = 10;
-  const LEAGUE_MATCHES_PER_PAGE = 15;
   const PHOTOS_PER_PAGE = 12;
 
   useEffect(() => {
@@ -2343,9 +2110,6 @@ function RozgrywkiContent() {
 
   const totalTournamentsPages = Math.ceil(tournamentsList.length / TOURNAMENTS_PER_PAGE) || 1;
   const paginatedTournaments = tournamentsList.slice((tournamentsPage - 1) * TOURNAMENTS_PER_PAGE, tournamentsPage * TOURNAMENTS_PER_PAGE);
-
-  const totalLeagueMatchesPages = Math.ceil(leagueMatchesList.length / LEAGUE_MATCHES_PER_PAGE) || 1;
-  const paginatedLeagueMatches = leagueMatchesList.slice((leagueMatchesPage - 1) * LEAGUE_MATCHES_PER_PAGE, leagueMatchesPage * LEAGUE_MATCHES_PER_PAGE);
 
   const leagueOnlyPhotos: LeaguePhoto[] = useMemo(() => {
     return leaguePhotos.filter((p: LeaguePhoto) => !p.category || p.category === 'MECZ');
@@ -2480,7 +2244,6 @@ function RozgrywkiContent() {
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                     
-                    {/* Top Badges */}
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
                       <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase border shadow-xs ${
                         isT
@@ -2520,7 +2283,6 @@ function RozgrywkiContent() {
           </div>
         )}
 
-        {/* Photos Pagination */}
         {totalPhotosPages > 1 && (
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white border border-slate-200 rounded-2xl shadow-lg">
             <span className="text-xs text-slate-500 font-medium">
@@ -2602,8 +2364,8 @@ function RozgrywkiContent() {
         ) : (
           leagueReports.map(rep => {
             const isExpanded = Boolean(expandedReports[rep.id]);
-            const isOurTeamHome = rep.homeTeam?.teamName?.toLowerCase().includes('angel');
-            const isOurTeamAway = rep.awayTeam?.teamName?.toLowerCase().includes('angel');
+            const isOurTeamHome = isOwnTeam(rep.homeTeam?.teamName);
+            const isOurTeamAway = isOwnTeam(rep.awayTeam?.teamName);
             const ourSets = isOurTeamHome ? rep.homeSetsWon : (isOurTeamAway ? rep.awaySetsWon : undefined);
             const oppSets = isOurTeamHome ? rep.awaySetsWon : (isOurTeamAway ? rep.homeSetsWon : undefined);
             const isWin = ourSets !== undefined && oppSets !== undefined && ourSets > oppSets;
@@ -2613,7 +2375,6 @@ function RozgrywkiContent() {
                 key={rep.id}
                 className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden transition"
               >
-                {/* Header Row */}
                 <div
                   onClick={() => toggleReport(rep.id)}
                   className="p-4 sm:p-5 cursor-pointer hover:bg-slate-50 transition flex flex-col md:flex-row md:items-center justify-between gap-3 select-none"
@@ -2650,10 +2411,8 @@ function RozgrywkiContent() {
                     </div>
                   </div>
 
-                  {/* Sets, Meta Badges & Actions */}
                   <div className="flex flex-wrap items-center justify-between md:justify-end gap-2.5 w-full md:w-auto pt-2 md:pt-0 border-t md:border-t-0 border-slate-100">
                     <div className="flex flex-wrap items-center gap-2">
-                      {/* Sets score breakdown */}
                       {rep.sets && rep.sets.length > 0 && (
                         <div className="flex items-center gap-1 text-[11px] font-mono font-bold text-slate-700 bg-slate-50 px-2.5 py-1 rounded-xl border border-slate-200">
                           {rep.sets.map((s, idx) => (
@@ -2684,7 +2443,7 @@ function RozgrywkiContent() {
                     <div className="flex items-center gap-1.5 shrink-0 ml-auto md:ml-0">
                       {rep.volleyStationUrl && (
                         <a
-                          href={rep.volleyStationUrl}
+                          href={safeUrl(rep.volleyStationUrl)}
                           target="_blank"
                           rel="noreferrer"
                           onClick={e => e.stopPropagation()}
@@ -2716,10 +2475,8 @@ function RozgrywkiContent() {
                   </div>
                 </div>
 
-                {/* Collapsible Detailed Stats Tables */}
                 {isExpanded && (
                   <div className="p-4 sm:p-6 bg-slate-50 border-t border-slate-200 space-y-6 animate-fadeIn">
-                    {/* Meta Bar: Sędzia, Widzowie, Czas */}
                     <div className="flex flex-wrap items-center justify-between text-xs text-slate-500 pb-3 border-b border-slate-200 gap-2">
                       <div className="flex items-center gap-3">
                         {rep.referee && <span>👔 <strong>Pierwszy sędzia:</strong> {rep.referee}</span>}
@@ -2733,11 +2490,10 @@ function RozgrywkiContent() {
                       )}
                     </div>
 
-                    {/* Tables Grid: Home Team and Away Team */}
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                       {[rep.homeTeam, rep.awayTeam].map((team, tIdx) => {
                         if (!team) return null;
-                        const isAngels = team.teamName?.toLowerCase().includes('angel');
+                        const isAngels = isOwnTeam(team.teamName);
                         return (
                           <div
                             key={team.teamName || tIdx}
@@ -2817,7 +2573,6 @@ function RozgrywkiContent() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-7 pb-28 md:pb-16 space-y-5 sm:space-y-6">
-      {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200">
         <div className="flex items-center gap-3">
           <div className="w-11 h-11 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0 shadow-sm">
@@ -2831,7 +2586,6 @@ function RozgrywkiContent() {
         </div>
       </div>
 
-      {/* Główny pasek przełączania podstron Rozgrywek (Liga / Sparingi / Turnieje) */}
       <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
         <div className="grid grid-cols-3 gap-1.5">
           <button
@@ -2882,10 +2636,8 @@ function RozgrywkiContent() {
         </div>
       </div>
 
-      {/* 1. TAB: SPARINGI */}
       {activeTab === 'sparingi' && (
         <div className="space-y-6">
-          {/* Sparing Actions Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
               <span className="text-xs font-black uppercase text-slate-700 tracking-wider flex items-center gap-1.5">
@@ -2919,11 +2671,10 @@ function RozgrywkiContent() {
           {sparingSubTab === 'mecze' && (
             <div className="space-y-6">
 
-          {/* Sparing Cards List */}
           <div className="space-y-6">
             {sparringsList.length === 0 ? (
               <div className="bg-white border border-slate-200 rounded-3xl p-8 text-center text-slate-500">
-                Brak zaplanowanych sparingów. Kliknij "Utwórz Sparing" powyżej.
+                Brak zaplanowanych sparingów. Kliknij „Utwórz sparing” powyżej.
               </div>
             ) : (
               paginatedSparrings.map(event => {
@@ -2934,7 +2685,6 @@ function RozgrywkiContent() {
                 const isFinished = Boolean(event.result);
                 const isExpanded = Boolean(expandedSparrings[event.id]);
 
-                // Obliczanie czy do sparingu przypisana jest taktyka
                 const cleanOpponent = event.opponent?.trim();
                 const sparingTactics = tactics.filter(
                   t => t.eventId === event.id ||
@@ -2944,8 +2694,7 @@ function RozgrywkiContent() {
                 );
                 const hasTactic = sparingTactics.length > 0;
 
-                // Wyznaczenie gospodarza i gościa w meczu sparingowym
-                let homeTeam = 'Angels ZTP';
+                let homeTeam = ownTeamName;
                 let awayTeam = cleanOpponent || '';
 
                 if (cleanOpponent) {
@@ -2962,28 +2711,28 @@ function RozgrywkiContent() {
                   if (vsParts.length === 2) {
                     const p1 = vsParts[0].trim();
                     const p2 = vsParts[1].trim();
-                    if (p1.toLowerCase().includes('angels')) {
-                      homeTeam = 'Angels ZTP';
+                    if (isOwnTeam(p1)) {
+                      homeTeam = ownTeamName;
                       awayTeam = p2;
-                    } else if (p2.toLowerCase().includes('angels')) {
+                    } else if (isOwnTeam(p2)) {
                       homeTeam = p1;
-                      awayTeam = 'Angels ZTP';
+                      awayTeam = ownTeamName;
                     } else if (p1.length > 2) {
                       homeTeam = p1;
                       awayTeam = p2;
                     } else {
-                      homeTeam = 'Angels ZTP';
+                      homeTeam = ownTeamName;
                       awayTeam = p2;
                     }
                   } else {
                     const t = event.title.replace(/^sparing\s*(kontrolny)?\s*(z|vs)?\s*/i, '').trim();
                     awayTeam = t || 'Rywal Sparingowy';
-                    homeTeam = 'Angels ZTP';
+                    homeTeam = ownTeamName;
                   }
                 }
 
-                const isHomeAngels = homeTeam.toLowerCase().includes('angels') || (!homeTeam.toLowerCase().includes('vs') && !awayTeam.toLowerCase().includes('angels'));
-                const isAwayAngels = awayTeam.toLowerCase().includes('angels');
+                const isHomeAngels = isOwnTeam(homeTeam) || (!homeTeam.toLowerCase().includes('vs') && !isOwnTeam(awayTeam));
+                const isAwayAngels = isOwnTeam(awayTeam);
 
                 return (
                   <div
@@ -2992,16 +2741,12 @@ function RozgrywkiContent() {
                       isExpanded ? 'border-amber-400 shadow-md ring-2 ring-amber-100/70' : 'border-slate-200 hover:border-amber-300 shadow-xs hover:shadow-sm'
                     } border-l-[6px] border-l-amber-500 rounded-3xl overflow-hidden transition-all duration-200`}
                   >
-                    {/* Zwijany Nagłówek Karty Sparingowej */}
                     <div
                       onClick={() => toggleSparring(event.id)}
                       className="p-4 sm:p-5 cursor-pointer flex flex-col gap-4 select-none hover:bg-amber-50/15 transition group"
                     >
-                      {/* 1. Górna belka metadanych i szybkich akcji */}
                       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
-                        {/* Lewa strona: Data/Godzina + Badges + Lokalizacja */}
                         <div className="flex flex-wrap items-center gap-2 min-w-0">
-                          {/* Data i Godzina - wyrazisty dark badge w stylu sportowym */}
                           <div className="px-3 py-1 rounded-xl bg-slate-900 text-white font-mono font-bold text-xs flex items-center gap-1.5 shadow-2xs shrink-0">
                             <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                             <span className="uppercase">{new Date(event.date).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
@@ -3009,12 +2754,10 @@ function RozgrywkiContent() {
                             <span className="text-amber-300">{new Date(event.date).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}</span>
                           </div>
 
-                          {/* Typ: Sparing (ukryty na telefonie, bo jesteśmy już w zakładce Sparingi) */}
                           <span className="hidden sm:inline-flex px-2.5 py-1 rounded-xl text-[11px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs shrink-0">
                             ⚔️ SPARING
                           </span>
 
-                          {/* Status */}
                           {isFinished ? (
                             <span className="px-2 sm:px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs shrink-0">
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" /> Rozegrany
@@ -3024,6 +2767,14 @@ function RozgrywkiContent() {
                               <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
                               🔴 NA ŻYWO: {event.liveScore.teamCurrentScore}:{event.liveScore.opponentCurrentScore}
                             </span>
+                          ) : new Date(event.date).getTime() + 3 * 60 * 60 * 1000 < Date.now() ? (
+                            <span
+                              className="px-2 sm:px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-300 shrink-0"
+                              title="Termin minął, a wynik nie został jeszcze wpisany"
+                            >
+                              <span className="sm:hidden">📝 Brak wyniku</span>
+                              <span className="hidden sm:inline">📝 Do uzupełnienia wyniku</span>
+                            </span>
                           ) : (
                             <span className="px-2 sm:px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
                               <span className="sm:hidden">⏳ W toku</span>
@@ -3031,7 +2782,6 @@ function RozgrywkiContent() {
                             </span>
                           )}
 
-                          {/* Lokalizacja na desktopie */}
                           {event.location && (
                             <span className="hidden md:flex items-center gap-1 text-xs text-slate-500 font-medium ml-1 truncate max-w-[280px]">
                               <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
@@ -3040,12 +2790,10 @@ function RozgrywkiContent() {
                           )}
                         </div>
 
-                        {/* Prawa strona: Taktyka, Frekwencja, Chevron */}
                         <div 
                           onClick={e => e.stopPropagation()} 
                           className="flex items-center gap-1.5 sm:gap-2 shrink-0 ml-auto"
                         >
-                          {/* Przycisk Taktyki – podświetlony gdy jest taktyka */}
                           {hasTactic ? (
                             <Link
                               href={`/taktyka?eventId=${event.id}&type=SPARING`}
@@ -3066,14 +2814,12 @@ function RozgrywkiContent() {
                             </Link>
                           ) : null}
 
-                          {/* Licznik obecności */}
                           <span className="px-2 sm:px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1 sm:gap-1.5 shadow-2xs">
                             <Users className="w-3.5 h-3.5 text-amber-600" />
                             <span>{yesCount}</span>
                             <span className="hidden sm:inline">obecnych</span>
                           </span>
 
-                          {/* Przycisk rozwijania (Chevron) - wygodny rozmiar pod palec */}
                           <button
                             type="button"
                             onClick={(e) => {
@@ -3090,9 +2836,7 @@ function RozgrywkiContent() {
                         </div>
                       </div>
 
-                      {/* 2. Główna Arena Pojedynku z centralną tablicą wyników */}
                       <div className="py-2 flex items-center justify-between gap-3 sm:gap-6 min-w-0">
-                        {/* Drużyna A (Wyrównanie do prawej na desktopie) */}
                         <div className="flex items-center justify-end gap-2.5 sm:gap-3.5 flex-1 min-w-0 text-right">
                           <div className="min-w-0">
                             <h4 className={`text-sm sm:text-xl font-black ${isHomeAngels ? 'text-sky-950 font-athletic' : 'text-slate-900'} group-hover:text-amber-700 transition tracking-tight leading-tight line-clamp-2 sm:truncate`}>
@@ -3107,7 +2851,6 @@ function RozgrywkiContent() {
                           />
                         </div>
 
-                        {/* Środkowa tablica: Wynik meczu / VS */}
                         <div className="shrink-0 flex flex-col items-center justify-center min-w-[90px] sm:min-w-[140px] px-2 text-center">
                           {isFinished && event.result ? (
                             <>
@@ -3145,7 +2888,6 @@ function RozgrywkiContent() {
                           )}
                         </div>
 
-                        {/* Drużyna B (Wyrównanie do lewej na desktopie) */}
                         <div className="flex items-center justify-start gap-2.5 sm:gap-3.5 flex-1 min-w-0 text-left">
                           <TeamCrestBadge
                             teamName={awayTeam}
@@ -3161,7 +2903,6 @@ function RozgrywkiContent() {
                         </div>
                       </div>
 
-                      {/* Mobilny wiersz lokalizacji */}
                       {event.location && (
                         <div className="flex md:hidden items-center gap-1.5 text-xs text-slate-500 pt-2 border-t border-slate-100">
                           <MapPin className="w-3.5 h-3.5 text-rose-500 shrink-0" />
@@ -3170,17 +2911,14 @@ function RozgrywkiContent() {
                       )}
                     </div>
 
-                    {/* Rozwijana Zawartość Karty Sparingowej */}
                     {isExpanded && (
                       <div className="p-6 sm:p-7 border-t border-slate-200 space-y-6 animate-fadeIn bg-white">
-                        {/* Coach & Captain Management Controls */}
                         {canManage && (
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-slate-200">
                             <span className="text-xs font-black uppercase text-slate-500 tracking-wider">
                               Zarządzanie Sparingiem:
                             </span>
                             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
-                              {/* Główny przycisk: Wynik */}
                               <button
                                 onClick={() => openResultModal(event)}
                                 className="h-9 px-3 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-600 text-slate-950 transition flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer active:scale-95"
@@ -3231,7 +2969,6 @@ function RozgrywkiContent() {
                           </div>
                         )}
 
-                    {/* Step 1: Ankieta Dostępności (RSVP) */}
                     <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -3243,7 +2980,6 @@ function RozgrywkiContent() {
                           </h4>
                         </div>
 
-                        {/* Player Vote Buttons OR Coach Banner */}
                         {user && (
                           user.role === 'TRENER' ? (
                             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-50 border border-sky-200 text-sky-800 text-xs font-bold">
@@ -3290,14 +3026,12 @@ function RozgrywkiContent() {
                         )}
                       </div>
 
-                      {/* Declaration Progress & Details */}
                       <div className="flex items-center gap-4 text-xs pt-1">
                         <span className="font-bold text-emerald-700">🟢 Będą: {yesCount}</span>
                         <span className="font-bold text-amber-700">🟡 Niepewni: {maybeCount}</span>
                         <span className="font-bold text-rose-700">🔴 Nieobecni: {noCount}</span>
                       </div>
 
-                      {/* Declared players list */}
                       <div className="flex flex-wrap gap-1.5 pt-2">
                         {event.attendees.map(a => (
                           <span
@@ -3317,7 +3051,6 @@ function RozgrywkiContent() {
                       </div>
                     </div>
 
-                    {/* Wyjściowa Szóstka Meczu */}
                     {event.lineup && (
                       <div className="p-4 sm:p-5 rounded-2xl bg-amber-50/50 border border-amber-200 space-y-3">
                         <div className="flex items-center justify-between">
@@ -3367,7 +3100,6 @@ function RozgrywkiContent() {
                       </div>
                     )}
 
-                    {/* Step 2: Wynik Sparingi (Score & Sets) */}
                     <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
                         <div className="flex items-center gap-2">
@@ -3432,7 +3164,6 @@ function RozgrywkiContent() {
                       )}
                     </div>
 
-                    {/* Auto-Linked Tactical Snapshots & Accepted Player Suggestions */}
                     {(() => {
                       const linkedTactics = tactics.filter(t => t.eventId === event.id || t.matchId === event.id);
                       if (linkedTactics.length === 0) return null;
@@ -3482,7 +3213,6 @@ function RozgrywkiContent() {
                                     </a>
                                   </div>
 
-                                  {/* Accepted player posts */}
                                   {acceptedPosts.length > 0 && (
                                     <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
                                       <span className="text-[10px] font-black uppercase text-emerald-800 flex items-center gap-1">
@@ -3511,7 +3241,6 @@ function RozgrywkiContent() {
             )}
           </div>
 
-          {/* Sparing Pagination Controls */}
           {totalSparringsPages > 1 && (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white border border-slate-200 rounded-2xl shadow-lg">
               <span className="text-xs text-slate-500 font-medium">
@@ -3559,7 +3288,7 @@ function RozgrywkiContent() {
           renderPhotoGallerySection(
             sparingOnlyPhotos,
             'Fotorelacje ze Sparingów',
-            'Serie zdjęć i galerie z meczów sparingowych zespołu Angels ZTP.',
+            `Serie zdjęć i galerie z meczów sparingowych zespołu ${ownTeamName}.`,
             'SPARING',
             'amber',
             'Brak zdjęć ze sparingów. Użyj przycisku "+ Dodaj Serię Zdjęć" powyżej.',
@@ -3575,12 +3304,9 @@ function RozgrywkiContent() {
       </div>
     )}
 
-      {/* 2. TAB: LIGA */}
       {activeTab === 'liga' && (
         <div className="space-y-6">
-          {/* Liga Subtabs (Tabela, Wyniki, Statystyki) & Dedicated Actions Bar */}
           <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-2.5 pb-3 border-b border-slate-200">
-            {/* 3 Główne Zakładki Ligi - stała wysokość h-10 i równe 3 kolumny na telefonie */}
             <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 h-10 rounded-xl bg-slate-100 border border-slate-300 shrink-0 w-full sm:w-auto">
               <button
                 onClick={() => setLigaSubTab('tabela')}
@@ -3618,7 +3344,6 @@ function RozgrywkiContent() {
               </button>
             </div>
 
-            {/* Dedykowany, stały pasek akcji (identyczna wysokość h-10, zero ucinania na telefonie i laptopie) */}
             <div className="flex flex-wrap items-center gap-2 justify-start lg:justify-end w-full lg:w-auto">
               {ligaSubTab === 'tabela' && (
                 <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
@@ -3703,7 +3428,6 @@ function RozgrywkiContent() {
             </div>
           </div>
 
-          {/* SubTab 1: TABELA LIGOWA */}
           {ligaSubTab === 'tabela' && (
             <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-5 text-slate-800">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200">
@@ -3731,9 +3455,7 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* Tabela Controls Bar */}
               <div className="flex items-center justify-between gap-3 p-2.5 bg-slate-50 border border-slate-200 rounded-2xl">
-                {/* Przełącznik tabel ligowych i przycisk Nowa Tabela */}
                 <div className="flex items-center gap-1.5 p-1 bg-white rounded-xl border border-slate-200 overflow-x-auto scrollbar-none">
                   <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider px-2 flex items-center gap-1">
                     <Layers className="w-3.5 h-3.5 text-sky-600" /> Tabela:
@@ -3780,7 +3502,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* KOMPAKTOWA TABELA MOBILNA (100% BEZ PRZEWIJANIA W BOK NA TELEFONIE) */}
               <div className="md:hidden rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                 <table className="w-full text-xs text-left">
                   <thead className="bg-slate-900 text-amber-400 uppercase font-black tracking-wider text-[10px]">
@@ -3794,7 +3515,7 @@ function RozgrywkiContent() {
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     {leagueTable.map((team, idx) => {
-                      const isAngels = team.teamName.toLowerCase().includes('angels');
+                      const isAngels = isOwnTeam(team.teamName);
                       const advSpots = currentLeaguePhase?.advancementSpots ?? 0;
                       const isAdvancing = advSpots > 0 && team.position <= advSpots;
                       return (
@@ -3834,7 +3555,6 @@ function RozgrywkiContent() {
                 </table>
               </div>
 
-              {/* PEŁNA TABELA DESKTOPOWA (18 KOLUMN VOLLEYSTATION) */}
               <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm scrollbar-thin">
                 <table className="w-full text-xs text-left whitespace-nowrap min-w-[960px]">
                   <thead className="bg-slate-50 text-slate-600 uppercase font-black tracking-wider text-[10px] border-b border-slate-200">
@@ -3850,24 +3570,19 @@ function RozgrywkiContent() {
                       <th rowSpan={2} className="py-2.5 px-3 text-center">Forma</th>
                     </tr>
                     <tr className="border-b border-slate-200 text-[9px]">
-                      {/* Mecze */}
                       <th className="py-1.5 px-2 text-center text-slate-500">Rozegr.</th>
                       <th className="py-1.5 px-2 text-center text-emerald-700">Wygr.</th>
                       <th className="py-1.5 px-2 text-center text-rose-600 border-r border-slate-200">Przegr.</th>
 
-                      {/* Sety */}
                       <th className="py-1.5 px-2 text-center text-emerald-700">Wygr.</th>
                       <th className="py-1.5 px-2 text-center text-rose-600 border-r border-slate-200">Przegr.</th>
 
-                      {/* Punkty */}
                       <th className="py-1.5 px-2 text-center text-emerald-700">Wygr.</th>
                       <th className="py-1.5 px-2 text-center text-rose-600 border-r border-slate-200">Przegr.</th>
 
-                      {/* Stosunek */}
                       <th className="py-1.5 px-2 text-center text-sky-700">Sety</th>
                       <th className="py-1.5 px-2 text-center text-sky-700 border-r border-slate-200">Punkty</th>
 
-                      {/* Wynik */}
                       <th className="py-1.5 px-1.5 text-center text-slate-700 font-mono">3-0</th>
                       <th className="py-1.5 px-1.5 text-center text-slate-700 font-mono">3-1</th>
                       <th className="py-1.5 px-1.5 text-center text-slate-700 font-mono">3-2</th>
@@ -3878,7 +3593,7 @@ function RozgrywkiContent() {
                   </thead>
                   <tbody className="divide-y divide-slate-100 font-mono text-slate-800">
                     {leagueTable.map((team, idx) => {
-                      const isAngels = team.teamName.toLowerCase().includes('angels');
+                      const isAngels = isOwnTeam(team.teamName);
                       const advSpots = currentLeaguePhase?.advancementSpots ?? 0;
                       const isAdvancing = advSpots > 0 && team.position <= advSpots;
                       const isGoldMedalist = advSpots === 0 && team.position === 1;
@@ -3930,7 +3645,7 @@ function RozgrywkiContent() {
                                 />
                                 {team.teamUrl ? (
                                   <a
-                                    href={team.teamUrl}
+                                    href={safeUrl(team.teamUrl)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     className="hover:underline hover:text-sky-600 transition flex items-center gap-1.5 truncate"
@@ -3946,24 +3661,19 @@ function RozgrywkiContent() {
 
                             <td className="py-3 px-3 text-center text-sm font-black text-slate-900 border-r border-slate-200">{team.points}</td>
                             
-                            {/* Mecze */}
                             <td className="py-3 px-2 text-center text-slate-700">{team.matchesPlayed}</td>
                             <td className="py-3 px-2 text-center text-emerald-700 font-bold">{mWon}</td>
                             <td className="py-3 px-2 text-center text-rose-600 border-r border-slate-200">{mLost}</td>
 
-                            {/* Sety */}
                             <td className="py-3 px-2 text-center text-emerald-700 font-bold">{team.setsWon}</td>
                             <td className="py-3 px-2 text-center text-rose-600 border-r border-slate-200">{team.setsLost}</td>
 
-                            {/* Punkty */}
                             <td className="py-3 px-2 text-center text-emerald-700">{team.pointsWon}</td>
                             <td className="py-3 px-2 text-center text-rose-600 border-r border-slate-200">{team.pointsLost}</td>
 
-                            {/* Stosunek */}
                             <td className="py-3 px-2 text-center text-sky-700">{setRatioStr}</td>
                             <td className="py-3 px-2 text-center text-sky-700 border-r border-slate-200">{pointRatioStr}</td>
 
-                            {/* Wyniki */}
                             <td className="py-3 px-1.5 text-center text-slate-700">{team.w3_0 ?? 0}</td>
                             <td className="py-3 px-1.5 text-center text-slate-700">{team.w3_1 ?? 0}</td>
                             <td className="py-3 px-1.5 text-center text-slate-700">{team.w3_2 ?? 0}</td>
@@ -3993,7 +3703,6 @@ function RozgrywkiContent() {
                 </table>
               </div>
 
-              {/* Informative Rules Footer */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5 text-slate-600">
                   <Info className="w-4 h-4 text-sky-600 shrink-0" />
@@ -4020,12 +3729,9 @@ function RozgrywkiContent() {
             </div>
           )}
 
-          {/* SubTab 2: WYNIKI I TERMINARZ */}
           {ligaSubTab === 'wyniki' && (
             <div className="space-y-5">
-              {/* Filter Toolbar for Matches & Schedule */}
               <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
-                {/* Row 1: Scope & Status Toggles (równe siatki h-10 bez poziomego scrolla) */}
                 <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-2.5">
                   <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 h-10 bg-slate-100 border border-slate-200 rounded-xl w-full sm:w-auto">
                     <button
@@ -4050,7 +3756,7 @@ function RozgrywkiContent() {
                       }`}
                     >
                       <span className="sm:hidden">Angels ({unifiedLeagueSchedule.filter(m => m.isAngels).length})</span>
-                      <span className="hidden sm:inline">Tylko Angels ZTP ({unifiedLeagueSchedule.filter(m => m.isAngels).length})</span>
+                      <span className="hidden sm:inline">Tylko {ownTeamName} ({unifiedLeagueSchedule.filter(m => m.isAngels).length})</span>
                     </button>
                   </div>
 
@@ -4088,7 +3794,6 @@ function RozgrywkiContent() {
                   </div>
                 </div>
 
-                {/* Row 2: Phase filter pills & match counts */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100 text-xs">
                   <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
                     <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider shrink-0 mr-1 flex items-center gap-1">
@@ -4133,12 +3838,10 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* Oficjalne Protokoły Meczowe VolleyStation (Wyniki, Sety & MVP) */}
               {leagueScheduleStatus !== 'UPCOMING' && leagueReports.length > 0 && (
                 renderMatchReportsSection()
               )}
 
-              {/* Grouped Matches by Date (VolleyStation Format) */}
               {groupedScheduleByDate.length === 0 ? (
                 <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center text-slate-500 shadow-sm space-y-2">
                   <Volleyball className="w-10 h-10 text-slate-400 mx-auto stroke-[1.5]" />
@@ -4148,7 +3851,6 @@ function RozgrywkiContent() {
               ) : (
                 groupedScheduleByDate.map(group => (
                   <div key={group.dateHeader} className="space-y-2.5">
-                    {/* Date Header Pill */}
                     <div className="flex items-center gap-2 px-1 text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wide">
                       <Calendar className="w-4 h-4 text-sky-600 shrink-0" />
                       <span>{group.dateHeader}</span>
@@ -4157,12 +3859,11 @@ function RozgrywkiContent() {
                       </span>
                     </div>
 
-                    {/* Card container for this date */}
                     <div className="bg-white border border-slate-200 rounded-3xl shadow-sm overflow-hidden divide-y divide-slate-100">
                       {group.matches.map(m => {
                         const isExpanded = Boolean(expandedMatches[m.id]);
-                        const isOurTeamHome = m.homeTeam.toLowerCase().includes('angel');
-                        const isOurTeamAway = m.awayTeam.toLowerCase().includes('angel');
+                        const isOurTeamHome = isOwnTeam(m.homeTeam);
+                        const isOurTeamAway = isOwnTeam(m.awayTeam);
                         const isAngels = isOurTeamHome || isOurTeamAway;
 
                         return (
@@ -4170,12 +3871,10 @@ function RozgrywkiContent() {
                             key={m.id}
                             className={`transition ${isAngels ? 'bg-sky-50/40 hover:bg-sky-50/70' : 'hover:bg-slate-50/70'}`}
                           >
-                            {/* Desktop / Tablet Match Row */}
                             <div
                               onClick={() => toggleMatch(m.id)}
                               className="hidden sm:flex items-center justify-between p-3.5 sm:px-5 cursor-pointer select-none group"
                             >
-                              {/* Left: Round & Match Number */}
                               <div className="w-20 lg:w-24 shrink-0 border-r border-slate-200 pr-3 mr-3 text-left leading-tight">
                                 <span className="text-[11px] text-slate-600 font-mono block">
                                   {m.round ? `Runda: ${m.round}` : 'LALS'}
@@ -4185,9 +3884,7 @@ function RozgrywkiContent() {
                                 </span>
                               </div>
 
-                              {/* Center: Team A, Crest, Center Pill, Crest, Team B */}
                               <div className="flex-1 flex items-center justify-between gap-3 px-2 min-w-0">
-                                {/* Home Team (Right-aligned) */}
                                 <div className="flex items-center justify-end gap-2.5 flex-1 min-w-0 text-right">
                                   <span className={`text-sm truncate font-bold ${isOurTeamHome ? 'text-sky-700 font-black' : 'text-slate-900'}`}>
                                     {m.homeTeam}
@@ -4195,7 +3892,6 @@ function RozgrywkiContent() {
                                   <TeamShieldBadge name={m.homeTeam} isAngels={isOurTeamHome} />
                                 </div>
 
-                                {/* Center Pill: Score or Time */}
                                 <div className="shrink-0 flex items-center justify-center min-w-[76px]">
                                   {m.isFinished && m.homeSetsWon !== undefined && m.awaySetsWon !== undefined ? (
                                     <div className="px-3.5 py-1 rounded-lg bg-slate-900 text-white font-mono font-black text-sm tracking-widest text-center shadow-sm">
@@ -4208,7 +3904,6 @@ function RozgrywkiContent() {
                                   )}
                                 </div>
 
-                                {/* Away Team (Left-aligned) */}
                                 <div className="flex items-center justify-start gap-2.5 flex-1 min-w-0 text-left">
                                   <TeamShieldBadge name={m.awayTeam} isAngels={isOurTeamAway} />
                                   <span className={`text-sm truncate font-bold ${isOurTeamAway ? 'text-sky-700 font-black' : 'text-slate-900'}`}>
@@ -4217,11 +3912,10 @@ function RozgrywkiContent() {
                                 </div>
                               </div>
 
-                              {/* Right: Actions / Links / Chevron */}
                               <div className="shrink-0 flex items-center gap-2 pl-3">
                                 {m.url && (
                                   <a
-                                    href={m.url}
+                                    href={safeUrl(m.url)}
                                     target="_blank"
                                     rel="noopener noreferrer"
                                     onClick={e => e.stopPropagation()}
@@ -4241,7 +3935,6 @@ function RozgrywkiContent() {
                               </div>
                             </div>
 
-                            {/* Mobile Match Card */}
                             <div
                               onClick={() => toggleMatch(m.id)}
                               className="sm:hidden flex flex-col gap-2 p-3.5 cursor-pointer select-none"
@@ -4261,7 +3954,6 @@ function RozgrywkiContent() {
                                 )}
                               </div>
 
-                              {/* Team Rows */}
                               <div className="space-y-1.5 pt-0.5">
                                 <div className="flex items-center justify-between gap-2">
                                   <div className="flex items-center gap-2 min-w-0">
@@ -4293,7 +3985,6 @@ function RozgrywkiContent() {
                               </div>
                             </div>
 
-                            {/* Expanded Details Accordion */}
                             {isExpanded && (
                               <div className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/60 space-y-3.5 text-xs animate-fadeIn">
                                 {m.sets && m.sets.length > 0 && (
@@ -4331,7 +4022,7 @@ function RozgrywkiContent() {
                                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200">
                                   {m.url ? (
                                     <a
-                                      href={m.url}
+                                      href={safeUrl(m.url)}
                                       target="_blank"
                                       rel="noopener noreferrer"
                                       className="text-xs font-bold text-sky-700 hover:text-sky-900 hover:underline flex items-center gap-1.5"
@@ -4345,7 +4036,7 @@ function RozgrywkiContent() {
 
                                   {isAngels && (
                                     <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-300">
-                                      Mecz z udziałem Angels ZTP
+                                      Mecz z udziałem {ownTeamName}
                                     </span>
                                   )}
                                 </div>
@@ -4361,10 +4052,8 @@ function RozgrywkiContent() {
             </div>
           )}
 
-          {/* SubTab 3: STATYSTYKI & VOLLEYSTATION */}
           {ligaSubTab === 'statystyki' && (
             <div className="space-y-6">
-              {/* Header with Title and Actions */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white border border-slate-200 rounded-3xl shadow-sm">
                 <div>
                   <h3 className="text-lg sm:text-xl font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
@@ -4397,7 +4086,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* 4 Summary KPI Cards for Angels ZTP */}
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
                   <div className="flex items-center justify-between mb-2">
@@ -4458,7 +4146,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* Leaderboards Section (Liderzy Ligi / Zespołu) */}
               {leaderboards && (
                 <div className="p-5 sm:p-6 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
@@ -4479,8 +4166,8 @@ function RozgrywkiContent() {
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
-                        <span className="sm:hidden">👼 Angels ZTP</span>
-                        <span className="hidden sm:inline">👼 Tylko Angels ZTP</span>
+                        <span className="sm:hidden">👼 {ownTeamName}</span>
+                        <span className="hidden sm:inline">👼 Tylko {ownTeamName}</span>
                       </button>
                       <button
                         type="button"
@@ -4498,7 +4185,6 @@ function RozgrywkiContent() {
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                    {/* 1. Najwięcej Punktów */}
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase text-amber-700 flex items-center gap-1.5">
@@ -4518,7 +4204,6 @@ function RozgrywkiContent() {
                       </div>
                     </div>
 
-                    {/* 2. Punkty z Ataku */}
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase text-sky-700 flex items-center gap-1.5">
@@ -4538,7 +4223,6 @@ function RozgrywkiContent() {
                       </div>
                     </div>
 
-                    {/* 3. Bloki Punktowe */}
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase text-emerald-800 flex items-center gap-1.5">
@@ -4558,7 +4242,6 @@ function RozgrywkiContent() {
                       </div>
                     </div>
 
-                    {/* 4. Asy Serwisowe */}
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold uppercase text-rose-700 flex items-center gap-1.5">
@@ -4581,7 +4264,6 @@ function RozgrywkiContent() {
                 </div>
               )}
 
-              {/* Full VolleyStation Player Rankings Table (76 Zawodników) */}
               {playerRankings.length > 0 && (
                 <div className="p-5 sm:p-6 bg-white border border-slate-200 rounded-3xl shadow-sm space-y-4">
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200">
@@ -4598,7 +4280,6 @@ function RozgrywkiContent() {
                     </div>
 
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto">
-                      {/* Przełącznik Wszyscy / Angels */}
                       <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 h-10 bg-slate-100 border border-slate-200 rounded-xl text-xs w-full sm:w-auto">
                         <button
                           type="button"
@@ -4624,7 +4305,6 @@ function RozgrywkiContent() {
                         </button>
                       </div>
 
-                      {/* Wyszukiwarka */}
                       <div className="relative w-full sm:w-52">
                         <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                         <input
@@ -4638,7 +4318,6 @@ function RozgrywkiContent() {
                     </div>
                   </div>
 
-                  {/* Tabela Zawodników */}
                   <div className="overflow-x-auto rounded-2xl border border-slate-200">
                     <table className="w-full text-left text-xs whitespace-nowrap">
                       <thead className="bg-slate-50 text-[11px] font-black uppercase text-slate-600 border-b border-slate-200">
@@ -4696,7 +4375,7 @@ function RozgrywkiContent() {
                                     </span>
                                   )}
                                   {p.isAngels && (
-                                    <span className="text-xs" title="Zawodnik Angels ZTP">👼</span>
+                                    <span className="text-xs" title={`Zawodnik ${ownTeamName}`}>👼</span>
                                   )}
                                 </div>
                               </td>
@@ -4743,12 +4422,11 @@ function RozgrywkiContent() {
             </div>
           )}
 
-          {/* SubTab 4: ZDJĘCIA LIGOWE & SERIE */}
           {ligaSubTab === 'zdjecia' && (
             renderPhotoGallerySection(
               leagueOnlyPhotos,
               'Fotorelacje z Meczów Ligowych LALS',
-              'Oficjalne serie zdjęć wyłącznie z meczów ligowych LALS zespołu Angels ZTP.',
+              `Oficjalne serie zdjęć wyłącznie z meczów ligowych LALS zespołu ${ownTeamName}.`,
               'MECZ',
               'sky',
               'Brak zdjęć z meczów ligowych. Użyj przycisku "+ Dodaj Serię Zdjęć" powyżej.',
@@ -4764,12 +4442,8 @@ function RozgrywkiContent() {
         </div>
       )}
 
-
-
-      {/* 3. TAB: TURNIEJE */}
       {activeTab === 'turnieje' && (
         <div className="space-y-6">
-          {/* Turniej Actions Toolbar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
               <span className="text-xs font-black uppercase text-slate-700 tracking-wider flex items-center gap-1.5">
@@ -4834,7 +4508,6 @@ function RozgrywkiContent() {
 
                 const availablePhases = TOURNAMENT_PHASES.filter(ph => matches.some(m => m.phase === ph.id));
 
-                // Obliczanie czy do turnieju przypisana jest taktyka
                 const tournamentTactics = tactics.filter(
                   t => t.eventId === event.id ||
                        t.matchId === event.id ||
@@ -4849,15 +4522,12 @@ function RozgrywkiContent() {
                       isExpanded ? 'border-purple-400 shadow-md' : 'border-slate-200 hover:border-purple-300 shadow-sm'
                     } border-l-[6px] border-l-purple-500 rounded-2xl overflow-hidden transition-all duration-200`}
                   >
-                    {/* Zwijany Nagłówek Turnieju */}
                     <div
                       onClick={() => toggleTournament(event.id)}
                       className="p-4 sm:p-5 cursor-pointer flex flex-col gap-3.5 select-none hover:bg-purple-50/10 transition group"
                     >
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 flex-1 min-w-0">
-                        {/* Lewa strona: Data Box + Tytuł + Szczegóły */}
                         <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
-                          {/* Compact Date Box */}
                           <div className="w-fit sm:w-28 shrink-0 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 flex items-center sm:flex-col sm:justify-center text-left sm:text-center gap-2 sm:gap-0.5 transition shadow-2xs">
                             <span className="text-[10px] font-black uppercase tracking-wider text-purple-700">
                               {new Date(event.date).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })}
@@ -4868,7 +4538,6 @@ function RozgrywkiContent() {
                             </span>
                           </div>
 
-                          {/* Title and details */}
                           <div className="space-y-1.5 min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
                               <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs">
@@ -4906,7 +4575,6 @@ function RozgrywkiContent() {
                           </div>
                         </div>
 
-                        {/* Prawa strona nagłówka turnieju: Wynik/Puchar, Taktyka, Terminarz, Obecność, Chevron */}
                         <div 
                           onClick={e => e.stopPropagation()} 
                           className="flex flex-wrap items-center justify-between lg:justify-end gap-2.5 shrink-0 pt-2 lg:pt-0 border-t border-slate-100 lg:border-t-0"
@@ -4922,7 +4590,6 @@ function RozgrywkiContent() {
                             </div>
                           )}
 
-                          {/* Przycisk Taktyki – podświetlony gdy jest taktyka, wyszarzony gdy jej brak */}
                           {hasTournamentTactic ? (
                             <Link
                               href={`/taktyka?eventId=${event.id}&type=TURNIEJ`}
@@ -4951,7 +4618,6 @@ function RozgrywkiContent() {
                             </div>
                           )}
 
-                          {/* Przycisk przejścia do Terminarza & Frekwencji */}
                           <Link
                             href="/events"
                             className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-2xs transition"
@@ -4961,13 +4627,11 @@ function RozgrywkiContent() {
                             <span className="hidden sm:inline">Terminarz</span>
                           </Link>
 
-                          {/* Badge obecności */}
                           <span className="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 flex items-center gap-1.5 shadow-2xs">
                             <Users className="w-3.5 h-3.5 text-purple-600" />
                             <span>{yesCount} chętnych</span>
                           </span>
 
-                          {/* Chevron Toggle */}
                           <button
                             type="button"
                             onClick={(e) => {
@@ -4985,10 +4649,8 @@ function RozgrywkiContent() {
                       </div>
                     </div>
 
-                    {/* Rozwijana Zawartość Turnieju */}
                     {isExpanded && (
                       <div className="p-5 sm:p-7 border-t border-slate-200 space-y-6 animate-fadeIn bg-white">
-                        {/* Pasek Podsumowania Turnieju */}
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 p-3.5 rounded-2xl bg-purple-50/50 border border-purple-100 text-xs">
                           <div>
                             <span className="text-[10px] font-bold text-purple-800 uppercase block">Mecze Turnieju</span>
@@ -5016,7 +4678,6 @@ function RozgrywkiContent() {
                           </div>
                         </div>
 
-                        {/* Pasek Narzędzi Zarządzania Sztabu */}
                         {canManage && (
                           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-slate-100">
                             <span className="text-xs font-black uppercase text-slate-500 tracking-wider">
@@ -5055,7 +4716,6 @@ function RozgrywkiContent() {
                           </div>
                         )}
 
-                        {/* Step 1: Ankieta zgłoszeń na turniej */}
                         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                           <div className="flex items-center justify-between flex-wrap gap-2">
                             <div>
@@ -5063,7 +4723,7 @@ function RozgrywkiContent() {
                                 1. Deklaracja udziału ({yesCount} chętnych zawodników)
                               </span>
                               <span className="text-[11px] text-slate-500">
-                                Dyspozycyjność składu Angels ZTP na cały turniej
+                                Dyspozycyjność składu {ownTeamName} na cały turniej
                               </span>
                             </div>
                             {user && (
@@ -5100,7 +4760,6 @@ function RozgrywkiContent() {
                           </div>
                         </div>
 
-                        {/* Step 2: Harmonogram & Mecze Turnieju (Faza grupowa, 1/8, 1/4, 1/2, Finał) */}
                         <div className="p-5 rounded-3xl bg-slate-50 border border-slate-200 space-y-4">
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                             <div>
@@ -5132,7 +4791,6 @@ function RozgrywkiContent() {
                             </div>
                           </div>
 
-                          {/* Filtry Faz (Wszystkie, Faza grupowa, 1/4, 1/2, Finał) */}
                           {totalMatches > 0 && (
                             <div className="flex flex-wrap items-center gap-1.5">
                               <button
@@ -5167,7 +4825,6 @@ function RozgrywkiContent() {
                             </div>
                           )}
 
-                          {/* Lista Kafelków Meczowych */}
                           {filteredMatches.length === 0 ? (
                             <div className="py-8 px-4 rounded-2xl bg-white border border-slate-200 text-center">
                               <Trophy className="w-8 h-8 text-purple-300 mx-auto mb-2" />
@@ -5191,14 +4848,12 @@ function RozgrywkiContent() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                               {filteredMatches.map(match => {
                                 const isWin = match.isFinished && (match.scoreA ?? 0) > (match.scoreB ?? 0);
-                                const isLoss = match.isFinished && (match.scoreA ?? 0) < (match.scoreB ?? 0);
 
                                 return (
                                   <div
                                     key={match.id}
                                     className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-purple-300 shadow-sm transition space-y-3"
                                   >
-                                    {/* Header meczu */}
                                     <div className="flex items-center justify-between gap-2">
                                       <div className="flex items-center gap-1.5 flex-wrap">
                                         {getPhaseBadge(match.phase)}
@@ -5220,7 +4875,6 @@ function RozgrywkiContent() {
                                       )}
                                     </div>
 
-                                    {/* Drużyny i Wynik */}
                                     <div className="p-3 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
                                       <div className="space-y-1.5 min-w-0">
                                         <div className="flex items-center gap-1.5 min-w-0">
@@ -5228,7 +4882,7 @@ function RozgrywkiContent() {
                                           <span className={`text-xs font-black truncate ${isWin ? 'text-slate-900' : 'text-slate-700'}`}>
                                             {match.teamA}
                                           </span>
-                                          {match.teamA.includes('Angels') && (
+                                          {isOwnTeam(match.teamA) && (
                                             <span className="text-[9px] px-1 rounded bg-sky-100 text-sky-800 font-bold border border-sky-200 shrink-0">
                                               MY
                                             </span>
@@ -5242,7 +4896,6 @@ function RozgrywkiContent() {
                                         </div>
                                       </div>
 
-                                      {/* Wynik w setach */}
                                       <div className="text-right">
                                         {match.isFinished ? (
                                           <div>
@@ -5261,7 +4914,6 @@ function RozgrywkiContent() {
                                       </div>
                                     </div>
 
-                                    {/* Informacje dodatkowe / time / notatki */}
                                     {(match.time || match.notes) && (
                                       <div className="flex items-center justify-between text-[11px] text-slate-500">
                                         {match.time && (
@@ -5278,7 +4930,6 @@ function RozgrywkiContent() {
                                       </div>
                                     )}
 
-                                    {/* Narzędzia sztabu */}
                                     {canManage && (
                                       <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-1.5">
                                         <button
@@ -5304,7 +4955,6 @@ function RozgrywkiContent() {
                           )}
                         </div>
 
-                        {/* Step 3: Wynik turnieju & Puchar */}
                         <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
                           <div className="flex items-center justify-between">
                             <span className="text-xs font-black uppercase text-purple-900 tracking-wider block">
@@ -5330,7 +4980,6 @@ function RozgrywkiContent() {
                           )}
                         </div>
 
-                        {/* Auto-Linked Tactical Snapshots to Tournament */}
                         {(() => {
                           const linked = tactics.filter(t => t.eventId === event.id);
                           if (linked.length === 0) return null;
@@ -5361,7 +5010,6 @@ function RozgrywkiContent() {
             )}
           </div>
 
-          {/* Turnieje Pagination Controls */}
           {totalTournamentsPages > 1 && (
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-4 bg-white border border-slate-200 rounded-2xl shadow-lg">
               <span className="text-xs text-slate-500 font-medium">
@@ -5425,9 +5073,6 @@ function RozgrywkiContent() {
       </div>
     )}
 
-
-
-      {/* Modal: Wprowadzanie / Edycja Wyniku */}
       {resultModalEvent && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -5440,7 +5085,6 @@ function RozgrywkiContent() {
             </div>
 
             <form onSubmit={handleSaveResult} className="space-y-4">
-              {/* Szybki wybór meczu sparingowego jeśli jest ich więcej */}
               {resultModalEvent.type === 'SPARING' && sparringsList.length > 1 && (
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
@@ -5463,7 +5107,6 @@ function RozgrywkiContent() {
                 </div>
               )}
 
-              {/* Informacyjny banner */}
               <div className="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-2.5">
                 <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <p className="leading-relaxed">
@@ -5473,7 +5116,7 @@ function RozgrywkiContent() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Sety Angels ZTP</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Sety {ownTeamName}</label>
                   <input
                     type="number"
                     min={0}
@@ -5496,7 +5139,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* Set by set inputs */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-slate-700">Małe punkty w setach:</label>
@@ -5611,9 +5253,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-
-
-      {/* Modal: Dodaj Wydarzenie (Sparing / Turniej) */}
       {showAddEventModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
@@ -5629,7 +5268,7 @@ function RozgrywkiContent() {
                     {eventTypeToCreate === 'SPARING' ? 'Nowy Sparing Kontrolny' : 'Nowy Turniej Siatkarski'}
                   </h3>
                   <p className="text-xs text-slate-500">
-                    {eventTypeToCreate === 'SPARING' ? 'Mecz towarzyski zespołu Angels ZTP' : 'Wprowadź dane turnieju'}
+                    {eventTypeToCreate === 'SPARING' ? `Mecz towarzyski zespołu ${ownTeamName}` : 'Wprowadź dane turnieju'}
                   </p>
                 </div>
               </div>
@@ -5639,7 +5278,6 @@ function RozgrywkiContent() {
             <form onSubmit={handleCreateEvent} className="space-y-4">
               {eventTypeToCreate === 'SPARING' ? (
                 <>
-                  {/* Przeciwnik */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">Przeciwnik (drużyna rywali) *</label>
                     <input
@@ -5656,7 +5294,6 @@ function RozgrywkiContent() {
                     />
                   </div>
 
-                  {/* Data & Miejsce */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                       <label className="block text-xs font-bold text-slate-700 mb-1">Data i godzina *</label>
@@ -5681,7 +5318,6 @@ function RozgrywkiContent() {
                     </div>
                   </div>
 
-                  {/* Szybkie wpisanie wyniku jeśli sparing już rozegrany */}
                   <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200/80 space-y-3">
                     <label className="flex items-center gap-2.5 cursor-pointer select-none">
                       <input
@@ -5697,7 +5333,7 @@ function RozgrywkiContent() {
                     {eventIncludeResult && (
                       <div className="pt-2 border-t border-amber-200/60 grid grid-cols-2 gap-3">
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Sety Angels ZTP</label>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Sety {ownTeamName}</label>
                           <input
                             type="number"
                             min={0}
@@ -5722,7 +5358,6 @@ function RozgrywkiContent() {
                     )}
                   </div>
 
-                  {/* Informacje dodatkowe */}
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">Informacje dodatkowe / zbiórka (opcjonalne)</label>
                     <textarea
@@ -5752,7 +5387,7 @@ function RozgrywkiContent() {
                     <label className="block text-xs font-bold text-slate-700 mb-1">Zaproszone zespoły</label>
                     <input
                       type="text"
-                      placeholder="np. Angels ZTP, KS Poznań, Volley Team..."
+                      placeholder={`np. ${ownTeamName}, KS Poznań, Volley Team...`}
                       value={eventOpponent}
                       onChange={e => setEventOpponent(e.target.value)}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-purple-500 focus:bg-white"
@@ -5820,9 +5455,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-
-
-      {/* Modal: Dodaj Serię Zdjęć do Galerii */}
       {showAddPhotoModal && (
         <div className="fixed inset-0 z-[100] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-xl shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
@@ -5837,7 +5469,6 @@ function RozgrywkiContent() {
             </div>
 
             <form onSubmit={handleAddPhoto} className="space-y-4">
-              {/* Wybór kategorii dopasowany do aktywnej zakładki */}
               {activeTab === 'liga' ? (
                 <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
@@ -5923,7 +5554,6 @@ function RozgrywkiContent() {
                 </div>
               )}
 
-              {/* Szybkie powiązanie z konkretnym meczem lub wydarzeniem */}
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1">Powiąż z konkretnym meczem / wydarzeniem</label>
                 <select
@@ -5938,7 +5568,7 @@ function RozgrywkiContent() {
                         setPhotoMatch(matchedEvt.title);
                         if (!photoSeriesTitle) setPhotoSeriesTitle(`Fotorelacja: ${matchedEvt.title}`);
                       } else if (matchedMatch) {
-                        const mTitle = `${matchedMatch.matchType || 'Mecz'}: Angels ZTP vs ${matchedMatch.opponent}`;
+                        const mTitle = `${matchedMatch.matchType || 'Mecz'}: ${ownTeamName} vs ${matchedMatch.opponent}`;
                         setPhotoMatch(mTitle);
                         if (!photoSeriesTitle) setPhotoSeriesTitle(`Fotorelacja: ${mTitle}`);
                       }
@@ -5954,7 +5584,7 @@ function RozgrywkiContent() {
                         .filter(m => activeTab === 'sparingi' ? m.matchType === 'Sparing' : activeTab === 'turnieje' ? false : m.matchType !== 'Sparing')
                         .map(m => (
                           <option key={m.id} value={m.id}>
-                            {m.date} — {m.matchType}: Angels vs {m.opponent} ({m.teamSetsWon}:{m.opponentSetsWon})
+                            {m.date} — {m.matchType}: {ownTeamName} vs {m.opponent} ({m.teamSetsWon}:{m.opponentSetsWon})
                           </option>
                         ))}
                     </optgroup>
@@ -5974,7 +5604,6 @@ function RozgrywkiContent() {
                 </select>
               </div>
 
-              {/* Wybór wielu zdjęć (seria) & Drag and Drop */}
               <div>
                 <div className="flex items-center justify-between mb-1.5">
                   <label className="text-xs font-bold text-slate-700 flex items-center gap-1.5">
@@ -6062,7 +5691,6 @@ function RozgrywkiContent() {
                   )}
                 </div>
 
-                {/* Podgląd miniatur wczytanej serii */}
                 {photoSeriesList.length > 0 && (
                   <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 mb-2.5">
                     <div className="flex items-center justify-between text-xs">
@@ -6109,7 +5737,6 @@ function RozgrywkiContent() {
                 />
               </div>
 
-              {/* Tytuł serii / meczu */}
               <div>
                 <label className="block text-xs font-bold text-slate-600 mb-1">Tytuł serii / wydarzenia *</label>
                 <input
@@ -6129,7 +5756,7 @@ function RozgrywkiContent() {
                 <label className="block text-xs font-bold text-slate-600 mb-1">Mecz / Rywal (opcjonalnie)</label>
                 <input
                   type="text"
-                  placeholder="np. Angels ZTP vs KS Metro Poznań"
+                  placeholder={`np. ${ownTeamName} vs KS Metro Poznań`}
                   value={photoMatch}
                   onChange={e => setPhotoMatch(e.target.value)}
                   className="w-full bg-slate-100 border border-slate-300 rounded-xl p-2.5 text-xs text-slate-900"
@@ -6172,9 +5799,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-
-
-      {/* MODAL 1: Eksport Powiadomienia na Czat (WhatsApp / Messenger / Discord) */}
       {shareModalEvent && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-sm space-y-4">
@@ -6233,9 +5857,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-
-
-      {/* MODAL 2: Automatyczny Generator Wyjściowej Szóstki */}
       {lineupModalEvent && generatedLineup && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-xl shadow-sm space-y-4">
@@ -6251,7 +5872,6 @@ function RozgrywkiContent() {
               System automatycznie przypisał optymalną szóstkę na podstawie graczy, którzy potwierdzili obecność (1xR, 1xA, 2xP, 2xŚ, 1xL):
             </p>
 
-            {/* Warnings if missing positions */}
             {generatedLineup.missingWarnings && generatedLineup.missingWarnings.length > 0 && (
               <div className="p-3 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 text-xs space-y-1">
                 <div className="font-bold flex items-center gap-1.5">
@@ -6264,7 +5884,6 @@ function RozgrywkiContent() {
               </div>
             )}
 
-            {/* Starting Lineup Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
                 <span className="text-[10px] text-sky-400 font-black uppercase block">Rozgrywający (R)</span>
@@ -6313,9 +5932,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-
-
-      {/* MODAL 3: Live Scorekeeper na Telefon */}
       {liveModalEvent && (
         <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-3 sm:p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 w-full max-w-lg shadow-sm space-y-5">
@@ -6330,7 +5946,6 @@ function RozgrywkiContent() {
               <button onClick={() => setLiveModalEvent(null)} className="text-slate-500 hover:text-slate-900 font-black text-lg">✕</button>
             </div>
 
-            {/* Set info & Set score indicator */}
             <div className="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs">
               <div>
                 <span className="text-[10px] font-bold text-slate-500 uppercase block">Aktualny Set:</span>
@@ -6346,11 +5961,10 @@ function RozgrywkiContent() {
                   isServingTeam ? 'bg-sky-500/20 text-sky-300 border-sky-200' : 'bg-rose-500/20 text-rose-300 border-rose-500/40'
                 }`}
               >
-                <span>🏐 Serwis: {isServingTeam ? 'Angels ZTP' : 'Rywal'}</span>
+                <span>🏐 Serwis: {isServingTeam ? ownTeamName : 'Rywal'}</span>
               </button>
             </div>
 
-            {/* Previous sets chips */}
             {liveFinishedSets.length > 0 && (
               <div className="flex flex-wrap gap-2 text-xs">
                 {liveFinishedSets.map(s => (
@@ -6361,12 +5975,10 @@ function RozgrywkiContent() {
               </div>
             )}
 
-            {/* Main Scoreboard: Big Touch Buttons */}
             <div className="grid grid-cols-2 gap-4 select-none">
-              {/* Angels ZTP Column */}
               <div className="bg-slate-50 border border-sky-200 rounded-3xl p-4 sm:p-5 text-center space-y-3 shadow-inner">
                 <span className="text-xs font-black uppercase tracking-wider text-sky-400 block truncate">
-                  Angels ZTP
+                  {ownTeamName}
                 </span>
                 <div className="text-5xl sm:text-6xl font-black font-mono text-slate-900 py-1">
                   {liveTeamScore}
@@ -6387,7 +5999,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* Opponent Column */}
               <div className="bg-slate-50 border border-rose-200 rounded-3xl p-4 sm:p-5 text-center space-y-3 shadow-inner">
                 <span className="text-xs font-black uppercase tracking-wider text-rose-400 block truncate">
                   {liveModalEvent.opponent || 'Rywal'}
@@ -6412,14 +6023,12 @@ function RozgrywkiContent() {
               </div>
             </div>
 
-            {/* Set Point / Match Point detection */}
             {((liveTeamScore >= 24 || liveOppScore >= 24) && Math.abs(liveTeamScore - liveOppScore) >= 1) && (
               <div className="p-2 rounded-xl bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-black text-center tracking-widest animate-pulse">
                 🔥 {Math.max(liveSetsWonTeam, liveSetsWonOpp) === 2 ? 'PIŁKA MECZOWA (MATCH POINT)!' : 'PIŁKA SETOWA (SET POINT)!'}
               </div>
             )}
 
-            {/* Set / Match Finalize buttons */}
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button
                 onClick={handleFinishLiveSet}
@@ -6436,7 +6045,6 @@ function RozgrywkiContent() {
               </button>
             </div>
 
-            {/* Quick alternative: Switch to full manual result entry */}
             <div className="pt-2 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs">
               <span className="text-slate-500 text-[11px]">Nie chcesz klikać punkt po punkcie?</span>
               <button
@@ -6455,9 +6063,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-
-
-      {/* MODAL 4: Social Media Post Generator */}
       {socialModalEvent && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-sm space-y-4">
@@ -6525,9 +6130,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-
-
-      {/* Lightbox Photo Preview & Series Viewer */}
       {selectedPhotoPreview && (() => {
         const activeIdx = currentTabPhotos.findIndex((p: LeaguePhoto) => p.id === selectedPhotoPreview.id);
         const hasPrev = currentTabPhotos.length > 1;
@@ -6551,7 +6153,6 @@ function RozgrywkiContent() {
             className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center p-3 sm:p-6 cursor-pointer select-none"
           >
             <div className="relative max-w-5xl w-full max-h-[92vh] flex flex-col items-center justify-center" onClick={e => e.stopPropagation()}>
-              {/* Close Button */}
               <button
                 onClick={() => setSelectedPhotoPreview(null)}
                 className="absolute top-2 right-2 sm:-top-10 sm:right-0 w-9 h-9 rounded-full bg-white/15 hover:bg-rose-600 text-white flex items-center justify-center border border-white/30 transition z-20 shadow-lg text-sm"
@@ -6560,7 +6161,6 @@ function RozgrywkiContent() {
                 ✕
               </button>
 
-              {/* Prev Navigation Arrow */}
               {hasPrev && (
                 <button
                   onClick={handlePrev}
@@ -6571,7 +6171,6 @@ function RozgrywkiContent() {
                 </button>
               )}
 
-              {/* Next Navigation Arrow */}
               {hasNext && (
                 <button
                   onClick={handleNext}
@@ -6582,7 +6181,6 @@ function RozgrywkiContent() {
                 </button>
               )}
 
-              {/* Photo Display */}
               <div className="relative rounded-3xl overflow-hidden border border-white/20 bg-black max-h-[75vh] flex items-center justify-center shadow-2xl">
                 <img
                   src={selectedPhotoPreview.url}
@@ -6591,7 +6189,6 @@ function RozgrywkiContent() {
                 />
               </div>
 
-              {/* Bottom Info Bar */}
               <div className="mt-3.5 w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/90 border border-white/20 backdrop-blur-md shadow-2xl text-white">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
@@ -6617,7 +6214,7 @@ function RozgrywkiContent() {
 
                 <div className="flex items-center gap-2 shrink-0">
                   <a
-                    href={selectedPhotoPreview.url}
+                    href={safeUrl(selectedPhotoPreview.url)}
                     download={`angels_foto_${selectedPhotoPreview.id}.jpg`}
                     target="_blank"
                     rel="noreferrer"
@@ -6634,11 +6231,9 @@ function RozgrywkiContent() {
         );
       })()}
 
-      {/* MODAL IMPORTU TERMINARZA & WYNIKÓW (TEKST / ZDJĘCIE OCR) */}
       {showImportScheduleModal && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
           <div className="bg-slate-100 border border-slate-300 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            {/* Nagłówek */}
             <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-slate-900 via-sky-950/30 to-slate-900">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-200 flex items-center justify-center text-sky-400 shrink-0">
@@ -6665,7 +6260,6 @@ function RozgrywkiContent() {
               </button>
             </div>
 
-            {/* Zakładki Tekst vs Zdjęcie */}
             <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
               <div className="flex items-center bg-slate-100 border border-slate-200 rounded-xl p-1">
                 <button
@@ -6782,7 +6376,6 @@ function RozgrywkiContent() {
                 </div>
               )}
 
-              {/* Podgląd rozpoznanych meczów */}
               <div className="space-y-4 pt-3 border-t border-slate-200">
                 <h4 className="text-xs font-black uppercase text-slate-600 tracking-wider">
                   Podgląd rozpoznanych jednostek (Łącznie: {parsedMatchesToImport.length + parsedFixturesToImport.length}):
@@ -6794,7 +6387,6 @@ function RozgrywkiContent() {
                   </div>
                 ) : (
                   <div className="space-y-3">
-                    {/* Rozegrane mecze */}
                     {parsedMatchesToImport.length > 0 && (
                       <div className="space-y-2">
                         <span className="text-[11px] font-black uppercase text-emerald-800 tracking-wider flex items-center gap-1.5">
@@ -6809,7 +6401,7 @@ function RozgrywkiContent() {
                             >
                               <div>
                                 <span className="font-bold text-slate-900">
-                                  {m.title || (m.isHome ? 'Angels ZTP' : m.opponent) + ' vs ' + (m.isHome ? m.opponent : 'Angels ZTP')}
+                                  {m.title || (m.isHome ? ownTeamName : m.opponent) + ' vs ' + (m.isHome ? m.opponent : ownTeamName)}
                                 </span>
                                 <span className="text-slate-500 block text-[11px]">
                                   {m.date.replace('T', ' ')} • {m.sets?.map((s: any) => `${s.teamScore}:${s.opponentScore}`).join(', ')}
@@ -6824,7 +6416,6 @@ function RozgrywkiContent() {
                       </div>
                     )}
 
-                    {/* Przyszłe mecze terminarza */}
                     {parsedFixturesToImport.length > 0 && (
                       <div className="space-y-2">
                         <span className="text-[11px] font-black uppercase text-sky-800 tracking-wider flex items-center gap-1.5">
@@ -6856,7 +6447,6 @@ function RozgrywkiContent() {
               </div>
             </div>
 
-            {/* Stopka */}
             <div className="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
               <span className="text-xs text-slate-500">
                 Gotowe do zapisu: <strong className="text-slate-900">{parsedMatchesToImport.length + parsedFixturesToImport.length}</strong>
@@ -6894,11 +6484,9 @@ function RozgrywkiContent() {
         </div>
       )}
 
-      {/* MODAL IMPORTU Z VOLLEYSTATION */}
       {showVolleyStationImportModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-slate-100 border border-slate-300 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            {/* Nagłówek modalu */}
             <div className="p-5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-slate-900 via-sky-950/30 to-slate-900">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-200 flex items-center justify-center text-sky-400 shrink-0">
@@ -6925,9 +6513,7 @@ function RozgrywkiContent() {
               </button>
             </div>
 
-            {/* Treść modalu */}
             <form onSubmit={handleImportVolleyStation} className="p-5 overflow-y-auto flex-1 space-y-4">
-              {/* Pasek z bezpośrednim linkiem do oficjalnego terminarza */}
               <div className="flex flex-wrap items-center justify-between gap-2.5 p-3 rounded-xl bg-slate-50 border border-sky-200">
                 <div className="flex items-center gap-2">
                   <div className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -6956,7 +6542,6 @@ function RozgrywkiContent() {
                 </ol>
               </div>
 
-              {/* Wybór fazy rozgrywek dla importu */}
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-slate-700">
@@ -7037,7 +6622,6 @@ function RozgrywkiContent() {
                 </div>
               </label>
 
-              {/* Stopka z przyciskami */}
               <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-200">
                 <button
                   type="button"
@@ -7070,7 +6654,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-      {/* MODAL RĘCZNEGO DODAWANIA MECZU LIGOWEGO */}
       {showAddMatchModal && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
           <div className="bg-slate-100 border border-slate-300 rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150">
@@ -7094,7 +6677,6 @@ function RozgrywkiContent() {
             </div>
 
             <form onSubmit={handleAddLeagueMatch} className="p-5 overflow-y-auto flex-1 space-y-4">
-              {/* Faza rozgrywek */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-600">Faza rozgrywek:</label>
                 <div className="grid grid-cols-2 gap-2">
@@ -7116,7 +6698,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* Przeciwnik */}
               <div className="space-y-1.5">
                 <label className="block text-xs font-bold text-slate-600">Przeciwnik (Drużyna rywali):</label>
                 <div className="flex flex-wrap gap-1.5 mb-2">
@@ -7145,7 +6726,6 @@ function RozgrywkiContent() {
                 />
               </div>
 
-              {/* Data i Lokalizacja */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-600">Data i godzina:</label>
@@ -7168,7 +6748,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* Dom / Wyjazd */}
               <div className="flex items-center gap-4">
                 <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-600">
                   <input
@@ -7178,7 +6757,7 @@ function RozgrywkiContent() {
                     onChange={() => setMatchIsHome(true)}
                     className="text-sky-500 bg-slate-100 border-slate-300 focus:ring-0"
                   />
-                  <span>🏠 Gospodarz (Angels ZTP)</span>
+                  <span>🏠 Gospodarz ({ownTeamName})</span>
                 </label>
                 <label className="flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-600">
                   <input
@@ -7192,7 +6771,6 @@ function RozgrywkiContent() {
                 </label>
               </div>
 
-              {/* Punkty w setach */}
               <div className="space-y-2 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center justify-between">
                   <label className="text-xs font-bold text-slate-700">
@@ -7260,7 +6838,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* MVP & Notatki */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="block text-xs font-bold text-slate-600">MVP Meczu:</label>
@@ -7284,7 +6861,6 @@ function RozgrywkiContent() {
                 </div>
               </div>
 
-              {/* Przyciski */}
               <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-200">
                 <button
                   type="button"
@@ -7317,7 +6893,6 @@ function RozgrywkiContent() {
         </div>
       )}
 
-      {/* MODAL TWORZENIA NOWEJ TABELI / FAZY LIGOWEJ */}
       {showCreatePhaseModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl text-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -7429,11 +7004,9 @@ function RozgrywkiContent() {
         </div>
       )}
 
-      {/* MODAL EDYCJI TABELI LIGOWEJ */}
       {showEditTableModal && (
         <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
           <div className="bg-slate-100 border border-slate-300 rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col shadow-sm overflow-hidden animate-in fade-in zoom-in-95 duration-150">
-            {/* Nagłówek */}
             <div className="p-4 sm:p-5 border-b border-slate-200 flex items-center justify-between bg-gradient-to-r from-slate-900 via-sky-950/30 to-slate-900">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-xl bg-sky-500/10 border border-sky-200 flex items-center justify-center text-sky-400 shrink-0">
@@ -7460,7 +7033,6 @@ function RozgrywkiContent() {
               </button>
             </div>
 
-            {/* Faza wybór */}
             <div className="p-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-3">
               <div className="flex items-center gap-2">
                 {leaguePhases.length > 1 ? (
@@ -7502,7 +7074,6 @@ function RozgrywkiContent() {
             </div>
 
             <div className="p-4 sm:p-5 overflow-y-auto flex-1 space-y-4">
-              {/* Sekcja szybkiego importu tabeli: Tekst / Zdjęcie OCR */}
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-3">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
@@ -7511,7 +7082,6 @@ function RozgrywkiContent() {
                       Szybki Import Tabeli LALS
                     </span>
                   </div>
-                  {/* Przełącznik Wklej Tekst vs Wgraj Zdjęcie */}
                   <div className="flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5">
                     <button
                       type="button"
@@ -7642,7 +7212,6 @@ Punkty
                 )}
               </div>
 
-              {/* Edycja wierszy tabeli */}
               <div className="space-y-2">
                 <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500 flex items-center justify-between px-1">
                   <span>Wiersze tabeli ({tableRows.length} zespołów):</span>
@@ -7669,7 +7238,6 @@ Punkty
                           }`}
                         >
                           <div className="flex items-center gap-2">
-                            {/* Reorder Buttons */}
                             <div className="flex flex-col gap-0.5">
                               <button
                                 type="button"
@@ -7691,12 +7259,10 @@ Punkty
                               </button>
                             </div>
 
-                            {/* Position */}
                             <span className={`w-7 text-center font-mono font-black text-sm ${isAdvancing ? 'text-emerald-400' : 'text-slate-500'}`}>
                               {idx + 1}.
                             </span>
 
-                            {/* Team Name */}
                             <input
                               type="text"
                               value={row.teamName}
@@ -7712,7 +7278,6 @@ Punkty
                             )}
                           </div>
 
-                          {/* Stats Inputs */}
                           <div className="flex items-center gap-2 flex-wrap">
                             <div className="flex items-center gap-1">
                               <span className="text-[10px] text-slate-500 font-mono">M:</span>
@@ -7791,7 +7356,6 @@ Punkty
                           </div>
                         </div>
 
-                        {/* Cutoff visual separator after 3rd place in Faza 1 */}
                         {isCutoff && (
                           <div className="my-2.5 px-3 py-1.5 rounded-xl bg-emerald-950/30 border border-emerald-200 flex items-center justify-between text-xs font-bold text-emerald-300 shadow">
                             <span className="flex items-center gap-1.5">
@@ -7810,7 +7374,6 @@ Punkty
               </div>
             </div>
 
-            {/* Stopka */}
             <div className="p-4 sm:p-5 border-t border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
               <span className="text-xs text-slate-500">
                 Liczba zespołów w grupie: <strong className="text-slate-900">{tableRows.length}</strong>
@@ -7847,7 +7410,6 @@ Punkty
           </div>
         </div>
       )}
-      {/* MODAL DODAWANIA / EDYCJI MECZU TURNIEJOWEGO */}
       {showAddTournamentMatchModal && selectedTournamentForMatch && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl text-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -7869,7 +7431,6 @@ Punkty
             </div>
 
             <form onSubmit={handleSaveTournamentMatch} className="space-y-3.5">
-              {/* Faza i Runda */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1">
@@ -7903,11 +7464,10 @@ Punkty
                 </div>
               </div>
 
-              {/* Drużyny */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Drużyna A (np. Angels ZTP) *
+                    Drużyna A (np. {ownTeamName}) *
                   </label>
                   <input
                     type="text"
@@ -7933,7 +7493,6 @@ Punkty
                 </div>
               </div>
 
-              {/* Godzina i Boisko */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 mb-1">
                   Godzina meczu / Boisko
@@ -7947,7 +7506,6 @@ Punkty
                 />
               </div>
 
-              {/* Wynik meczu */}
               <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-800">Wynik spotkania (w setach)</span>
@@ -8005,7 +7563,6 @@ Punkty
                 </div>
               </div>
 
-              {/* Notatki / MVP */}
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 mb-1">
                   Notatki / MVP meczu
@@ -8019,7 +7576,6 @@ Punkty
                 />
               </div>
 
-              {/* Przyciski */}
               <div className="flex items-center justify-end gap-2.5 pt-2 border-t border-slate-100">
                 <button
                   type="button"
@@ -8041,7 +7597,6 @@ Punkty
         </div>
       )}
 
-      {/* MODAL SZYBKIEGO WYBORU MIEJSCA KOŃCOWEGO TURNIEJU */}
       {showTournamentRankModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 animate-fadeIn">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-md shadow-2xl text-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
@@ -8094,7 +7649,6 @@ Punkty
                 ))}
               </div>
 
-              {/* Opcja wpisania własnego miejsca */}
               <div className="pt-2 border-t border-slate-100">
                 <label className="block text-[11px] font-bold text-slate-500 mb-1">
                   Własna nazwa osiągnięcia / miejsca:
@@ -8127,7 +7681,6 @@ Punkty
         </div>
       )}
 
-      {/* Modal Zarządzania Herbami Drużyn i Rywali */}
       <TeamCrestModal
         isOpen={showTeamCrestsModal}
         onClose={() => setShowTeamCrestsModal(false)}

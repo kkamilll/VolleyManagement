@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
 import { TacticalPlay, ScoutingReport, TacticScope, TacticalMaterial } from '@/lib/types';
 
@@ -28,7 +28,6 @@ export async function GET(req: NextRequest) {
   const matches = db.matches || [];
   const events = db.events || [];
   
-  // Extract players and coaching staff from users
   const players = (db.users || []).map(u => ({
     id: u.id,
     name: u.name,
@@ -64,9 +63,8 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
 
-    // 1. Player or Coach writes a post/suggestion to a tactic
     if (body.type === 'ADD_POST') {
       const { tacticId, content } = body;
       if (!tacticId || !content?.trim()) {
@@ -93,7 +91,7 @@ export async function POST(req: NextRequest) {
       };
 
       tactic.posts.unshift(newPost);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({
         success: true,
@@ -102,7 +100,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2. Coach/Captain accepts, rejects or edits a player suggestion
     if (body.type === 'UPDATE_POST_STATUS') {
       const canManage = hasPermission(user, 'canManageTactics');
       if (!canManage) {
@@ -124,7 +121,7 @@ export async function POST(req: NextRequest) {
       if (coachComment !== undefined) post.coachComment = coachComment.trim();
       if (editedContent !== undefined) post.content = editedContent.trim();
 
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({
         success: true,
@@ -133,7 +130,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2b. Coach or Captain grants tactical editing permission to a requesting player
     if (body.type === 'GRANT_PLAYER_TACTIC_EDIT') {
       const canManage = hasPermission(user, 'canManageTactics');
       if (!canManage) {
@@ -151,7 +147,6 @@ export async function POST(req: NextRequest) {
       }
       targetUser.permissions.canManageTactics = true;
 
-      // Update post status if associated
       if (tacticId && postId) {
         const tactic = (db.tactics || []).find(t => t.id === tacticId);
         const post = tactic?.posts?.find(p => p.id === postId);
@@ -161,7 +156,7 @@ export async function POST(req: NextRequest) {
         }
       }
 
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({
         success: true,
@@ -169,7 +164,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2d. Coach/Captain toggles visibility of a tactic for players (visible vs hidden)
     if (body.type === 'TOGGLE_VISIBILITY') {
       const canManage = hasPermission(user, 'canManageTactics') || user.role === 'TRENER' || user.role === 'KIEROWNIK' || user.isCaptain;
       if (!canManage) {
@@ -185,7 +179,7 @@ export async function POST(req: NextRequest) {
       }
       tactic.isVisibleToPlayers = Boolean(isVisibleToPlayers);
       tactic.updatedAt = new Date().toISOString();
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({
         success: true,
         tactic,
@@ -195,7 +189,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 2c. Coach updates existing tactic directly (overwrites positions / drawing / title)
     if (body.type === 'UPDATE_TACTIC') {
       const canManage = hasPermission(user, 'canManageTactics');
       if (!canManage) {
@@ -216,7 +209,6 @@ export async function POST(req: NextRequest) {
 
       const existing = db.tactics[tacticIndex];
 
-      // Resolve opponent if matchId or eventId provided
       let resolvedOpponent = targetOpponent || existing.targetOpponent;
       let resolvedMatchId = matchId !== undefined ? (matchId || undefined) : existing.matchId;
       let resolvedEventId = eventId !== undefined ? (eventId || undefined) : existing.eventId;
@@ -267,7 +259,7 @@ export async function POST(req: NextRequest) {
         updatedAt: new Date().toISOString()
       };
 
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({
         success: true,
         tactic: db.tactics[tacticIndex],
@@ -275,7 +267,6 @@ export async function POST(req: NextRequest) {
       });
     }
 
-    // 3. Create or Save Tactic (Requires staff permission)
     const canManage = hasPermission(user, 'canManageTactics');
     if (!canManage) {
       return NextResponse.json({ error: 'Brak uprawnień do edycji taktyki (skontaktuj się z Trenerem lub Zarządem)' }, { status: 403 });
@@ -358,7 +349,7 @@ export async function POST(req: NextRequest) {
 
       if (!db.tactics) db.tactics = [];
       db.tactics.unshift(newTactic);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({ success: true, tactic: newTactic });
     }
@@ -383,7 +374,7 @@ export async function POST(req: NextRequest) {
 
       if (!db.scoutingReports) db.scoutingReports = [];
       db.scoutingReports.unshift(newScouting);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({ success: true, report: newScouting });
     }
@@ -450,7 +441,7 @@ export async function POST(req: NextRequest) {
 
       if (!db.tacticalMaterials) db.tacticalMaterials = [];
       db.tacticalMaterials.unshift(newMaterial);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
 
       return NextResponse.json({
         success: true,
@@ -485,19 +476,19 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: 'Brak ID elementu' }, { status: 400 });
   }
 
-  const db = readDatabase();
+  const db = await readDatabaseAsync();
 
   if (type === 'SCOUTING') {
     db.scoutingReports = (db.scoutingReports || []).filter(s => s.id !== id);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
     return NextResponse.json({ success: true });
   } else if (type === 'MATERIAL') {
     db.tacticalMaterials = (db.tacticalMaterials || []).filter(m => m.id !== id);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
     return NextResponse.json({ success: true, message: 'Materiał usunięty' });
   } else {
     db.tactics = (db.tactics || []).filter(t => t.id !== id);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
     return NextResponse.json({ success: true });
   }
 }

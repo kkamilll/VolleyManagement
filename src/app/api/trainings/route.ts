@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
 import { TrainingPlan, TrainingExercise, TrainingConclusion, TrainingComment } from '@/lib/types';
 
@@ -54,10 +54,9 @@ export async function POST(req: NextRequest) {
 
   try {
     const body = await req.json();
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     if (!db.trainingPlans) db.trainingPlans = [];
 
-    // 1. Dodawanie komentarza przez dowolnego zalogowanego użytkownika
     if (body.type === 'ADD_COMMENT') {
       const { planId, content } = body;
       if (!planId || !content?.trim()) {
@@ -78,16 +77,14 @@ export async function POST(req: NextRequest) {
       };
 
       plan.comments.push(newComment);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, comment: newComment });
     }
 
-    // Pozostałe akcje wymagają uprawnień trenerskich
     if (!canManage) {
       return NextResponse.json({ error: 'Brak uprawnień trenera do edycji rozpiski treningowej' }, { status: 403 });
     }
 
-    // 2. Utworzenie nowego planu treningowego
     if (body.type === 'CREATE_PLAN') {
       const { title, date, time, location, durationMinutes, mainGoal, secondaryGoals, intensity, equipmentNeeded, eventId, coachNotes } = body.plan || {};
       if (!title || !date || !mainGoal) {
@@ -117,11 +114,10 @@ export async function POST(req: NextRequest) {
       };
 
       db.trainingPlans.unshift(newPlan);
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, plan: newPlan });
     }
 
-    // 3. Aktualizacja głównych danych planu treningowego
     if (body.type === 'UPDATE_PLAN') {
       const { id, title, date, time, location, durationMinutes, mainGoal, secondaryGoals, intensity, equipmentNeeded, coachNotes, videoUrls } = body.plan || {};
       if (!id) return NextResponse.json({ error: 'Brak ID planu' }, { status: 400 });
@@ -146,11 +142,10 @@ export async function POST(req: NextRequest) {
         updatedAt: new Date().toISOString()
       };
 
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, plan: db.trainingPlans[planIndex] });
     }
 
-    // 4. Dodanie lub edycja ćwiczenia (z rysunkiem, grafiką, wideo)
     if (body.type === 'SAVE_EXERCISE') {
       const { planId, exercise } = body;
       if (!planId || !exercise?.title) {
@@ -183,11 +178,10 @@ export async function POST(req: NextRequest) {
       }
 
       plan.updatedAt = new Date().toISOString();
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, plan, exercise: exerciseData });
     }
 
-    // 5. Usunięcie ćwiczenia
     if (body.type === 'DELETE_EXERCISE') {
       const { planId, exerciseId } = body;
       const plan = db.trainingPlans.find(p => p.id === planId);
@@ -195,11 +189,10 @@ export async function POST(req: NextRequest) {
 
       plan.exercises = (plan.exercises || []).filter(e => e.id !== exerciseId);
       plan.updatedAt = new Date().toISOString();
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, plan });
     }
 
-    // 6. Dodanie wniosku/podsumowania trenera (plus, minus, uwaga indywidualna)
     if (body.type === 'ADD_CONCLUSION') {
       const { planId, conclusionType, content, targetPlayerId, targetPlayerName } = body;
       if (!planId || !content?.trim()) {
@@ -224,11 +217,10 @@ export async function POST(req: NextRequest) {
 
       plan.conclusions.unshift(newConclusion);
       plan.updatedAt = new Date().toISOString();
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, conclusion: newConclusion, plan });
     }
 
-    // 7. Usunięcie wniosku trenera
     if (body.type === 'DELETE_CONCLUSION') {
       const { planId, conclusionId } = body;
       const plan = db.trainingPlans.find(p => p.id === planId);
@@ -236,7 +228,7 @@ export async function POST(req: NextRequest) {
 
       plan.conclusions = (plan.conclusions || []).filter(c => c.id !== conclusionId);
       plan.updatedAt = new Date().toISOString();
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, plan });
     }
 
@@ -262,8 +254,8 @@ export async function DELETE(req: NextRequest) {
   const id = searchParams.get('id');
   if (!id) return NextResponse.json({ error: 'Brak ID planu' }, { status: 400 });
 
-  const db = readDatabase();
+  const db = await readDatabaseAsync();
   db.trainingPlans = (db.trainingPlans || []).filter(p => p.id !== id);
-  writeDatabase(db);
+  await writeDatabaseAsync(db);
   return NextResponse.json({ success: true, message: 'Plan treningowy został usunięty' });
 }

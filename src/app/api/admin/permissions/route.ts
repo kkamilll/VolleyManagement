@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
 import { Role, UserPermissions } from '@/lib/types';
 
@@ -14,9 +14,8 @@ export async function GET() {
       return NextResponse.json({ error: 'Brak uprawnień administratora' }, { status: 403 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const users = db.users.map(({ passwordHash, ...safeUser }) => {
-      // Ensure permissions object exists with sensible defaults if undefined
       const defaultPerms: UserPermissions = safeUser.role === 'KIEROWNIK' ? {
         canManageMatches: true,
         canManageEvents: true,
@@ -82,7 +81,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Brak ID użytkownika' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const targetUser = db.users.find(u => u.id === userId);
     if (!targetUser) {
       return NextResponse.json({ error: 'Użytkownik nie istnieje' }, { status: 404 });
@@ -90,7 +89,6 @@ export async function PUT(request: Request) {
 
     const isSuperUser = currentUser.role === 'KIEROWNIK' || hasPermission(currentUser, 'isAdmin');
 
-    // Update role if provided
     if (role && ['KIEROWNIK', 'TRENER', 'ZAWODNIK'].includes(role)) {
       if (role === 'KIEROWNIK' && !isSuperUser) {
         return NextResponse.json({ error: 'Tylko Kierownik drużyny może nadawać rolę Kierownika' }, { status: 403 });
@@ -98,7 +96,6 @@ export async function PUT(request: Request) {
       targetUser.role = role as Role;
     }
 
-    // Update permissions
     if (permissions && typeof permissions === 'object') {
       const currentAdminPerm = Boolean(targetUser.permissions?.isAdmin);
       const newAdminPerm = Boolean(permissions.isAdmin);
@@ -121,7 +118,7 @@ export async function PUT(request: Request) {
       };
     }
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     const { passwordHash: _, ...safeUpdated } = targetUser;
     return NextResponse.json({

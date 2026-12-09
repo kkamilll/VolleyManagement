@@ -90,7 +90,6 @@ export async function POST(request: Request) {
 
     const normalizedEmail = String(email).trim().toLowerCase();
 
-    // Ensure unique email across all clubs
     const allClubs = await listClubsAsync();
     for (const c of allClubs) {
       const cDb = await readDatabaseAsync(c.id);
@@ -116,7 +115,7 @@ export async function POST(request: Request) {
     const assignedPosition: PlayerPosition = validPositions.includes(position) ? position : defaultPos;
 
     const db = await readDatabaseAsync();
-    const passwordHash = bcrypt.hashSync(String(password), 8);
+    const passwordHash = bcrypt.hashSync(String(password), 10);
 
     const newUser: User = {
       id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -180,7 +179,6 @@ export async function PUT(request: Request) {
     const isSuper = isPlatformSuperAdmin(currentUser);
     const isManager = isSuper || currentUser.role === 'KIEROWNIK' || Boolean(currentUser.permissions?.isAdmin);
     const isStaff = isManager || currentUser.role === 'TRENER' || Boolean(currentUser.isCaptain);
-    // Only Kierownik, Trener or Captain can edit other players; users can edit themselves
     if (id !== currentUser.id && !isStaff) {
       return NextResponse.json({ error: 'Brak uprawnień do edycji tego profilu' }, { status: 403 });
     }
@@ -203,9 +201,16 @@ export async function PUT(request: Request) {
     const targetUser = db.users[userIndex];
     if (name) targetUser.name = name.trim();
     if ((currentUser.role === 'KIEROWNIK' || isPlatformSuperAdmin(currentUser)) && role) {
+      if (!['KIEROWNIK', 'TRENER', 'ZAWODNIK'].includes(role)) {
+        return NextResponse.json({ error: 'Nieprawidłowa rola użytkownika' }, { status: 400 });
+      }
       targetUser.role = role as Role;
     }
-    if (isCaptain !== undefined && (currentUser.role === 'KIEROWNIK' || currentUser.role === 'TRENER' || isPlatformSuperAdmin(currentUser))) {
+    const canAssignCaptain =
+      currentUser.role === 'KIEROWNIK' ||
+      isPlatformSuperAdmin(currentUser) ||
+      (currentUser.role === 'TRENER' && id !== currentUser.id);
+    if (isCaptain !== undefined && canAssignCaptain) {
       targetUser.isCaptain = Boolean(isCaptain);
     }
     if (number !== undefined) targetUser.number = number ? Number(number) : undefined;
@@ -223,7 +228,8 @@ export async function PUT(request: Request) {
       };
     }
     if (newPassword !== undefined && String(newPassword).trim() !== '' && isManager) {
-      targetUser.passwordHash = bcrypt.hashSync(String(newPassword), 8);
+      targetUser.passwordHash = bcrypt.hashSync(String(newPassword), 10);
+      targetUser.passwordChangedAt = new Date().toISOString();
     }
 
     await writeDatabaseAsync(db);

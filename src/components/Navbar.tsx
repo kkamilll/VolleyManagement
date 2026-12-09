@@ -28,23 +28,22 @@ import {
   ArrowRight,
   X,
   Menu,
-  Smartphone,
-  Download,
   FolderArchive,
   Camera,
   Compass,
   FileText,
-  User,
   Building2,
   Plus,
   LogIn
 } from 'lucide-react';
 import { Announcement } from '@/lib/types';
 import UserProfileModal from '@/components/UserProfileModal';
+import { getOwnTeamName } from '@/lib/own-team';
+import { safeUrl } from '@/lib/safe-url';
 
 export default function Navbar() {
   const pathname = usePathname();
-  const { user, logout, refreshUser } = useAuth();
+  const { user, logout } = useAuth();
   const { club, theme, allClubs, isSuperAdmin, switchClub } = useClub();
   const { isArchiveMode, activeSeason } = useSeasonArchive();
   const [showClubSwitcher, setShowClubSwitcher] = useState(false);
@@ -78,7 +77,7 @@ export default function Navbar() {
         const perm = await Notification.requestPermission();
         setBrowserNotificationPerm(perm);
         if (perm === 'granted') {
-          new Notification('Angels ZTP', {
+          new Notification(club?.name || getOwnTeamName(), {
             body: 'Powiadomienia włączone! Będziesz informowany o nowych meczach i ankietach.',
             icon: '/logo.jpg',
           });
@@ -106,7 +105,6 @@ export default function Navbar() {
         const incomingAnnouncements: Announcement[] = data.announcements || [];
         const incomingUnread: number = data.unreadCount || 0;
 
-        // If new unread arrived and notifications granted, trigger push notification
         if (
           prevUnreadRef.current !== null && 
           incomingUnread > prevUnreadRef.current && 
@@ -176,95 +174,61 @@ export default function Navbar() {
     }
   };
 
-  const getRoleBadge = (userObj?: any) => {
-    if (!userObj) return null;
-    if (userObj.isCaptain) {
-      return (
-        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-300">
-          <Crown className="w-3 h-3 text-amber-600" />
-          Kapitan
-        </span>
-      );
-    }
-    switch (userObj.role) {
-      case 'KIEROWNIK':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-300">
-            <Crown className="w-3 h-3 text-amber-600" />
-            Kierownik
-          </span>
-        );
-      case 'TRENER':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-50 text-sky-800 border border-sky-300">
-            <Flame className="w-3 h-3 text-sky-500" />
-            Trener
-          </span>
-        );
-      case 'ZAWODNIK':
-        return (
-          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200">
-            <Volleyball className="w-3 h-3 text-slate-500" />
-            Zawodnik
-          </span>
-        );
-      default:
-        return null;
-    }
-  };
-
   if (pathname === '/login' || pathname === '/register') {
     return null;
   }
 
-  // Dedicated High-Contrast Light SuperAdmin Header
   if (user && isSuperAdmin) {
     return (
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-slate-900 shadow-sm border-b border-slate-200">
-        <div className="h-[3px] w-full bg-gradient-to-r from-indigo-600 via-amber-500 to-indigo-600" />
+        <div className="h-[3px] w-full bg-gradient-to-r from-slate-900 via-amber-500 to-slate-900" />
         <div className="max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between h-16">
-          <Link href="/superadmin" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm">
+          <Link href="/superadmin" className="flex items-center gap-2.5 group min-w-0">
+            <div className="w-10 h-10 rounded-xl bg-slate-900 text-white flex items-center justify-center shadow-sm">
               <Crown className="w-5 h-5" />
             </div>
             <div className="flex flex-col leading-tight">
               <span className="font-black text-base sm:text-lg tracking-wider uppercase font-athletic text-slate-900">
                 SUPERADMIN
               </span>
-              <span className="text-[9px] sm:text-[10px] font-extrabold text-indigo-600 tracking-widest uppercase">
+              <span className="text-[9px] sm:text-[10px] font-extrabold text-sky-600 tracking-widest uppercase">
                 PORTAL DRUŻYN
               </span>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             <Link
               href="/superadmin"
-              className={`h-9 px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition border ${
+              aria-label="Kluby"
+              className={`h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition border ${
                 pathname === '/superadmin'
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
               }`}
             >
               <Building2 className="w-3.5 h-3.5" />
-              <span>Kluby</span>
+              <span className="hidden min-[380px]:inline">Kluby</span>
             </Link>
             <Link
               href="/portal"
-              className={`h-9 px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition border ${
+              aria-label="Strona Portalu"
+              className={`h-9 px-2.5 sm:px-3.5 rounded-xl text-xs font-bold inline-flex items-center gap-1.5 transition border ${
                 pathname === '/portal'
-                  ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                  ? 'bg-slate-900 text-white border-slate-900 shadow-xs'
                   : 'bg-slate-50 hover:bg-slate-100 text-slate-800 border-slate-200'
               }`}
             >
               <Volleyball className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Strona Portalu</span>
-              <span className="sm:hidden">Portal</span>
+              
             </Link>
             <button
               type="button"
               onClick={logout}
-              className="h-9 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
+              aria-label="Wyloguj"
+              title="Wyloguj"
+              className="h-9 px-2.5 sm:px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold inline-flex items-center gap-1.5 transition cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">Wyloguj</span>
@@ -275,7 +239,6 @@ export default function Navbar() {
     );
   }
 
-  // Public SaaS Portal Header when unauthenticated on /portal or /create-club
   if (!user && (pathname === '/portal' || pathname === '/create-club')) {
     return (
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md text-slate-800 shadow-sm border-b border-slate-200">
@@ -319,12 +282,9 @@ export default function Navbar() {
 
   return (
     <header className="print:hidden sticky top-0 z-40 bg-white/95 backdrop-blur-md text-slate-800 shadow-sm border-b border-slate-200">
-      {/* Dynamic Club Accent Ribbon */}
       <div className={`h-[2.5px] w-full bg-gradient-to-r ${theme.ribbonClass}`} />
-      {/* Main Navbar */}
       <div className="w-full">
         <div className="max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 flex items-center justify-between h-16">
-          {/* Logo & Brand (Dynamic per active club) */}
           <div className="flex items-center gap-2.5 shrink-0">
             <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group shrink-0">
               <div className={`w-10 h-10 sm:w-11 sm:h-11 rounded-xl ${club?.logoUrl ? 'bg-white p-0.5' : `${theme.badgeBgClass} ${theme.badgeTextClass}`} shadow-sm border border-slate-200 group-hover:border-amber-400 group-hover:shadow-md transition overflow-hidden shrink-0 flex items-center justify-center`}>
@@ -348,7 +308,6 @@ export default function Navbar() {
               </div>
             </Link>
 
-            {/* SuperAdmin Instant Club Switcher */}
             {isSuperAdmin && (
               <div className="relative hidden md:block">
                 <button
@@ -418,8 +377,7 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Desktop Nav Links */}
-          <nav className="hidden xl:flex items-center space-x-1 lg:space-x-1.5 shrink-0">
+          <nav className="nav-compact hidden xl:flex items-center space-x-1 lg:space-x-1.5 shrink-0">
             <Link
               href="/"
               className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
@@ -444,7 +402,6 @@ export default function Navbar() {
               <span>Terminarz</span>
             </Link>
 
-            {/* Rozgrywki with dropdown */}
             <div className="relative group shrink-0">
               <Link
                 href="/rozgrywki"
@@ -459,7 +416,6 @@ export default function Navbar() {
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition" />
               </Link>
 
-              {/* Submenu Dropdown */}
               <div className="absolute left-0 top-full pt-1.5 hidden group-hover:block z-50">
                 <div className="w-56 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 space-y-0.5">
                   <Link
@@ -511,22 +467,20 @@ export default function Navbar() {
               Kadra
             </Link>
 
-            {/* Taktyka with dropdown */}
             <div className="relative group shrink-0">
               <Link
                 href="/taktyka"
                 className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                  pathname.startsWith('/taktyka') || pathname.startsWith('/coach')
+                  pathname.startsWith('/taktyka')
                     ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <Target className={`w-4 h-4 ${(pathname.startsWith('/taktyka') || pathname.startsWith('/coach')) ? 'text-amber-400' : 'text-amber-600'}`} />
+                <Target className={`w-4 h-4 ${(pathname.startsWith('/taktyka')) ? 'text-amber-400' : 'text-amber-600'}`} />
                 <span>Taktyka</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition" />
               </Link>
 
-              {/* Submenu Dropdown */}
               <div className="absolute left-0 top-full pt-1.5 hidden group-hover:block z-50">
                 <div className="w-52 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 space-y-0.5">
                   <Link
@@ -547,7 +501,6 @@ export default function Navbar() {
               </div>
             </div>
 
-            {/* Treningi - osobna podstrona */}
             <Link
               href="/trening"
               className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
@@ -599,11 +552,9 @@ export default function Navbar() {
             )}
           </nav>
 
-          {/* User Section & Mobile Hamburger */}
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             <div className="hidden xl:block h-6 w-px bg-slate-200 mx-0.5" />
 
-            {/* Archive Mode Warning Badge (widoczny tylko gdy przeglądamy miniony sezon) */}
             {isArchiveMode && (
               <Link
                 href="/admin?tab=seasons"
@@ -617,7 +568,6 @@ export default function Navbar() {
               </Link>
             )}
 
-            {/* Notifications Bell */}
             <div className="relative shrink-0">
               <button
                 onClick={() => setShowNotifications(!showNotifications)}
@@ -632,10 +582,8 @@ export default function Navbar() {
                 )}
               </button>
 
-              {/* Notifications Dropdown Drawer */}
               {showNotifications && (
                 <div className="fixed sm:absolute right-3 sm:right-0 top-16 sm:top-full mt-2 w-[calc(100vw-1.5rem)] max-w-sm sm:w-[420px] bg-white border border-slate-200 rounded-3xl shadow-2xl p-4 z-50 text-slate-800">
-                  {/* Header */}
                   <div className="flex items-center justify-between pb-3 border-b border-slate-200">
                     <div className="flex items-center gap-2">
                       <div className="w-7 h-7 rounded-lg bg-sky-50 text-sky-700 border border-sky-200 flex items-center justify-center">
@@ -670,7 +618,6 @@ export default function Navbar() {
                     </div>
                   </div>
 
-                  {/* Browser Push Notification Permission Banner */}
                   {browserNotificationPerm !== 'granted' && (
                     <div className="mt-2.5 p-2.5 rounded-2xl bg-sky-50 border border-sky-200 flex items-center justify-between gap-2 shadow-sm">
                       <div className="text-[11px] text-sky-900">
@@ -685,7 +632,6 @@ export default function Navbar() {
                     </div>
                   )}
 
-                  {/* List of Announcements */}
                   <div className="mt-3 max-h-[380px] overflow-y-auto space-y-3 pr-1">
                     {announcements.length === 0 ? (
                       <div className="py-8 text-center text-slate-400 space-y-1">
@@ -705,7 +651,7 @@ export default function Navbar() {
                             onClick={() => {
                               if (ann.link) {
                                 setShowNotifications(false);
-                                window.location.href = ann.link;
+                                { const target = safeUrl(ann.link); if (target) window.location.href = target; }
                               }
                             }}
                             className={`p-3.5 rounded-2xl border transition-all duration-200 space-y-2.5 ${
@@ -720,7 +666,6 @@ export default function Navbar() {
                                 : 'bg-slate-50 border-slate-200 opacity-70 hover:opacity-100'
                             }`}
                           >
-                            {/* Card Top: Priority Badge + NEW / READ status + Date */}
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5">
                                 {isUrgent ? (
@@ -760,7 +705,6 @@ export default function Navbar() {
                               </div>
                             </div>
 
-                            {/* Card Title & Content */}
                             <div>
                               <h5 className="text-xs sm:text-sm font-black text-slate-900 leading-snug">
                                 {ann.title}
@@ -770,7 +714,6 @@ export default function Navbar() {
                               </p>
                             </div>
 
-                            {/* Card Footer */}
                             <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-[11px]">
                               <span className="text-slate-500 text-[10.5px]">
                                 Od: <strong className="text-slate-800">{ann.createdByName}</strong>
@@ -812,13 +755,11 @@ export default function Navbar() {
 
             {user ? (
               <div className="flex items-center gap-1.5 sm:gap-2">
-                {/* Profile Pill with Photo & Details - Clickable */}
                 <button
                   onClick={() => setShowProfileModal(true)}
                   className="flex items-center gap-2 sm:gap-2.5 h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-amber-400 shadow-sm transition text-left group cursor-pointer"
                   title="Kliknij, aby otworzyć swój profil"
                 >
-                  {/* Circular Avatar / Photo with hover camera hint */}
                   <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full overflow-hidden shrink-0 ring-1 ring-slate-200 group-hover:ring-amber-400 shadow-sm transition">
                     {user.avatar ? (
                       <img
@@ -836,8 +777,7 @@ export default function Navbar() {
                     </div>
                   </div>
 
-                  {/* Player Name, Number & Role */}
-                  <div className="hidden lg:flex flex-col text-left justify-center pr-0.5">
+                  <div className="hidden lg:flex xl:hidden min-[1680px]:flex flex-col text-left justify-center pr-0.5">
                     <div className="flex items-center gap-1.5 leading-none">
                       <span className="text-xs font-black text-slate-900 group-hover:text-sky-700 transition">
                         {user.name}
@@ -883,7 +823,6 @@ export default function Navbar() {
                   <ChevronDown className="hidden lg:block w-3.5 h-3.5 text-slate-400 group-hover:text-slate-700 transition -ml-0.5" />
                 </button>
 
-                {/* Symmetrical Logout Button */}
                 <button
                   onClick={logout}
                   className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white hover:bg-rose-50 hover:text-rose-600 border border-slate-200 hover:border-rose-200 text-slate-400 hover:text-rose-600 flex items-center justify-center transition shadow-sm"
@@ -910,7 +849,6 @@ export default function Navbar() {
               </div>
             )}
 
-            {/* Mobile Hamburger Button (Tylko na tabletach md..xl, bo na telefonach <md jest dedykowany dolny pasek nawigacyjny BottomNav) */}
             <button
               onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
               className="hidden md:flex xl:hidden p-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 text-slate-700 transition shadow-sm"
@@ -922,7 +860,6 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer (Tylko na tabletach md..xl) */}
       {isMobileMenuOpen && (
         <div className="hidden md:block xl:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-5 space-y-2 animate-fadeIn shadow-xl text-slate-800">
           <Link
@@ -1062,7 +999,6 @@ export default function Navbar() {
         </div>
       )}
 
-      {/* User Profile & Settings Modal rendered via React Portal at body level */}
       <UserProfileModal
         isOpen={showProfileModal}
         onClose={() => setShowProfileModal(false)}

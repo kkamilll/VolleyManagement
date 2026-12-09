@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
-import { readDatabase, writeDatabase, getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest } from '@/lib/db';
+import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
-import { MatchResult, VolleyballSet, LeagueMatchReport, Announcement, EventItem } from '@/lib/types';
+import { MatchResult, VolleyballSet, LeagueMatchReport, EventItem } from '@/lib/types';
 
 export async function GET(request: Request) {
   const user = await getServerUser();
@@ -15,7 +15,6 @@ export async function GET(request: Request) {
     (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
   );
 
-  // Compute team statistics
   let totalWins = 0;
   let totalLosses = 0;
   let setsWon = 0;
@@ -36,7 +35,6 @@ export async function GET(request: Request) {
     });
   });
 
-  // Attach linked report summaries if available
   const reportsMap = new Map<string, LeagueMatchReport>();
   (db.leagueReports || []).forEach(r => reportsMap.set(r.id, r));
 
@@ -90,14 +88,12 @@ export async function POST(request: Request) {
 
     const body = await request.json();
 
-    // Obsługa wsadowego importu meczów (rozegranych) oraz terminarza (przyszłych meczów)
     if (body.action === 'BATCH_IMPORT') {
       const { matchesToImport = [], fixturesToImport = [] } = body;
-      const db = readDatabase();
+      const db = await readDatabaseAsync();
       let importedMatchesCount = 0;
       let importedFixturesCount = 0;
 
-      // 1. Zapisz rozegrane mecze z wynikami
       if (Array.isArray(matchesToImport) && matchesToImport.length > 0) {
         matchesToImport.forEach((m: any) => {
           if (!m.opponent || !m.date) return;
@@ -109,7 +105,6 @@ export async function POST(request: Request) {
             opponentScore: Number(s.opponentScore) || 0
           }));
 
-          // Jeśli sety nie zostały rozpisane szczegółowo punkt po punkcie, wygeneruj zestaw setów
           if (validatedSets.length === 0 || validatedSets.length < teamSetsWon + opponentSetsWon) {
             validatedSets = [];
             for (let i = 1; i <= teamSetsWon + opponentSetsWon; i++) {
@@ -121,7 +116,6 @@ export async function POST(request: Request) {
             }
           }
 
-          // Sprawdź czy mecz z tą drużyną i w tej dacie już istnieje
           const exists = db.matches.find(
             old => old.opponent.toLowerCase() === m.opponent.toLowerCase() &&
                    old.date.slice(0, 10) === m.date.slice(0, 10)
@@ -151,7 +145,6 @@ export async function POST(request: Request) {
         });
       }
 
-      // 2. Zapisz przyszłe mecze do terminarza (db.events)
       if (Array.isArray(fixturesToImport) && fixturesToImport.length > 0) {
         if (!db.events) db.events = [];
         fixturesToImport.forEach((f: any) => {
@@ -184,7 +177,6 @@ export async function POST(request: Request) {
         });
       }
 
-      // 3. Zapisz tabelę ligową (jeśli zaimportowano wsad z tabelą)
       let importedTableCount = 0;
       if (Array.isArray(body.tableToImport) && body.tableToImport.length > 0) {
         const targetPhaseId = body.leaguePhaseId || db.activeLeaguePhaseId || 'faza_1';
@@ -198,7 +190,6 @@ export async function POST(request: Request) {
         importedTableCount = body.tableToImport.length;
       }
 
-      // 4. Zapisz oficjalny terminarz & wyniki VolleyStation
       let importedScheduleCount = 0;
       if (Array.isArray(body.scheduleMatches) && body.scheduleMatches.length > 0) {
         if (!db.leagueSchedule) db.leagueSchedule = [];
@@ -220,7 +211,7 @@ export async function POST(request: Request) {
         });
       }
 
-      writeDatabase(db);
+      await writeDatabaseAsync(db);
       return NextResponse.json({
         success: true,
         importedMatchesCount,
@@ -257,7 +248,7 @@ export async function POST(request: Request) {
       };
     });
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
 
     const cleanOpponent = opponent.trim();
     if (opponentLogo) {
@@ -288,7 +279,6 @@ export async function POST(request: Request) {
     };
     db.matches.push(newMatch);
 
-    // Auto-create match result announcement
     if (!db.announcements) db.announcements = [];
     const won = newMatch.teamSetsWon > newMatch.opponentSetsWon;
     const matchScoreStr = `${newMatch.teamSetsWon}:${newMatch.opponentSetsWon}`;
@@ -308,7 +298,6 @@ export async function POST(request: Request) {
       readBy: [{ userId: user.id, userName: user.name, readAt: new Date().toISOString() }]
     });
 
-    // If reportId provided, link the report back
     if (newMatch.reportId && db.leagueReports) {
       const rep = db.leagueReports.find(r => r.id === newMatch.reportId);
       if (rep) {
@@ -316,7 +305,7 @@ export async function POST(request: Request) {
       }
     }
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,
@@ -349,7 +338,7 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: 'Brak ID meczu' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const match = db.matches.find(m => m.id === id);
     if (!match) {
       return NextResponse.json({ error: 'Mecz nie istnieje' }, { status: 404 });
@@ -363,12 +352,10 @@ export async function PUT(request: Request) {
       }
     }
 
-    // If reportId is changing
     if (reportId !== undefined) {
       const oldReportId = match.reportId;
       match.reportId = reportId || undefined;
 
-      // Update old report link if existed
       if (oldReportId && db.leagueReports) {
         const oldRep = db.leagueReports.find(r => r.id === oldReportId);
         if (oldRep && oldRep.matchId === match.id) {
@@ -376,7 +363,6 @@ export async function PUT(request: Request) {
         }
       }
 
-      // Update new report link if exists
       if (reportId && db.leagueReports) {
         const newRep = db.leagueReports.find(r => r.id === reportId);
         if (newRep) {
@@ -391,7 +377,7 @@ export async function PUT(request: Request) {
     if (leaguePhaseId !== undefined) match.leaguePhaseId = leaguePhaseId || undefined;
     if (leaguePhaseName !== undefined) match.leaguePhaseName = leaguePhaseName || undefined;
 
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({
       success: true,
@@ -423,7 +409,7 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: 'Brak ID meczu' }, { status: 400 });
     }
 
-    const db = readDatabase();
+    const db = await readDatabaseAsync();
     const matchToRemove = db.matches.find(m => m.id === id);
     if (matchToRemove?.reportId && db.leagueReports) {
       const rep = db.leagueReports.find(r => r.id === matchToRemove.reportId);
@@ -433,7 +419,7 @@ export async function DELETE(request: Request) {
     }
 
     db.matches = db.matches.filter(m => m.id !== id);
-    writeDatabase(db);
+    await writeDatabaseAsync(db);
 
     return NextResponse.json({ success: true, message: 'Mecz został usunięty' });
   } catch (error) {

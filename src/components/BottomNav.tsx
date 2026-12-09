@@ -13,8 +13,6 @@ import {
   CreditCard,
   Users,
   Shield,
-  Flame,
-  Smartphone,
   MoreHorizontal,
   X,
   ChevronRight,
@@ -28,7 +26,6 @@ export default function BottomNav() {
   const { club, isSuperAdmin } = useClub();
   const [showMoreMenu, setShowMoreMenu] = useState(false);
 
-  // Close more menu when route changes
   useEffect(() => {
     setShowMoreMenu(false);
   }, [pathname]);
@@ -56,7 +53,7 @@ export default function BottomNav() {
       label: 'Taktyka',
       href: '/taktyka',
       icon: Target,
-      isActive: pathname.startsWith('/taktyka') || pathname.startsWith('/coach')
+      isActive: pathname.startsWith('/taktyka')
     },
     {
       label: 'Klub',
@@ -80,7 +77,6 @@ export default function BottomNav() {
 
   return (
     <>
-      {/* Mobile Bottom Sheet Drawer for "Klub / Więcej" */}
       {showMoreMenu && (
         <div
           className="md:hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex flex-col justify-end animate-fadeIn"
@@ -90,7 +86,6 @@ export default function BottomNav() {
             className="bg-white border-t border-slate-200 rounded-t-3xl p-5 shadow-2xl max-h-[80vh] overflow-y-auto space-y-3 pb-[max(2rem,calc(env(safe-area-inset-bottom)+1.5rem))] text-slate-800"
             onClick={e => e.stopPropagation()}
           >
-            {/* Sheet Handle & Header */}
             <div className="flex items-center justify-between pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2.5">
                 {club?.logoUrl ? (
@@ -114,7 +109,6 @@ export default function BottomNav() {
               </button>
             </div>
 
-            {/* Quick Grid Links */}
             <div className="grid grid-cols-2 gap-2.5 pt-1">
               <Link
                 href="/fees"
@@ -222,12 +216,12 @@ export default function BottomNav() {
                 href="/raport-sezonu"
                 onClick={() => setShowMoreMenu(false)}
                 className={`p-3.5 rounded-2xl border transition flex flex-col justify-between ${pathname.startsWith('/raport-sezonu')
-                    ? 'bg-indigo-50 border-indigo-300 text-indigo-800 shadow-sm'
-                    : 'bg-slate-50/80 border-slate-200 text-slate-700 hover:bg-indigo-50/50 hover:border-indigo-200'
+                    ? 'bg-sky-50 border-sky-300 text-sky-800 shadow-sm'
+                    : 'bg-slate-50/80 border-slate-200 text-slate-700 hover:bg-sky-50/50 hover:border-sky-200'
                   }`}
               >
                 <div className="flex items-center justify-between mb-2">
-                  <div className="w-8 h-8 rounded-xl bg-indigo-100 text-indigo-700 flex items-center justify-center">
+                  <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
                     <FileText className="w-4 h-4" />
                   </div>
                   <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
@@ -242,7 +236,6 @@ export default function BottomNav() {
         </div>
       )}
 
-      {/* Main Fixed Bottom Navigation Bar */}
       <nav
         className="print:hidden md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(15,23,42,0.06)] px-2 pt-1.5 pb-[max(0.5rem,calc(env(safe-area-inset-bottom)+0.25rem))]"
         aria-label="Nawigacja mobilna"

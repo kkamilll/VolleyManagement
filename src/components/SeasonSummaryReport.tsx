@@ -163,10 +163,8 @@ function SeasonSummaryReportInner() {
 
   return (
     <div className="min-h-screen bg-slate-100 text-slate-900 print:bg-white print:text-black font-sans pb-24 print:pb-0">
-      {/* ACTION BAR (HIDDEN IN PRINT / PDF) */}
       <div className="print:hidden sticky top-0 z-40 bg-slate-900/95 backdrop-blur-md border-b border-slate-700 text-slate-100 py-3 shadow-lg">
         <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 flex flex-col gap-2.5">
-          {/* Row 1: Back, Mode Tabs, Print PDF */}
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
               <Link
@@ -177,7 +175,6 @@ function SeasonSummaryReportInner() {
                 <span className="hidden sm:inline">Wróć</span>
               </Link>
 
-              {/* 3 Mode Tabs */}
               <div className="inline-flex items-center gap-1 p-1 bg-slate-800 border border-slate-700 rounded-xl">
                 <button
                   type="button"
@@ -228,7 +225,6 @@ function SeasonSummaryReportInner() {
             </button>
           </div>
 
-          {/* Row 2: Context controls (Season select, Player select, Financials toggle) */}
           <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-slate-800 text-xs">
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1.5">
@@ -285,10 +281,8 @@ function SeasonSummaryReportInner() {
         </div>
       </div>
 
-      {/* PRINTABLE A4 SHEET WRAPPER */}
       <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 py-4 sm:py-6 lg:py-8 print:p-0 print:max-w-none">
         <div className="bg-white rounded-3xl print:rounded-none shadow-xl print:shadow-none border border-slate-200 print:border-none p-5 sm:p-9 lg:p-11 space-y-7">
-          {/* DOCUMENT HEADER (SHARED ACROSS ALL 3 MODES) */}
           <div className="border-b-2 border-slate-900 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className="w-14 h-14 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center font-black text-xl border-2 border-amber-400 overflow-hidden shrink-0">
@@ -329,12 +323,8 @@ function SeasonSummaryReportInner() {
             </div>
           </div>
 
-          {/* ========================================================== */}
-          {/* TAB 1: DRUŻYNA (TEAM SUMMARY)                              */}
-          {/* ========================================================== */}
           {activeTab === 'team' && (
             <div className="space-y-7">
-              {/* KPI Strip */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 break-inside-avoid">
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
@@ -377,7 +367,7 @@ function SeasonSummaryReportInner() {
 
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="text-[10px] font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
-                    <Award className="w-3.5 h-3.5 text-indigo-600" />
+                    <Award className="w-3.5 h-3.5 text-sky-600" />
                     <span>Liderzy</span>
                   </div>
                   <div className="text-xs font-black text-slate-900 mt-1.5 truncate" title={summary.topScorer}>
@@ -389,7 +379,6 @@ function SeasonSummaryReportInner() {
                 </div>
               </div>
 
-              {/* Team Insights Row: Form, Home/Away, Scoring Breakdown & Specialist Awards */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 break-inside-avoid">
                 <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-3">
                   <div className="flex items-center justify-between">
@@ -426,7 +415,7 @@ function SeasonSummaryReportInner() {
                     </div>
                     <div className="p-2.5 rounded-xl bg-white border border-slate-200">
                       <div className="text-[10px] font-bold uppercase text-slate-500">Tie-breaki</div>
-                      <div className="font-mono font-black text-indigo-700 mt-0.5">
+                      <div className="font-mono font-black text-sky-700 mt-0.5">
                         {summary.tieBreaksWon ?? 0}/{summary.tieBreaksPlayed ?? 0}
                       </div>
                     </div>
@@ -441,7 +430,7 @@ function SeasonSummaryReportInner() {
                       </div>
                       <div className="h-2.5 w-full rounded-full overflow-hidden flex bg-slate-200">
                         <div className="bg-sky-500 h-full" style={{ width: `${summary.scoringBreakdown.attackPct}%` }} />
-                        <div className="bg-indigo-500 h-full" style={{ width: `${summary.scoringBreakdown.blockPct}%` }} />
+                        <div className="bg-sky-500 h-full" style={{ width: `${summary.scoringBreakdown.blockPct}%` }} />
                         <div className="bg-emerald-500 h-full" style={{ width: `${summary.scoringBreakdown.servePct}%` }} />
                       </div>
                     </div>
@@ -476,7 +465,6 @@ function SeasonSummaryReportInner() {
                 )}
               </div>
 
-              {/* Matches Table */}
               <div className="space-y-2.5 break-inside-avoid">
                 <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
                   <Trophy className="w-4 h-4 text-amber-500" />
@@ -524,7 +512,6 @@ function SeasonSummaryReportInner() {
                 )}
               </div>
 
-              {/* Squad Stats Table */}
               <div className="space-y-2.5 break-inside-avoid">
                 <div className="flex items-center justify-between">
                   <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
@@ -588,11 +575,10 @@ function SeasonSummaryReportInner() {
                 </div>
               </div>
 
-              {/* League Table (if exists) */}
               {leagueTable && leagueTable.length > 0 && (
                 <div className="space-y-2.5 break-inside-avoid">
                   <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
-                    <Shield className="w-4 h-4 text-indigo-600" />
+                    <Shield className="w-4 h-4 text-sky-600" />
                     <span>Tabela Ligowa</span>
                   </h2>
                   <div className="overflow-x-auto border border-slate-200 rounded-2xl">
@@ -631,7 +617,6 @@ function SeasonSummaryReportInner() {
                 </div>
               )}
 
-              {/* Financials (Staff only & toggleable) */}
               {includeFinancials && isStaff && financials && (
                 <div className="space-y-2.5 break-inside-avoid">
                   <h2 className="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2">
@@ -663,9 +648,6 @@ function SeasonSummaryReportInner() {
             </div>
           )}
 
-          {/* ========================================================== */}
-          {/* TAB 2: ZAWODNIK (INDIVIDUAL PLAYER SEASON CARD)            */}
-          {/* ========================================================== */}
           {activeTab === 'player' && (
             <div className="space-y-6">
               {!selectedPlayer ? (
@@ -674,7 +656,6 @@ function SeasonSummaryReportInner() {
                 </div>
               ) : (
                 <>
-                  {/* Player Identity Banner (Clean Light Style) */}
                   <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-slate-50 via-white to-amber-50/70 border border-slate-200 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 break-inside-avoid">
                     <div className="flex items-center gap-4">
                       <div className="w-16 h-16 rounded-2xl bg-amber-100 text-amber-900 border border-amber-300 flex items-center justify-center font-black text-2xl font-mono overflow-hidden shrink-0">
@@ -738,7 +719,6 @@ function SeasonSummaryReportInner() {
                     </div>
                   </div>
 
-                  {/* Player Point Profile Bar (computed reliably from attack/block/serve) */}
                   {(() => {
                     const atk = Number(selectedPlayer.totalAttack) || 0;
                     const blk = Number(selectedPlayer.totalBlock) || 0;
@@ -758,19 +738,18 @@ function SeasonSummaryReportInner() {
                         </div>
                         <div className="h-3 w-full rounded-full overflow-hidden flex bg-slate-200">
                           {atkPct > 0 && <div className="bg-sky-500 h-full" style={{ width: `${atkPct}%` }} />}
-                          {blkPct > 0 && <div className="bg-indigo-500 h-full" style={{ width: `${blkPct}%` }} />}
+                          {blkPct > 0 && <div className="bg-sky-500 h-full" style={{ width: `${blkPct}%` }} />}
                           {srvPct > 0 && <div className="bg-emerald-500 h-full" style={{ width: `${srvPct}%` }} />}
                         </div>
                       </div>
                     );
                   })()}
 
-                  {/* Scoring & Match Stats Grid */}
                   <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 break-inside-avoid">
                     {[
                       { label: 'Punkty razem', value: selectedPlayer.totalPoints, accent: 'text-slate-950' },
                       { label: 'Atak', value: selectedPlayer.totalAttack, accent: 'text-sky-700' },
-                      { label: 'Blok', value: selectedPlayer.totalBlock, accent: 'text-indigo-700' },
+                      { label: 'Blok', value: selectedPlayer.totalBlock, accent: 'text-sky-700' },
                       { label: 'Zagrywka / Asy', value: selectedPlayer.totalServe, accent: 'text-emerald-700' },
                       { label: 'Śr. pkt / mecz', value: selectedPlayer.avgPointsPerMatch, accent: 'text-amber-700' },
                       { label: 'Rozegrane mecze', value: selectedPlayer.matchesPlayed, accent: 'text-slate-900' },
@@ -784,7 +763,6 @@ function SeasonSummaryReportInner() {
                     ))}
                   </div>
 
-                  {/* Attendance Breakdown */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4 break-inside-avoid">
                     <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-3.5">
                       <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
@@ -862,7 +840,6 @@ function SeasonSummaryReportInner() {
                     </div>
                   </div>
 
-                  {/* Coach Notes */}
                   <div className="p-5 rounded-2xl bg-amber-50/60 border border-amber-200 space-y-1.5 break-inside-avoid">
                     <div className="text-[11px] font-black uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
                       <FileText className="w-3.5 h-3.5 text-amber-600" />
@@ -879,13 +856,9 @@ function SeasonSummaryReportInner() {
             </div>
           )}
 
-          {/* ========================================================== */}
-          {/* TAB 3: TRENER (COACH / STAFF SEASON SUMMARY)               */}
-          {/* ========================================================== */}
           {activeTab === 'coach' && coachSummary && (
             <div className="space-y-6">
-              {/* Coach Identity Card (Clean Light Style) */}
-              <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-sky-50/80 via-white to-indigo-50/60 border border-sky-200/80 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 break-inside-avoid">
+              <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-sky-50/80 via-white to-sky-50/60 border border-sky-200/80 text-slate-900 flex flex-col sm:flex-row sm:items-center justify-between gap-4 break-inside-avoid">
                 <div className="flex items-center gap-4">
                   <div className="w-14 h-14 rounded-2xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center font-black text-2xl shrink-0">
                     <ClipboardList className="w-7 h-7" />
@@ -920,7 +893,6 @@ function SeasonSummaryReportInner() {
                 </div>
               </div>
 
-              {/* Extra Coach Insights: Form, Home/Away, Roster Position Breakdown */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 break-inside-avoid">
                 <div className="p-4 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-2.5">
                   <div className="flex items-center justify-between">
@@ -957,7 +929,7 @@ function SeasonSummaryReportInner() {
                     </div>
                     <div className="p-2.5 rounded-xl bg-white border border-slate-200">
                       <div className="text-[10px] font-bold uppercase text-slate-500">Tie-breaki</div>
-                      <div className="font-mono font-black text-indigo-700 mt-0.5">
+                      <div className="font-mono font-black text-sky-700 mt-0.5">
                         {coachSummary.tieBreaksWon ?? 0}/{coachSummary.tieBreaksPlayed ?? 0}
                       </div>
                     </div>
@@ -974,7 +946,7 @@ function SeasonSummaryReportInner() {
                         key={item.position}
                         className="px-2.5 py-1 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-800"
                       >
-                        {item.position}: <span className="font-mono font-black text-indigo-700">{item.count}</span>
+                        {item.position}: <span className="font-mono font-black text-sky-700">{item.count}</span>
                       </span>
                     ))}
                   </div>
@@ -984,7 +956,6 @@ function SeasonSummaryReportInner() {
                 </div>
               </div>
 
-              {/* Coaching Output Grid */}
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3 break-inside-avoid">
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="text-[10px] font-black uppercase text-slate-500">Bilans Meczów</div>
@@ -1027,7 +998,6 @@ function SeasonSummaryReportInner() {
                 </div>
               </div>
 
-              {/* Top Attendance + Top Scorers */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 break-inside-avoid">
                 <div className="p-5 rounded-2xl bg-white border border-slate-200 space-y-3">
                   <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 flex items-center gap-2">
@@ -1078,7 +1048,6 @@ function SeasonSummaryReportInner() {
             </div>
           )}
 
-          {/* PRINT FOOTER / SIGNATURE BLOCK */}
           <div className="pt-8 mt-6 border-t border-slate-200 grid grid-cols-2 gap-8 text-xs text-slate-500 break-inside-avoid">
             <div>
               <div className="font-bold text-slate-700">{club.name}</div>

@@ -8,11 +8,11 @@ import {
   Trash2, 
   X, 
   Check, 
-  Sparkles,
   AlertCircle,
   Plus
 } from 'lucide-react';
 import { TeamCrestBadge } from '@/lib/team-crests';
+import { isOwnTeam } from '@/lib/own-team';
 
 interface TeamCrestModalProps {
   isOpen: boolean;
@@ -40,13 +40,12 @@ export default function TeamCrestModal({
 
   if (!isOpen) return null;
 
-  // Unified list of team names (known teams + teams already in teamCrests, excluding Angels ZTP)
   const allTeamNames = Array.from(
     new Set([
       ...knownTeams,
       ...Object.keys(teamCrests)
     ])
-  ).filter(t => !t.toLowerCase().includes('angels') && t.trim().length > 0)
+  ).filter(t => !isOwnTeam(t) && t.trim().length > 0)
    .sort((a, b) => a.localeCompare(b, 'pl'));
 
   const effectiveTeamName = selectedTeam === '__custom__' ? customTeamName.trim() : (selectedTeam || customTeamName).trim();
@@ -166,7 +165,6 @@ export default function TeamCrestModal({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/70 backdrop-blur-sm animate-fadeIn">
       <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh]">
         
-        {/* Header */}
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-slate-50/80">
           <div className="flex items-center gap-2.5">
             <div className="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 flex items-center justify-center border border-sky-200 shadow-2xs">
@@ -189,10 +187,8 @@ export default function TeamCrestModal({
           </button>
         </div>
 
-        {/* Content Body */}
         <div className="overflow-y-auto p-4 sm:p-6 space-y-6">
           
-          {/* Alerts */}
           {errorMsg && (
             <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />
@@ -207,7 +203,6 @@ export default function TeamCrestModal({
             </div>
           )}
 
-          {/* Formularz dodawania / aktualizacji herbu */}
           <form onSubmit={handleSave} className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black uppercase tracking-wider text-slate-800 font-athletic flex items-center gap-1.5">
@@ -219,7 +214,6 @@ export default function TeamCrestModal({
               </span>
             </div>
 
-            {/* Wybór drużyny */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold text-slate-700">
                 Wybierz drużynę lub wpisz nową:
@@ -259,7 +253,6 @@ export default function TeamCrestModal({
               </div>
             </div>
 
-            {/* Przełącznik: Plik z urządzenia / Link URL */}
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <button
@@ -313,7 +306,6 @@ export default function TeamCrestModal({
               )}
             </div>
 
-            {/* Podgląd herbu */}
             {effectiveTeamName && (
               <div className="flex items-center gap-3 pt-2 border-t border-slate-200">
                 <span className="text-xs font-bold text-slate-500">Podgląd herbu:</span>
@@ -337,7 +329,6 @@ export default function TeamCrestModal({
               </div>
             )}
 
-            {/* Przycisk zapisu */}
             <div className="flex justify-end pt-2">
               <button
                 type="submit"
@@ -356,7 +347,6 @@ export default function TeamCrestModal({
             </div>
           </form>
 
-          {/* Galeria zapisanych herbów */}
           <div className="space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 font-athletic">
               Zapisane Herby w Bazie ({Object.keys(teamCrests).length})
@@ -416,7 +406,6 @@ export default function TeamCrestModal({
 
         </div>
 
-        {/* Footer */}
         <div className="px-5 py-3 border-t border-slate-200 bg-slate-50/70 flex justify-end">
           <button
             onClick={onClose}
