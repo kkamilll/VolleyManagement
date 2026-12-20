@@ -58,8 +58,8 @@ function LoginFormInner() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center px-4 py-8 bg-[#f8fafc] relative overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(99,102,241,0.10),transparent_55%)]" />
+    <div className="min-h-screen w-full flex items-center justify-center px-4 py-8 bg-slate-50 relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(61,104,242,0.10),transparent_55%)]" />
 
       <div className="max-w-md w-full bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/5 relative z-10 overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-slate-900 via-amber-500 to-slate-900" />
@@ -127,7 +127,7 @@ function LoginFormInner() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white font-black shadow-md shadow-slate-900/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98] uppercase"
+              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-sky-600 hover:bg-sky-700 text-white font-black shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98] uppercase"
             >
               {loading ? (
                 <span className="flex items-center gap-2">
@@ -160,7 +160,7 @@ function LoginFormInner() {
 
 export default function LoginPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-[#f8fafc]" />}>
+    <Suspense fallback={<div className="min-h-screen bg-slate-50" />}>
       <LoginFormInner />
     </Suspense>
   );

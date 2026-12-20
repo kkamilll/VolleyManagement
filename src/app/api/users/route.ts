@@ -10,6 +10,16 @@ import { getServerUser, isPlatformSuperAdmin } from '@/lib/auth';
 import { listClubsAsync } from '@/lib/clubs';
 import { User, Role, PlayerPosition } from '@/lib/types';
 
+const VALID_POSITIONS: PlayerPosition[] = [
+  'Przyjmujący',
+  'Atakujący',
+  'Rozgrywający',
+  'Środkowy',
+  'Libero',
+  'Sztab trenerski',
+  'Zarząd',
+];
+
 export async function GET(request: Request) {
   const currentUser = await getServerUser();
   if (!currentUser) {
@@ -101,18 +111,9 @@ export async function POST(request: Request) {
     const requestedRole: Role = role === 'KIEROWNIK' || role === 'TRENER' ? role : 'ZAWODNIK';
     const assignedRole: Role = isManager ? requestedRole : 'ZAWODNIK';
 
-    const validPositions: PlayerPosition[] = [
-      'Przyjmujący',
-      'Atakujący',
-      'Rozgrywający',
-      'Środkowy',
-      'Libero',
-      'Sztab trenerski',
-      'Zarząd',
-    ];
     const defaultPos: PlayerPosition =
       assignedRole === 'KIEROWNIK' ? 'Zarząd' : assignedRole === 'TRENER' ? 'Sztab trenerski' : 'Przyjmujący';
-    const assignedPosition: PlayerPosition = validPositions.includes(position) ? position : defaultPos;
+    const assignedPosition: PlayerPosition = VALID_POSITIONS.includes(position) ? position : defaultPos;
 
     const db = await readDatabaseAsync();
     const passwordHash = bcrypt.hashSync(String(password), 10);
@@ -199,7 +200,21 @@ export async function PUT(request: Request) {
     }
 
     const targetUser = db.users[userIndex];
-    if (name) targetUser.name = name.trim();
+    // Trener/kapitan bez uprawnień administratora nie edytuje kont kierownictwa
+    const targetIsPrivileged = targetUser.role === 'KIEROWNIK' || Boolean(targetUser.permissions?.isAdmin);
+    if (id !== currentUser.id && targetIsPrivileged && !isManager) {
+      return NextResponse.json({ error: 'Tylko Kierownik może edytować profil członka zarządu' }, { status: 403 });
+    }
+    if (name !== undefined) {
+      const trimmed = String(name).trim();
+      if (trimmed.length < 2 || trimmed.length > 100) {
+        return NextResponse.json({ error: 'Imię i nazwisko musi mieć od 2 do 100 znaków' }, { status: 400 });
+      }
+      targetUser.name = trimmed;
+    }
+    if (position && !VALID_POSITIONS.includes(position)) {
+      return NextResponse.json({ error: 'Nieprawidłowa pozycja' }, { status: 400 });
+    }
     if ((currentUser.role === 'KIEROWNIK' || isPlatformSuperAdmin(currentUser)) && role) {
       if (!['KIEROWNIK', 'TRENER', 'ZAWODNIK'].includes(role)) {
         return NextResponse.json({ error: 'Nieprawidłowa rola użytkownika' }, { status: 400 });
@@ -216,7 +231,7 @@ export async function PUT(request: Request) {
     if (number !== undefined) targetUser.number = number ? Number(number) : undefined;
     if (position) targetUser.position = position as PlayerPosition;
     if (height !== undefined) targetUser.height = height ? Number(height) : undefined;
-    if (phone !== undefined) targetUser.phone = phone.trim();
+    if (phone !== undefined) targetUser.phone = String(phone).trim().slice(0, 30);
     if (status && isStaff) targetUser.status = status;
     if (avatar !== undefined) {
       targetUser.avatar = avatar ? String(avatar).trim() : undefined;

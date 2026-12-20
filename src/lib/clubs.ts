@@ -2,6 +2,7 @@ import fs from 'fs';
 import path from 'path';
 import { AppDatabase } from './types';
 import { getMongoDb, isMongoConfigured } from './mongodb';
+import { DATA_DIR } from './data-dir';
 import {
   Club,
   ClubPlan,
@@ -15,7 +16,6 @@ import {
 export type { Club, ClubPlan, ClubTheme };
 export { CLUB_THEMES, DEFAULT_CLUB_ID, ACTIVE_CLUB_COOKIE_NAME, getClubTheme };
 
-const DATA_DIR = path.join(process.cwd(), 'data');
 const CLUBS_FILE = path.join(DATA_DIR, 'clubs.json');
 const CLUBS_DATA_DIR = path.join(DATA_DIR, 'clubs');
 
@@ -197,6 +197,7 @@ export function generateInviteCode(name: string): string {
   const prefix = name
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[łŁ]/g, 'l')
     .replace(/[^a-zA-Z0-9]/g, '')
     .toUpperCase()
     .slice(0, 6) || 'VOLLEY';

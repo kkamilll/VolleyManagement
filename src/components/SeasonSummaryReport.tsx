@@ -129,7 +129,7 @@ function SeasonSummaryReportInner() {
           <div className="pt-2 flex justify-center">
             <Link
               href="/"
-              className="px-4 py-2 rounded-xl bg-slate-900 text-amber-400 text-xs font-bold transition"
+              className="px-4 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold transition"
             >
               Powrót na stronę główną
             </Link>
@@ -285,7 +285,7 @@ function SeasonSummaryReportInner() {
         <div className="bg-white rounded-3xl print:rounded-none shadow-xl print:shadow-none border border-slate-200 print:border-none p-5 sm:p-9 lg:p-11 space-y-7">
           <div className="border-b-2 border-slate-900 pb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-slate-950 text-amber-400 flex items-center justify-center font-black text-xl border-2 border-amber-400 overflow-hidden shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-sky-600 text-white flex items-center justify-center font-black text-xl border-2 border-amber-400 overflow-hidden shrink-0">
                 {club.logoUrl ? (
                   <img src={club.logoUrl} alt={club.name} className="w-full h-full object-cover" />
                 ) : (

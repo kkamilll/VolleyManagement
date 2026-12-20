@@ -8,6 +8,7 @@ import {
   deleteClubRecordAsync,
   generateInviteCode,
   DEFAULT_CLUB_ID,
+  CLUB_THEMES,
   ClubTheme,
   ClubPlan,
 } from '@/lib/clubs';
@@ -297,8 +298,19 @@ export async function PATCH(req: NextRequest) {
       patch.subtitle = String(city).trim().toUpperCase() || 'VOLLEYBALL CLUB';
     }
     if (leagueName !== undefined) patch.leagueName = String(leagueName).trim();
-    if (logoUrl !== undefined) patch.logoUrl = String(logoUrl).trim();
-    if (themeId) patch.themeId = themeId;
+    if (logoUrl !== undefined) {
+      const logo = String(logoUrl).trim();
+      if (logo && !/^(https?:\/\/|\/|data:image\/)/i.test(logo)) {
+        return NextResponse.json({ error: 'Nieprawidłowy adres logo' }, { status: 400 });
+      }
+      patch.logoUrl = logo;
+    }
+    if (themeId) {
+      if (!CLUB_THEMES.some((t) => t.id === themeId)) {
+        return NextResponse.json({ error: 'Nieznany motyw klubu' }, { status: 400 });
+      }
+      patch.themeId = themeId;
+    }
     if (regenerateInviteCode) patch.inviteCode = generateInviteCode(patch.name || existing.name);
 
     if (superAdmin) {

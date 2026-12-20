@@ -382,7 +382,7 @@ export default function SuperAdminPage() {
         </p>
         <Link
           href="/"
-          className="h-10 px-5 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs uppercase inline-flex items-center gap-2"
+          className="h-10 px-5 rounded-xl bg-sky-600 text-white font-bold text-xs uppercase inline-flex items-center gap-2"
         >
           Wróć do swojego klubu
         </Link>
@@ -457,7 +457,7 @@ export default function SuperAdminPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(true)}
-                className="col-span-2 sm:col-span-1 h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap active:scale-95"
+                className="col-span-2 sm:col-span-1 h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap active:scale-95"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
                 <span>Nowy Klub</span>
@@ -522,7 +522,7 @@ export default function SuperAdminPage() {
       </section>
 
       {statusMessage && (
-        <div className="p-3.5 rounded-2xl bg-slate-900 text-amber-300 border border-slate-800 text-xs font-bold flex items-center justify-between gap-2 shadow-md">
+        <div className="p-3.5 rounded-2xl bg-sky-600 text-white border border-sky-600 text-xs font-bold flex items-center justify-between gap-2 shadow-md">
           <span>✓ {statusMessage}</span>
           <button type="button" onClick={() => setStatusMessage(null)} className="text-slate-400 hover:text-white cursor-pointer">
             <X className="w-4 h-4" />
@@ -542,7 +542,7 @@ export default function SuperAdminPage() {
               type="button"
               onClick={() => setStatusFilter(tab.id as any)}
               className={`h-full px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${statusFilter === tab.id
-                ? 'bg-slate-900 text-amber-400 font-black shadow-xs'
+                ? 'bg-sky-600 text-white font-black shadow-xs'
                 : 'text-slate-600 hover:text-slate-900'
                 }`}
             >
@@ -719,7 +719,7 @@ export default function SuperAdminPage() {
                           <button
                             type="button"
                             onClick={() => openEditModal(c)}
-                            className="h-7 px-2.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition whitespace-nowrap"
+                            className="h-7 px-2.5 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer transition whitespace-nowrap"
                             title="Edytuj klub lub zresetuj hasło kierownika"
                           >
                             <Edit3 className="w-3 h-3" />
@@ -825,7 +825,7 @@ export default function SuperAdminPage() {
                     <button
                       type="button"
                       onClick={() => openEditModal(c)}
-                      className="h-10 px-3 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs inline-flex items-center justify-center gap-1.5"
+                      className="h-10 px-3 rounded-xl bg-sky-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5"
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                       <span>Zarządzaj</span>
@@ -1001,7 +1001,7 @@ export default function SuperAdminPage() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
+                  className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
                 >
                   {creating ? 'Tworzenie...' : 'Utwórz Klub'}
                 </button>
@@ -1046,7 +1046,7 @@ export default function SuperAdminPage() {
                       type="button"
                       onClick={() => setBroadcastPriority(p)}
                       className={`h-9 rounded-xl text-xs font-bold border transition cursor-pointer ${broadcastPriority === p
-                        ? 'bg-slate-900 text-amber-400 border-slate-800 font-black'
+                        ? 'bg-sky-600 text-white border-sky-600 font-black'
                         : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100'
                         }`}
                     >
@@ -1091,7 +1091,7 @@ export default function SuperAdminPage() {
                 <button
                   type="submit"
                   disabled={sendingBroadcast}
-                  className="h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
                 >
                   {sendingBroadcast ? 'Wysyłanie...' : `Wyślij (${activeCount})`}
                 </button>
@@ -1209,7 +1209,7 @@ export default function SuperAdminPage() {
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="w-full h-10 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
+                  className="w-full h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
                 >
                   {savingEdit ? 'Zapisywanie...' : 'Zapisz zmiany klubu'}
                 </button>
@@ -1349,7 +1349,7 @@ export default function SuperAdminPage() {
                       onClick={() => {
                         switchClub(detailsClub.id);
                       }}
-                      className="h-8 px-3 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
+                      className="h-8 px-3 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold inline-flex items-center gap-1.5 cursor-pointer transition"
                     >
                       <ExternalLink className="w-3.5 h-3.5" />
                       <span>Wejdź do klubu</span>
@@ -1446,7 +1446,7 @@ export default function SuperAdminPage() {
                       <button
                         type="submit"
                         disabled={addingUser}
-                        className="h-9 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
+                        className="h-9 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
                       >
                         {addingUser ? 'Dodawanie...' : 'Utwórz konto w klubie'}
                       </button>

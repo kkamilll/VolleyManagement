@@ -373,7 +373,7 @@ export default function UnreadAnnouncementPopup() {
             type="button"
             onClick={handleConfirmRead}
             disabled={marking}
-            className="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50 cursor-pointer"
+            className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm transition disabled:opacity-50 cursor-pointer"
           >
             <Check className="w-3.5 h-3.5 text-emerald-400" />
             <span>{marking ? 'Zapisywanie...' : 'Potwierdzam przeczytanie'}</span>

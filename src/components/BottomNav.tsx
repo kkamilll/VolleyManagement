@@ -91,7 +91,7 @@ export default function BottomNav() {
                 {club?.logoUrl ? (
                   <img src={club.logoUrl} alt={club.name} className="w-8 h-8 rounded-xl object-cover border border-slate-200 shadow-sm" />
                 ) : (
-                  <div className="w-8 h-8 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center border border-slate-800">
+                  <div className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center border border-sky-600">
                     <Volleyball className="w-4 h-4" />
                   </div>
                 )}
@@ -254,7 +254,7 @@ export default function BottomNav() {
                   className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl transition group relative ${active ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
                     }`}
                 >
-                  <div className={`p-1.5 rounded-xl transition ${active ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm' : 'group-hover:bg-slate-100 text-slate-500'
+                  <div className={`p-1.5 rounded-xl transition ${active ? 'bg-sky-600 text-white border border-sky-600 shadow-sm' : 'group-hover:bg-slate-100 text-slate-500'
                     }`}>
                     <Icon className="w-5 h-5" />
                   </div>
@@ -276,7 +276,7 @@ export default function BottomNav() {
                 className={`flex flex-col items-center justify-center py-1 px-1 rounded-xl transition group relative ${active ? 'text-slate-900' : 'text-slate-500 hover:text-slate-900'
                   }`}
               >
-                <div className={`p-1.5 rounded-xl transition ${active ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm' : 'group-hover:bg-slate-100 text-slate-500'
+                <div className={`p-1.5 rounded-xl transition ${active ? 'bg-sky-600 text-white border border-sky-600 shadow-sm' : 'group-hover:bg-slate-100 text-slate-500'
                   }`}>
                   <Icon className="w-5 h-5" />
                 </div>

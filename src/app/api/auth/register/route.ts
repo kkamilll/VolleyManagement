@@ -10,6 +10,7 @@ import {
 } from '@/lib/clubs';
 
 const ALLOWED_ROLES: string[] = ['KIEROWNIK', 'TRENER', 'ZAWODNIK'];
+const SELF_POSITIONS: string[] = ['Przyjmujący', 'Atakujący', 'Rozgrywający', 'Środkowy', 'Libero', 'Sztab trenerski', 'Zarząd'];
 
 export async function POST(request: Request) {
   try {
@@ -40,8 +41,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Imię i nazwisko musi mieć od 2 do 100 znaków' }, { status: 400 });
     }
 
-    if (password.length < 6) {
-      return NextResponse.json({ error: 'Hasło musi zawierać co najmniej 6 znaków' }, { status: 400 });
+    if (password.length < 6 || password.length > 128) {
+      return NextResponse.json({ error: 'Hasło musi mieć od 6 do 128 znaków' }, { status: 400 });
     }
 
     if (!inviteCode || !String(inviteCode).trim()) {
@@ -76,14 +77,14 @@ export async function POST(request: Request) {
 
     const passwordHash = bcrypt.hashSync(password, 10);
     const newUser: User = {
-      id: `usr_${Date.now()}`,
+      id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
       name: name.trim(),
       email: normalizedEmail,
       role: assignedRole,
       number: number ? parseInt(number, 10) : undefined,
-      position: (position as PlayerPosition) || 'Przyjmujący',
+      position: SELF_POSITIONS.includes(position) ? (position as PlayerPosition) : (assignedRole === 'ZAWODNIK' ? 'Przyjmujący' : 'Zarząd'),
       height: height ? parseInt(height, 10) : undefined,
-      phone: phone ? phone.trim() : undefined,
+      phone: phone ? String(phone).trim().slice(0, 30) : undefined,
       status: 'Aktywny',
       passwordHash,
       createdAt: new Date().toISOString(),

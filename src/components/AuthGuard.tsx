@@ -34,7 +34,7 @@ export default function AuthGuard({ children }: { children: React.ReactNode }) {
 
   if (loading && !user && !isPublicRoute) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-[#f6f8fb] text-slate-800 p-4">
+      <div className="min-h-screen flex flex-col items-center justify-center bg-slate-50 text-slate-800 p-4">
         <div className="relative w-16 h-16 mb-4 animate-pulse">
           <img
             src="/logo.jpg"

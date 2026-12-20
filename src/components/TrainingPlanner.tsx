@@ -928,7 +928,7 @@ export function TrainingPlannerContent({
           <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm space-y-3.5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="flex items-center gap-3 min-w-0">
-                <div className="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shadow-xs shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-sky-600 border border-sky-600 flex items-center justify-center text-white shadow-xs shrink-0">
                   {mode === 'TRAININGS' || fixedEventType === 'TRENING' ? <Volleyball className="w-5 h-5" /> : <Calendar className="w-5 h-5" />}
                 </div>
                 <div className="min-w-0">
@@ -944,7 +944,7 @@ export function TrainingPlannerContent({
                         ? 'Turnieje'
                         : 'Wydarzenia'}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full font-mono text-[11px] font-black bg-slate-900 text-amber-400">
+                    <span className="px-2 py-0.5 rounded-full font-mono text-[11px] font-black bg-sky-600 text-white">
                       {filteredEvents.length}
                     </span>
                   </div>
@@ -974,7 +974,7 @@ export function TrainingPlannerContent({
                     }}
                     className={`w-full sm:w-auto h-10 px-3.5 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer active:scale-95 ${
                       showMiniCalendar
-                        ? 'bg-slate-900 text-amber-400 border-slate-800 font-black'
+                        ? 'bg-sky-600 text-white border-sky-600 font-black'
                         : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-200/90 hover:border-amber-400'
                     }`}
                     title="Pokaż mały kalendarz treningów z kropkami"
@@ -1071,7 +1071,7 @@ export function TrainingPlannerContent({
                                 }}
                                 className={`relative h-9 rounded-xl text-xs flex flex-col items-center justify-center transition ${
                                   isSelected
-                                    ? 'bg-slate-900 text-amber-400 font-black shadow-xs'
+                                    ? 'bg-sky-600 text-white font-black shadow-xs'
                                     : hasEvent
                                     ? 'bg-amber-50/70 hover:bg-amber-100 text-slate-900 font-extrabold border border-amber-200/80 hover:border-amber-400 cursor-pointer'
                                     : isToday
@@ -1157,7 +1157,7 @@ export function TrainingPlannerContent({
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
                           {activeEvent && (
-                            <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-black font-mono shrink-0">
+                            <span className="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[11px] font-black font-mono shrink-0">
                               {new Date(activeEvent.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}
                             </span>
                           )}
@@ -1259,7 +1259,7 @@ export function TrainingPlannerContent({
                     onClick={() => setEventTypeFilter('ALL')}
                     className={`h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                       eventTypeFilter === 'ALL' || eventTypeFilter === 'TRENING'
-                        ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs font-black'
+                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
                         : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
                     }`}
                   >
@@ -1270,7 +1270,7 @@ export function TrainingPlannerContent({
                     onClick={() => setEventTypeFilter('MECZ')}
                     className={`h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                       eventTypeFilter === 'MECZ'
-                        ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs font-black'
+                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
                         : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
                     }`}
                   >
@@ -1282,7 +1282,7 @@ export function TrainingPlannerContent({
                     onClick={() => setEventTypeFilter('SPARING')}
                     className={`h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                       eventTypeFilter === 'SPARING'
-                        ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs font-black'
+                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
                         : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
                     }`}
                   >
@@ -1294,7 +1294,7 @@ export function TrainingPlannerContent({
                     onClick={() => setEventTypeFilter('TURNIEJ')}
                     className={`h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                       eventTypeFilter === 'TURNIEJ'
-                        ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs font-black'
+                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
                         : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
                     }`}
                   >
@@ -1309,7 +1309,7 @@ export function TrainingPlannerContent({
                     onClick={() => { setTrainingStatusFilter('ALL'); setTrainingTimeFilter('ALL'); }}
                     className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer ${
                       trainingStatusFilter === 'ALL' && trainingTimeFilter === 'ALL'
-                        ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs font-black'
+                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
                         : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
                     }`}
                   >
@@ -1322,7 +1322,7 @@ export function TrainingPlannerContent({
                     onClick={() => { setTrainingStatusFilter('ALL'); setTrainingTimeFilter('UPCOMING'); }}
                     className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer ${
                       trainingStatusFilter === 'ALL' && trainingTimeFilter === 'UPCOMING'
-                        ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs font-black'
+                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
                         : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
                     }`}
                   >
@@ -1335,7 +1335,7 @@ export function TrainingPlannerContent({
                     onClick={() => { setTrainingStatusFilter('UNPLANNED'); setTrainingTimeFilter('ALL'); }}
                     className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer ${
                       trainingStatusFilter === 'UNPLANNED'
-                        ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs font-black'
+                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
                         : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
                     }`}
                   >
@@ -1347,7 +1347,7 @@ export function TrainingPlannerContent({
                     onClick={() => { setTrainingStatusFilter('PLANNED'); setTrainingTimeFilter('ALL'); }}
                     className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer ${
                       trainingStatusFilter === 'PLANNED'
-                        ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs font-black'
+                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
                         : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
                     }`}
                   >
@@ -1439,9 +1439,9 @@ export function TrainingPlannerContent({
                         <button
                           onClick={() => handleQuickCreatePlanForEvent(activeEvent)}
                           disabled={creating}
-                          className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 font-black text-xs uppercase tracking-wider transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                          className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs uppercase tracking-wider transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                         >
-                          <Plus className="w-4 h-4 text-amber-400" />
+                          <Plus className="w-4 h-4 text-white" />
                           <span>{creating ? 'Tworzenie...' : 'Rozpisz konspekt'}</span>
                         </button>
                       )}
@@ -1524,9 +1524,9 @@ export function TrainingPlannerContent({
                     {canManage && (
                       <button
                         onClick={() => handleOpenExerciseModal()}
-                        className="h-10 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 font-black text-xs transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-95"
+                        className="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-95"
                       >
-                        <Plus className="w-3.5 h-3.5 text-amber-400" />
+                        <Plus className="w-3.5 h-3.5 text-white" />
                         <span>Dodaj Ćwiczenie</span>
                       </button>
                     )}
@@ -1571,7 +1571,7 @@ export function TrainingPlannerContent({
                   onClick={() => setActiveTab('EXERCISES')}
                   className={`h-10 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                     activeTab === 'EXERCISES'
-                      ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                       : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
                   }`}
                 >
@@ -1583,7 +1583,7 @@ export function TrainingPlannerContent({
                   onClick={() => setActiveTab('MATERIALS')}
                   className={`h-10 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                     activeTab === 'MATERIALS'
-                      ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                       : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
                   }`}
                 >
@@ -1595,7 +1595,7 @@ export function TrainingPlannerContent({
                   onClick={() => setActiveTab('CONCLUSIONS')}
                   className={`h-10 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                     activeTab === 'CONCLUSIONS'
-                      ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                       : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
                   }`}
                 >
@@ -1607,7 +1607,7 @@ export function TrainingPlannerContent({
                   onClick={() => setActiveTab('COMMENTS')}
                   className={`h-10 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                     activeTab === 'COMMENTS'
-                      ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                       : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
                   }`}
                 >

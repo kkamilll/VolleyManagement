@@ -2,16 +2,10 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 15, 23, 42;
-  --background-start-rgb: 248, 250, 252;
-  --background-end-rgb: 241, 245, 249;
-}
-
 html,
 body {
-  color: #0f172a;
-  background-color: #f8fafc;
+  color: #121a2e;
+  background-color: #f5f7fa;
   min-height: 100vh;
   font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   overflow-x: hidden;
@@ -21,179 +15,132 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* ==========================================================================
-   1. MODERN PRO SPORTS DESIGN SYSTEM - LIGHT AS DEFAULT
-   ========================================================================== */
+* {
+  -webkit-tap-highlight-color: transparent;
+}
 
-/* Modern Pro Sports Canvas Background - Clean, Elegant & Stadium Ambient */
+h1, h2, h3, h4, h5, h6 {
+  color: #121a2e;
+}
+
 .cyber-court-bg {
   position: fixed;
   inset: 0;
   pointer-events: none;
   z-index: 0;
-  background-color: #f8fafc;
-  background-image: 
-    radial-gradient(ellipse 90% 55% at 50% -12%, rgba(15, 23, 42, 0.055) 0%, transparent 65%),
-    radial-gradient(ellipse 65% 45% at 100% 100%, rgba(245, 158, 11, 0.045) 0%, transparent 55%),
-    radial-gradient(ellipse 55% 40% at 0% 85%, rgba(30, 58, 138, 0.04) 0%, transparent 55%);
+  background-color: #f5f7fa;
+  background-image: radial-gradient(ellipse 80% 50% at 50% -10%, rgba(61, 104, 242, 0.07) 0%, transparent 70%);
 }
 
-.court-lines-overlay {
-  display: none !important;
-}
-
-/* Volleyball Tactical Net Texture Utility */
-.volleyball-net-mesh-h {
-  background-color: rgba(15, 23, 42, 0.85);
-  background-image: 
-    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 1px, transparent 1px, transparent 5px),
-    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 1px, transparent 1px, transparent 5px);
-}
-
+.volleyball-net-mesh-h,
 .volleyball-net-mesh-v {
-  background-color: rgba(15, 23, 42, 0.85);
-  background-image: 
+  background-color: rgba(18, 26, 46, 0.85);
+  background-image:
     repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 1px, transparent 1px, transparent 5px),
     repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 1px, transparent 1px, transparent 5px);
 }
 
-/* Premium Clean Pro Sports Cards - Angels Navy & Gold Hover Accent */
+/* Karty */
 .cyber-card,
-.angel-card {
+.angel-card,
+.sports-card-light {
   background: #ffffff;
-  color: #0f172a;
-  border: 1px solid rgba(226, 232, 240, 0.75);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 6px 18px -3px rgba(15, 23, 42, 0.03);
+  color: #121a2e;
+  border: 1px solid #e3e7ee;
+  box-shadow: 0 1px 2px rgba(18, 26, 46, 0.04), 0 4px 16px -6px rgba(18, 26, 46, 0.06);
   border-radius: 1.25rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cyber-card:hover,
-.angel-card:hover {
-  border-color: #fbbf24;
-  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.06), 0 4px 14px -2px rgba(245, 158, 11, 0.12);
-  transform: translateY(-1.5px);
+.angel-card:hover,
+.sports-card-light:hover {
+  border-color: #c4cbd8;
+  box-shadow: 0 1px 2px rgba(18, 26, 46, 0.05), 0 10px 24px -8px rgba(18, 26, 46, 0.12);
 }
 
 .sports-card-dark {
-  background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(10, 15, 30, 0.98) 100%);
+  background: linear-gradient(150deg, #18223a 0%, #0a101f 100%);
   color: #ffffff;
-  border: 1px solid rgba(245, 158, 11, 0.3);
-  box-shadow: 0 10px 30px -5px rgba(15, 23, 42, 0.4), 0 4px 12px rgba(0, 0, 0, 0.4);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 12px 32px -12px rgba(10, 16, 31, 0.55);
   border-radius: 1.5rem;
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: box-shadow 0.15s ease;
 }
 
 .sports-card-dark:hover {
-  border-color: rgba(245, 158, 11, 0.6);
-  box-shadow: 0 16px 40px -5px rgba(245, 158, 11, 0.15), 0 6px 16px rgba(0, 0, 0, 0.5);
-  transform: translateY(-2px);
-}
-
-.sports-card-light {
-  background: #ffffff;
-  color: #0f172a;
-  border: 1px solid rgba(226, 232, 240, 0.75);
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02), 0 6px 18px -3px rgba(15, 23, 42, 0.03);
-  border-radius: 1.5rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.sports-card-light:hover {
-  border-color: #fbbf24;
-  box-shadow: 0 10px 25px -4px rgba(15, 23, 42, 0.06), 0 4px 14px -2px rgba(245, 158, 11, 0.12);
-  transform: translateY(-1.5px);
+  box-shadow: 0 16px 40px -12px rgba(10, 16, 31, 0.7);
 }
 
 .cyber-card-gold {
-  background: #fffdf5;
-  color: #0f172a;
-  border: 1px solid #fde68a;
-  box-shadow: 0 4px 18px -2px rgba(245, 158, 11, 0.08);
+  background: #fffaf5;
+  color: #121a2e;
+  border: 1px solid #fed2a9;
+  box-shadow: 0 4px 16px -6px rgba(245, 106, 22, 0.12);
   border-radius: 1.25rem;
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .cyber-card-gold:hover {
-  border-color: #f59e0b;
-  box-shadow: 0 12px 28px -4px rgba(245, 158, 11, 0.16);
-  transform: translateY(-2px);
+  border-color: #fdb173;
+  box-shadow: 0 10px 24px -8px rgba(245, 106, 22, 0.2);
 }
 
 .glass-panel {
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(12px);
-  border: 1px solid rgba(226, 232, 240, 0.8);
-  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+  border: 1px solid #e3e7ee;
+  box-shadow: 0 4px 20px -8px rgba(18, 26, 46, 0.08);
 }
 
-/* Header, Footer & Navigation */
+/* Nagłówek, stopka i dolna nawigacja */
 header {
-  background-color: rgba(255, 255, 255, 0.95) !important;
-  border-bottom: 1px solid #e2e8f0 !important;
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03) !important;
-  color: #0f172a !important;
+  background-color: rgba(255, 255, 255, 0.92) !important;
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid #e3e7ee !important;
+  box-shadow: none !important;
+  color: #121a2e !important;
 }
 
 footer {
   background-color: #ffffff !important;
-  border-top: 1px solid #e2e8f0 !important;
-  color: #64748b !important;
+  border-top: 1px solid #e3e7ee !important;
+  color: #626e84 !important;
 }
 
 nav.fixed.bottom-0 {
-  background-color: rgba(255, 255, 255, 0.96) !important;
-  border-top: 1px solid #e2e8f0 !important;
-  box-shadow: 0 -4px 20px rgba(15, 23, 42, 0.05) !important;
+  background-color: rgba(255, 255, 255, 0.95) !important;
+  backdrop-filter: blur(12px);
+  border-top: 1px solid #e3e7ee !important;
+  box-shadow: 0 -6px 20px -10px rgba(18, 26, 46, 0.12) !important;
 }
 
-/* Headings & Text hierarchy */
-h1, h2, h3, h4, h5, h6 {
-  color: #0f172a;
-}
-
-/* Gradients */
-.text-gradient-cyan {
-  background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.text-gradient-gold {
-  background: linear-gradient(135deg, #d97706 0%, #b45309 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
+/* Teksty z gradientem */
+.text-gradient-cyan,
+.text-gradient-gold,
 .text-gradient-fire {
-  background: linear-gradient(135deg, #ea580c 0%, #c2410c 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 
-/* Athletic Pills */
-.neon-pill-cyan {
-  background: #e0f2fe;
-  color: #0369a1;
-  border: 1px solid #7dd3fc;
-}
+.text-gradient-cyan { background-image: linear-gradient(135deg, #3d68f2 0%, #223fc4 100%); }
+.text-gradient-gold { background-image: linear-gradient(135deg, #f56a16 0%, #b63d0d 100%); }
+.text-gradient-fire { background-image: linear-gradient(135deg, #f56a16 0%, #dc2626 100%); }
 
-.neon-pill-gold {
-  background: #fef3c7;
-  color: #b45309;
-  border: 1px solid #fde68a;
-}
+/* Etykiety */
+.neon-pill-cyan { background: #eff4ff; color: #223fc4; border: 1px solid #c0d3fe; }
+.neon-pill-gold { background: #fff6ed; color: #b63d0d; border: 1px solid #fed2a9; }
+.neon-pill-emerald { background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
 
-.neon-pill-emerald {
-  background: #d1fae5;
-  color: #047857;
-  border: 1px solid #6ee7b7;
-}
+.glow-cyan { box-shadow: 0 6px 18px -6px rgba(61, 104, 242, 0.45); }
+.glow-gold { box-shadow: 0 6px 18px -6px rgba(245, 106, 22, 0.45); }
+.glow-emerald { box-shadow: 0 6px 18px -6px rgba(16, 185, 129, 0.45); }
 
-/* Table Light Styling */
+/* Tabele i formularze */
 table thead {
-  background-color: #f8fafc;
-  color: #475569;
+  background-color: #f5f7fa;
+  color: #495468;
 }
 
 table tbody tr {
@@ -201,120 +148,83 @@ table tbody tr {
 }
 
 table tbody tr:hover {
-  background-color: #f1f5f9;
+  background-color: #f5f7fa;
 }
 
-/* Form Controls */
 input:not([type="checkbox"]):not([type="radio"]),
 textarea,
 select {
   background-color: #ffffff;
-  border-color: #cbd5e1;
-  color: #0f172a;
+  border-color: #dee3eb;
+  color: #121a2e;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #94a3b8;
+  color: #8e98ab;
 }
 
-/* Custom Scrollbar */
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: #2a4fe0;
+}
+
+::selection {
+  background: #c0d3fe;
+  color: #121a2e;
+}
+
 ::-webkit-scrollbar {
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f5f9;
+  background: transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: #c4cbd8;
   border-radius: 9999px;
+  border: 2px solid #f5f7fa;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: #8e98ab;
 }
 
-/* Common Athletic Utilities */
+/* Typografia */
 .font-athletic {
   font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
   letter-spacing: 0.03em;
   text-transform: uppercase;
 }
 
-/* Clean Justified Typography */
 .text-justified-clean {
   text-align: justify;
   text-justify: inter-word;
   text-align-last: left;
   hyphens: auto;
-  -webkit-hyphens: auto;
-  -ms-hyphens: auto;
-  word-break: normal;
   overflow-wrap: break-word;
 }
 
-.glow-cyan {
-  box-shadow: 0 4px 16px -2px rgba(2, 132, 199, 0.25);
-}
-
-.glow-gold {
-  box-shadow: 0 4px 16px -2px rgba(245, 158, 11, 0.25);
-}
-
-.glow-emerald {
-  box-shadow: 0 4px 16px -2px rgba(16, 185, 129, 0.25);
-}
-
-* {
-  -webkit-tap-highlight-color: transparent;
-}
-
-@supports (padding-bottom: env(safe-area-inset-bottom)) {
-  .pb-safe {
-    padding-bottom: max(1rem, env(safe-area-inset-bottom));
-  }
-}
-
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .animate-fadeIn {
   animation: fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
-@keyframes shake {
-  0%, 100% { transform: translateX(0); }
-  20%, 60% { transform: translateX(-6px); }
-  40%, 80% { transform: translateX(6px); }
-}
-
-/* Ensure all full-screen modal overlays cover the entire viewport cleanly above Navbar (never pushed down by space-y-*) */
+/* Pełnoekranowe modale zawsze nad nawigacją, niezależnie od odstępów rodzica */
 .fixed.inset-0 {
   margin-top: 0 !important;
   margin-bottom: 0 !important;
   z-index: 60 !important;
 }
 
-.animate-shake {
-  animation: shake 0.4s ease-in-out;
-}
-
-/* ==========================================================================
-   Kompaktowe menu górne dla ekranów 1280–1679 px (laptopy):
-   ukrywa ikony przed etykietami i zmniejsza odstępy, aby wszystkie
-   pozycje oraz przycisk konta mieściły się w jednym wierszu.
-   ========================================================================== */
+/* Kompaktowe menu górne dla ekranów 1280–1679 px: bez ikon i z mniejszymi odstępami */
 @media (min-width: 1280px) and (max-width: 1679px) {
   .nav-compact > a,
   .nav-compact > div > a,
@@ -333,8 +243,38 @@ textarea::placeholder {
   }
 }
 
-/* Widoczny fokus klawiatury dla wszystkich elementów interaktywnych */
 :where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
-  outline: 2px solid #f59e0b;
+  outline: 2px solid #3d68f2;
   outline-offset: 2px;
+}
+
+/* Liczby (kwoty, wyniki, godziny) wyrównane w kolumnach */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* iOS powiększa stronę przy fokusie na polu z czcionką < 16 px — na telefonach wymuszamy 16 px */
+@media (max-width: 640px) {
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

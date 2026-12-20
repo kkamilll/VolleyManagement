@@ -89,9 +89,23 @@ export async function PUT(request: Request) {
 
     const isSuperUser = currentUser.role === 'KIEROWNIK' || hasPermission(currentUser, 'isAdmin');
 
+    // Trener bez uprawnień administratora nie może ruszać kont zarządu ani nadawać uprawnień samemu sobie
+    if (!isSuperUser) {
+      const targetIsPrivileged = targetUser.role === 'KIEROWNIK' || Boolean(targetUser.permissions?.isAdmin);
+      if (targetIsPrivileged || targetUser.id === currentUser.id) {
+        return NextResponse.json({ error: 'Tylko Kierownik drużyny może zmieniać uprawnienia tego konta' }, { status: 403 });
+      }
+    }
+
     if (role && ['KIEROWNIK', 'TRENER', 'ZAWODNIK'].includes(role)) {
       if (role === 'KIEROWNIK' && !isSuperUser) {
         return NextResponse.json({ error: 'Tylko Kierownik drużyny może nadawać rolę Kierownika' }, { status: 403 });
+      }
+      if (targetUser.id === currentUser.id && role !== targetUser.role && currentUser.role === 'KIEROWNIK') {
+        const otherManagers = db.users.filter(u => u.id !== currentUser.id && u.role === 'KIEROWNIK').length;
+        if (otherManagers === 0) {
+          return NextResponse.json({ error: 'Nie możesz odebrać sobie roli Kierownika — w klubie nie byłoby żadnego kierownika.' }, { status: 400 });
+        }
       }
       targetUser.role = role as Role;
     }

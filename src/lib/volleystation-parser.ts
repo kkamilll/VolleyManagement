@@ -228,8 +228,10 @@ export function parseVolleyStation(raw: string): VolleyStationTeamStats[] {
       continue;
     }
 
-    // Check for player row: line is a player shirt number (number between 1 and 99)
-    if (/^\d{1,2}$/.test(line)) {
+    // Check for player row: line is a player shirt number (number between 1 and 99).
+    // Only inside a team table — otherwise metadata such as the spectator count
+    // would be mistaken for a shirt number and swallow the next team header.
+    if (currentTeam && /^\d{1,2}$/.test(line)) {
       const playerNumber = parseInt(line, 10);
       i++;
       if (i >= lines.length) break;
@@ -688,7 +690,8 @@ export function parseVolleyStationTable(raw: string): LeagueTableTeam[] {
 
     // Check if line is a tab-separated or multi-space line (Strategy 2)
     const tabCols = line.split(/\t|\s{3,}/).map(c => c.trim()).filter(Boolean);
-    if (tabCols.length >= 7) {
+    const isHeaderRow = tabCols.some(c => headerWords.has(c.toLowerCase()));
+    if (tabCols.length >= 7 && !isHeaderRow) {
       const firstIsNum = !isNaN(parseInt(tabCols[0], 10));
       const pos = firstIsNum ? parseInt(tabCols[0], 10) : (teams.length + 1);
       const teamRaw = firstIsNum ? tabCols[1] : tabCols[0];

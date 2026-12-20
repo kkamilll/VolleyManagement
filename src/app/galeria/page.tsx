@@ -293,7 +293,7 @@ function GaleriaContent() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
         <div>
           <div className="flex items-center gap-2.5">
-            <span className="p-2.5 rounded-xl bg-slate-900 text-amber-400 border border-slate-800 shadow-sm">
+            <span className="p-2.5 rounded-xl bg-sky-600 text-white border border-sky-600 shadow-sm">
               <Camera className="w-5 h-5" />
             </span>
             <h1 className="text-xl sm:text-2xl font-black tracking-wide uppercase font-athletic text-slate-900">
@@ -305,7 +305,7 @@ function GaleriaContent() {
         {canManage && (
           <button
             onClick={() => setShowAddModal(true)}
-            className="w-full sm:w-auto h-10 flex items-center justify-center gap-2 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition shadow-md shadow-amber-500/20 shrink-0 cursor-pointer active:scale-95"
+            className="w-full sm:w-auto h-10 flex items-center justify-center gap-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider transition shadow-sm shrink-0 cursor-pointer active:scale-95"
           >
             <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
             <span>Dodaj Album / Zdjęcia</span>
@@ -330,7 +330,7 @@ function GaleriaContent() {
                 }}
                 className={`${idx === 0 ? 'col-span-2 sm:col-span-1' : ''} h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 border cursor-pointer active:scale-95 whitespace-nowrap ${
                   categoryFilter === cat.id
-                    ? 'bg-slate-900 text-amber-400 border-slate-800 font-black shadow-xs'
+                    ? 'bg-sky-600 text-white border-sky-600 font-black shadow-xs'
                     : 'bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 border-slate-200/90'
                 }`}
               >
@@ -600,7 +600,7 @@ function GaleriaContent() {
                         onClick={() => setPhotoCategory(cat.id as any)}
                         className={`h-10 px-2 rounded-xl text-xs font-black uppercase transition border cursor-pointer ${
                           photoCategory === cat.id
-                            ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs'
+                            ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
                             : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'
                         }`}
                       >

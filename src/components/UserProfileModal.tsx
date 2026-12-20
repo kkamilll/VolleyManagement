@@ -534,7 +534,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                     type="button"
                     disabled={changingPassword}
                     onClick={handleChangePassword}
-                    className="w-full h-9 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-black uppercase tracking-wider text-[11px] transition cursor-pointer disabled:opacity-50"
+                    className="w-full h-9 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black uppercase tracking-wider text-[11px] transition cursor-pointer disabled:opacity-50"
                   >
                     {changingPassword ? 'Zmienianie hasła...' : 'Zapisz nowe hasło'}
                   </button>

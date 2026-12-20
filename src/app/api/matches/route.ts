@@ -83,7 +83,7 @@ export async function POST(request: Request) {
 
     const canManage = hasPermission(user, 'canManageMatches');
     if (!canManage) {
-      return NextResponse.json({ error: 'Tylko Zarząd (Kamil Pujanek / Łukasz Kremer) może dodawać i zarządzać meczami ligowymi' }, { status: 403 });
+      return NextResponse.json({ error: 'Tylko Zarząd klubu może dodawać i zarządzać meczami ligowymi' }, { status: 403 });
     }
 
     const body = await request.json();

@@ -52,7 +52,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#f8fafc',
+  themeColor: '#f5f7fa',
   width: 'device-width',
   initialScale: 1,
   viewportFit: 'cover',
@@ -68,9 +68,8 @@ export default function RootLayout({
       <head>
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
-      <body className="font-sans antialiased flex flex-col min-h-screen bg-[#f8fafc] text-slate-900 selection:bg-amber-400 selection:text-slate-950 relative">
+      <body className="font-sans antialiased flex flex-col min-h-screen bg-slate-50 text-slate-900 relative">
         <div className="cyber-court-bg" />
-        <div className="court-lines-overlay" />
 
         <div className="relative z-10 flex flex-col min-h-screen">
           <ToastProvider>

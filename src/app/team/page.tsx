@@ -309,9 +309,9 @@ export default function TeamPage() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-8 pb-24 md:pb-16 space-y-6 sm:space-y-8">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0 shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-sky-600 border border-sky-600 flex items-center justify-center text-white shrink-0 shadow-sm">
             <Users className="w-5 h-5" />
           </div>
           <div>
@@ -339,7 +339,7 @@ export default function TeamPage() {
                 setAddError('');
                 setShowAddModal(true);
               }}
-              className="h-10 px-3.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-black uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer active:scale-95 whitespace-nowrap"
+              className="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer active:scale-95 whitespace-nowrap"
             >
               <UserPlus className="w-4 h-4 shrink-0" />
               <span>Dodaj członka</span>
@@ -353,10 +353,10 @@ export default function TeamPage() {
                 setCopiedInvite(true);
                 setTimeout(() => setCopiedInvite(false), 1800);
               }}
-              className="h-10 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 text-xs font-bold inline-flex items-center gap-2 shadow-sm transition cursor-pointer active:scale-95 whitespace-nowrap"
+              className="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 text-xs font-bold inline-flex items-center gap-2 shadow-sm transition cursor-pointer active:scale-95 whitespace-nowrap"
               title="Skopiuj kod zaproszenia i wyślij nowym zawodnikom do rejestracji"
             >
-              <KeyRound className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+              <KeyRound className="w-3.5 h-3.5 text-white shrink-0" />
               <span className="font-mono font-black tracking-wider">{club.inviteCode}</span>
               {copiedInvite ? (
                 <span className="inline-flex items-center gap-1 text-emerald-400 font-black">
@@ -514,7 +514,7 @@ export default function TeamPage() {
                   onClick={() => setPositionFilter(pos.id)}
                   className={`h-9 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center cursor-pointer active:scale-95 ${
                     positionFilter === pos.id
-                      ? 'bg-slate-900 text-amber-400 font-black border-slate-800 shadow-sm'
+                      ? 'bg-sky-600 text-white font-black border-sky-600 shadow-sm'
                       : 'bg-slate-50 text-slate-700 hover:bg-slate-100 border-slate-200'
                   }`}
                 >

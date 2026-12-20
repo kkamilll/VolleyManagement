@@ -13,6 +13,8 @@ import {
   getEmptyClubDatabase,
 } from './clubs';
 import { JWT_SECRET } from './jwt';
+import { DATA_DIR } from './data-dir';
+import { createOwnTeamMatcher } from './own-team';
 
 const SAFE_CLUB_ID_RE = /^[a-z0-9-_]{1,64}$/i;
 
@@ -43,7 +45,6 @@ function resolveClubId(explicitClubId?: string): string {
   return DEFAULT_CLUB_ID;
 }
 
-const DATA_DIR = path.join(process.cwd(), 'data');
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
 
 function ensureDataDir() {
@@ -291,7 +292,11 @@ export async function writeDatabaseAsync(data: AppDatabase, explicitClubId?: str
 }
 
 export async function archiveSeason(seasonName: string, archivedBy: { id: string; name: string }): Promise<SeasonArchive> {
-  const db = await readDatabaseAsync();
+  const clubId = resolveClubId();
+  const db = await readDatabaseAsync(clubId);
+  const club = getClubById(clubId);
+  const isOwnTeam = createOwnTeamMatcher(club ? { name: club.name, shortName: club.shortName } : null);
+  const ownStanding = (db.leagueTable || []).find((t) => isOwnTeam(t.teamName));
   if (!db.seasonsArchive) db.seasonsArchive = [];
 
   const totalMatches = db.matches.length;
@@ -341,7 +346,7 @@ export async function archiveSeason(seasonName: string, archivedBy: { id: string
       totalFeesCollected,
       totalPlayers,
       averageAttendance: avgAttendance,
-      leagueStanding: '1. Miejsce w LALS',
+      leagueStanding: ownStanding ? `${ownStanding.position}. miejsce${club?.leagueName ? ` – ${club.leagueName}` : ''}` : undefined,
       totalPointsScored,
       mvpLeader: mvpUser ? `${mvpUser.name} (${mvpUser.stats?.mvpCount || 0} MVP)` : undefined,
       topScorer: topScorerUser ? `${topScorerUser.name} (${topScorerUser.stats?.totalPoints || 0} pkt)` : undefined
@@ -397,7 +402,7 @@ export async function archiveSeason(seasonName: string, archivedBy: { id: string
     } : undefined
   }));
 
-  await writeDatabaseAsync(db);
+  await writeDatabaseAsync(db, clubId);
   return archiveRecord;
 }
 

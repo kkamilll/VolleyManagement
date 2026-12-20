@@ -636,7 +636,7 @@ export async function POST(request: Request) {
 
     if (body.action === 'UPDATE_PHASE') {
       if (!canManageLeague) {
-        return NextResponse.json({ error: 'Tylko Zarząd (Kamil Pujanek / Łukasz Kremer) może edytować fazy ligowe' }, { status: 403 });
+        return NextResponse.json({ error: 'Tylko Zarząd klubu może edytować fazy ligowe' }, { status: 403 });
       }
       const { phase } = body;
       if (!phase || !phase.id) {
@@ -657,7 +657,7 @@ export async function POST(request: Request) {
 
     if (body.action === 'CREATE_PHASE') {
       if (!canManageLeague) {
-        return NextResponse.json({ error: 'Tylko Zarząd (Kamil Pujanek / Łukasz Kremer) może tworzyć nową fazę ligową' }, { status: 403 });
+        return NextResponse.json({ error: 'Tylko Zarząd klubu może tworzyć nową fazę ligową' }, { status: 403 });
       }
       const { name, shortName, advancementSpots, advancementTargetName, teamsCount, table } = body;
       if (!name) {
@@ -684,7 +684,7 @@ export async function POST(request: Request) {
 
     if (body.action === 'DELETE_PHASE') {
       if (!canManageLeague) {
-        return NextResponse.json({ error: 'Tylko Zarząd (Kamil Pujanek / Łukasz Kremer) może usuwać fazę ligową' }, { status: 403 });
+        return NextResponse.json({ error: 'Tylko Zarząd klubu może usuwać fazę ligową' }, { status: 403 });
       }
       const { phaseId } = body;
       if (!phaseId) return NextResponse.json({ error: 'Brak ID fazy' }, { status: 400 });
@@ -704,7 +704,7 @@ export async function POST(request: Request) {
 
     if (body.action === 'SPLIT_PHASE') {
       if (!canManageLeague) {
-        return NextResponse.json({ error: 'Tylko Zarząd (Kamil Pujanek / Łukasz Kremer) może dzielić fazy ligowe' }, { status: 403 });
+        return NextResponse.json({ error: 'Tylko Zarząd klubu może dzielić fazy ligowe' }, { status: 403 });
       }
       const { sourcePhaseId, newPhaseName, newPhaseShortName, startRank, endRank, advancementSpots, advancementTargetName, carryOverStats } = body;
       if (!sourcePhaseId || !newPhaseName) {
@@ -826,7 +826,7 @@ export async function POST(request: Request) {
 
     if (body.action === 'UPDATE_TABLE') {
       if (!canManageLeague) {
-        return NextResponse.json({ error: 'Tylko Zarząd (Kamil Pujanek / Łukasz Kremer) może aktualizować oficjalną tabelę ligową' }, { status: 403 });
+        return NextResponse.json({ error: 'Tylko Zarząd klubu może aktualizować oficjalną tabelę ligową' }, { status: 403 });
       }
       const { table, phaseId } = body;
       if (Array.isArray(table)) {

@@ -654,7 +654,7 @@ function FeesContent() {
               {isManager && (
                 <button
                   onClick={() => setShowCreateModal(true)}
-                  className="h-10 flex items-center justify-center gap-1.5 px-3 sm:px-4 rounded-xl text-xs font-black uppercase tracking-wider bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm hover:shadow whitespace-nowrap cursor-pointer active:scale-95"
+                  className="h-10 flex items-center justify-center gap-1.5 px-3 sm:px-4 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm hover:shadow whitespace-nowrap cursor-pointer active:scale-95"
                 >
                   <Plus className="w-4 h-4 shrink-0" />
                   <span>Nowa Składka</span>
@@ -671,11 +671,11 @@ function FeesContent() {
             onClick={() => setFeesTab('fees_table')}
             className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
               feesTab === 'fees_table'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <FileSpreadsheet className={`w-4 h-4 shrink-0 ${feesTab === 'fees_table' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <FileSpreadsheet className={`w-4 h-4 shrink-0 ${feesTab === 'fees_table' ? 'text-white' : 'text-slate-400'}`} />
             <span className="truncate">Tabela Składek</span>
             <span className={`px-2 py-0.2 rounded-full text-[10px] font-mono font-black ${
               feesTab === 'fees_table' ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-100 text-slate-600'
@@ -688,11 +688,11 @@ function FeesContent() {
             onClick={() => setFeesTab('expenses_revenues')}
             className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
               feesTab === 'expenses_revenues'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <Coins className={`w-4 h-4 shrink-0 ${feesTab === 'expenses_revenues' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <Coins className={`w-4 h-4 shrink-0 ${feesTab === 'expenses_revenues' ? 'text-white' : 'text-slate-400'}`} />
             <span className="truncate">Wydatki i Przychody</span>
             <span className={`px-2 py-0.2 rounded-full text-[10px] font-mono font-black ${
               feesTab === 'expenses_revenues' ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-100 text-slate-600'
@@ -705,11 +705,11 @@ function FeesContent() {
             onClick={() => setFeesTab('my_fees')}
             className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
               feesTab === 'my_fees'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <CreditCard className={`w-4 h-4 shrink-0 ${feesTab === 'my_fees' ? 'text-amber-400' : 'text-emerald-600'}`} />
+            <CreditCard className={`w-4 h-4 shrink-0 ${feesTab === 'my_fees' ? 'text-white' : 'text-slate-400'}`} />
             <span className="truncate">Moje Składki (BLIK)</span>
             <span className={`px-2 py-0.2 rounded-full text-[10px] font-mono font-black ${
               feesTab === 'my_fees'
@@ -950,7 +950,7 @@ function FeesContent() {
                         <tr key={pay.id} className="hover:bg-slate-50/70 transition">
                           <td className="py-3 px-2.5 sm:px-3 font-bold text-slate-900">
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="hidden sm:flex w-7 h-7 rounded-xl bg-slate-900 text-amber-400 border border-slate-800 items-center justify-center text-[10px] font-mono font-bold shrink-0">
+                              <div className="hidden sm:flex w-7 h-7 rounded-xl bg-sky-600 text-white border border-sky-600 items-center justify-center text-[10px] font-mono font-bold shrink-0">
                                 {pay.userName.charAt(0)}
                               </div>
                               <div className="min-w-0">
@@ -1048,7 +1048,7 @@ function FeesContent() {
                         onClick={() => setPaymentsPage(idx + 1)}
                         className={`min-w-[28px] h-7 px-2 rounded-xl text-xs font-black transition ${
                           paymentsPage === idx + 1
-                            ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-xs'
+                            ? 'bg-sky-600 text-white border border-sky-600 shadow-xs'
                             : 'bg-white border border-slate-200 text-slate-700 hover:bg-slate-50'
                         }`}
                       >
@@ -1465,7 +1465,7 @@ function FeesContent() {
                       type="number"
                       value={customPayAmount}
                       onChange={e => setCustomPayAmount(e.target.value)}
-                      className="w-full bg-slate-900 border border-slate-700 rounded-2xl p-3 text-xl font-mono font-black text-amber-400 focus:outline-none focus:border-sky-400"
+                      className="w-full bg-sky-600 border border-slate-700 rounded-2xl p-3 text-xl font-mono font-black text-white focus:outline-none focus:border-sky-400"
                     />
                     <span className="absolute right-4 top-3 text-slate-400 font-bold text-sm">PLN</span>
                   </div>
@@ -1524,7 +1524,7 @@ function FeesContent() {
                     placeholder="123 456"
                     value={blikCode}
                     onChange={e => setBlikCode(e.target.value.replace(/\D/g, ''))}
-                    className="w-full bg-slate-900 border border-slate-700 rounded-2xl px-4 py-3 text-center text-2xl font-mono tracking-widest font-black text-amber-400 focus:outline-none focus:border-sky-500"
+                    className="w-full bg-sky-600 border border-slate-700 rounded-2xl px-4 py-3 text-center text-2xl font-mono tracking-widest font-black text-white focus:outline-none focus:border-sky-500"
                   />
                   <span className="text-[11px] text-slate-400 block text-center">
                     (Wpisz np. <strong>789123</strong>)
@@ -1534,7 +1534,7 @@ function FeesContent() {
                 <button
                   onClick={executePayment}
                   disabled={processing}
-                  className="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {processing ? 'Przetwarzanie w banku...' : `Zapłać ${currentPayNum} zł`}
                 </button>
@@ -1555,7 +1555,7 @@ function FeesContent() {
                   </p>
                 )}
 
-                <div className="my-4 p-3 bg-slate-900 rounded-xl border border-slate-800 text-xs font-mono text-amber-400 font-bold">
+                <div className="my-4 p-3 bg-sky-600 rounded-xl border border-sky-600 text-xs font-mono text-white font-bold">
                   Transakcja: {selectedPayment.transactionId || 'BLK-928174'}
                 </div>
 
@@ -1564,7 +1564,7 @@ function FeesContent() {
                     setPaymentModalOpen(false);
                     openReceipt(selectedPayment);
                   }}
-                  className="w-full py-2.5 rounded-xl font-bold text-xs bg-slate-900 hover:bg-slate-800 text-white transition flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-xl font-bold text-xs bg-sky-600 hover:bg-sky-700 text-white transition flex items-center justify-center gap-2"
                 >
                   <Receipt className="w-4 h-4 text-sky-400" />
                   Potwierdzenie Wpłaty

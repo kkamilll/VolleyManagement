@@ -50,8 +50,8 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center px-4 py-8 bg-[#f8fafc] relative overflow-hidden select-none">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(99,102,241,0.10),transparent_55%)]" />
+    <div className="min-h-screen w-full flex items-center justify-center px-4 py-8 bg-slate-50 relative overflow-hidden select-none">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_0%,rgba(61,104,242,0.10),transparent_55%)]" />
 
       <div className="max-w-lg w-full bg-white border border-slate-200/90 rounded-3xl shadow-xl shadow-slate-900/5 relative z-10 overflow-hidden">
         <div className="h-1.5 w-full bg-gradient-to-r from-slate-900 via-amber-500 to-slate-900" />
@@ -134,7 +134,7 @@ export default function RegisterPage() {
                   onClick={() => setRole('KIEROWNIK')}
                   className={`h-10 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
                     role === 'KIEROWNIK'
-                      ? 'bg-slate-900 text-amber-400 border-slate-900 shadow-sm'
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
                       : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                   }`}
                 >
@@ -259,7 +259,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-slate-900 hover:bg-slate-800 text-white font-black uppercase shadow-md shadow-slate-900/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98]"
+              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-sky-600 hover:bg-sky-700 text-white font-black uppercase shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98]"
             >
               {loading ? 'Rejestrowanie profilu...' : 'Utwórz konto i dołącz'}
               <ArrowRight className="w-4 h-4" />

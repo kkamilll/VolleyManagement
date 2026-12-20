@@ -24,7 +24,7 @@ export default function Footer() {
               <img src={club.logoUrl} alt={club.name} className="w-full h-full object-cover" />
             </div>
           ) : (
-            <div className="w-6 h-6 rounded-lg bg-slate-900 text-amber-400 flex items-center justify-center shadow-2xs">
+            <div className="w-6 h-6 rounded-lg bg-sky-600 text-white flex items-center justify-center shadow-2xs">
               <Volleyball className="w-3.5 h-3.5" />
             </div>
           )}

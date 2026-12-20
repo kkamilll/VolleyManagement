@@ -95,7 +95,7 @@ export default function CreateClubPage() {
           Nowe kluby i drużyny w portalu może zakładać wyłącznie Administrator. Jeśli chcesz dołączyć do swojej drużyny, użyj kodu zaproszenia od trenera.
         </p>
         <div className="flex items-center gap-2">
-          <Link href="/register" className="h-10 px-4 rounded-xl bg-slate-900 text-amber-400 font-bold text-xs uppercase inline-flex items-center">
+          <Link href="/register" className="h-10 px-4 rounded-xl bg-sky-600 text-white font-bold text-xs uppercase inline-flex items-center">
             Dołącz kodem
           </Link>
           <Link href="/portal" className="h-10 px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs inline-flex items-center">
@@ -296,7 +296,7 @@ export default function CreateClubPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-12 rounded-2xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition disabled:opacity-50 cursor-pointer active:scale-[0.99]"
+            className="w-full h-12 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition disabled:opacity-50 cursor-pointer active:scale-[0.99]"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>{submitting ? 'Tworzenie klubu...' : 'Utwórz Klub i Wejdź do Panelu'}</span>

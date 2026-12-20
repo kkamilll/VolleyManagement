@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerUser } from '@/lib/auth';
+import { getServerUser, isClubAdmin } from '@/lib/auth';
 import { archiveSeason, getSeasonArchives } from '@/lib/db';
 
 export async function GET() {
@@ -32,9 +32,9 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Brak autoryzacji' }, { status: 401 });
     }
 
-    const isAuthorized = user.role === 'KIEROWNIK' || user.role === 'TRENER' || user.isCaptain || user.permissions?.isAdmin;
-    if (!isAuthorized) {
-      return NextResponse.json({ error: 'Brak uprawnień. Tylko Kierownik Klubu lub Trener może zakończyć i zarchiwizować sezon.' }, { status: 403 });
+    // Archiwizacja czyści mecze, wydarzenia i składki — tak samo jak przywracanie/usuwanie sezonu wymaga uprawnień administratora klubu
+    if (!isClubAdmin(user)) {
+      return NextResponse.json({ error: 'Brak uprawnień. Tylko Kierownik Klubu (lub administrator) może zakończyć i zarchiwizować sezon.' }, { status: 403 });
     }
 
     const body = await request.json();

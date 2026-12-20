@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getServerUser } from '@/lib/auth';
+import { getServerUser, isClubAdmin } from '@/lib/auth';
 import { getSeasonArchiveById, restoreSeasonArchive, deleteSeasonArchive, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 
 export async function GET(
@@ -36,7 +36,7 @@ export async function POST(
       return NextResponse.json({ error: 'Brak autoryzacji' }, { status: 401 });
     }
 
-    const isAuthorized = user.role === 'KIEROWNIK' || user.role === 'TRENER' || user.isCaptain || user.permissions?.isAdmin;
+    const isAuthorized = isClubAdmin(user);
     if (!isAuthorized) {
       return NextResponse.json({ error: 'Brak uprawnień do przywracania sezonu.' }, { status: 403 });
     }
@@ -101,7 +101,7 @@ export async function DELETE(
     const user = await getServerUser();
     if (!user) return NextResponse.json({ error: 'Brak autoryzacji' }, { status: 401 });
 
-    const isAuthorized = user.role === 'KIEROWNIK' || user.role === 'TRENER' || user.isCaptain || user.permissions?.isAdmin;
+    const isAuthorized = isClubAdmin(user);
     if (!isAuthorized) return NextResponse.json({ error: 'Brak uprawnień' }, { status: 403 });
 
     const resolvedParams = await Promise.resolve(params);

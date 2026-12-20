@@ -29,6 +29,8 @@ import {
 import { TeamCrestBadge } from '@/lib/team-crests';
 import { getGoogleMapsUrl } from '@/lib/maps';
 import { isOwnTeam } from '@/lib/own-team';
+import PlayerChecklist from '@/components/PlayerChecklist';
+import type { ScoutingReport, TacticalMaterial, TacticalPlay, TrainingPlan } from '@/lib/types';
 
 function DashboardContent() {
   const { user } = useAuth();
@@ -41,18 +43,33 @@ function DashboardContent() {
   const [treasury, setTreasury] = useState<any>(null);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [leagueData, setLeagueData] = useState<any>(null);
+  const [tactics, setTactics] = useState<TacticalPlay[]>([]);
+  const [materials, setMaterials] = useState<TacticalMaterial[]>([]);
+  const [scoutingReports, setScoutingReports] = useState<ScoutingReport[]>([]);
+  const [trainingPlans, setTrainingPlans] = useState<TrainingPlan[]>([]);
   const [, setLoading] = useState(true);
   const [updatingAttendance, setUpdatingAttendance] = useState(false);
 
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [eventsRes, feesRes, annRes, leagueRes] = await Promise.allSettled([
+      const [eventsRes, feesRes, annRes, leagueRes, tacticsRes, trainingsRes] = await Promise.allSettled([
         fetch('/api/events').then(r => r.ok ? r.json() : null).catch(() => null),
         fetch('/api/fees').then(r => r.ok ? r.json() : null).catch(() => null),
         fetch('/api/announcements').then(r => r.ok ? r.json() : null).catch(() => null),
-        fetch('/api/league').then(r => r.ok ? r.json() : null).catch(() => null)
+        fetch('/api/league').then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch('/api/tactics').then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch('/api/trainings').then(r => r.ok ? r.json() : null).catch(() => null)
       ]);
+
+      if (tacticsRes.status === 'fulfilled' && tacticsRes.value) {
+        setTactics(tacticsRes.value.tactics || []);
+        setMaterials(tacticsRes.value.materials || []);
+        setScoutingReports(tacticsRes.value.scoutingReports || []);
+      }
+      if (trainingsRes.status === 'fulfilled' && trainingsRes.value) {
+        setTrainingPlans(trainingsRes.value.plans || []);
+      }
 
       if (eventsRes.status === 'fulfilled' && eventsRes.value) {
         setEvents(eventsRes.value.events || []);
@@ -160,6 +177,23 @@ function DashboardContent() {
         </div>
       </div>
 
+      {user && !isArchiveMode && (
+        <PlayerChecklist
+          userId={user.id}
+          events={events}
+          fees={fees}
+          userPayments={userPayments}
+          announcements={announcements}
+          tactics={tactics}
+          materials={materials}
+          scoutingReports={scoutingReports}
+          trainingPlans={trainingPlans}
+          onAttendance={handleQuickAttendance}
+          onRefresh={fetchData}
+          attendanceBusy={updatingAttendance}
+        />
+      )}
+
       {(nextEvent || officialNextMatch) ? (
         <div className="relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-lg text-slate-900 transition-all duration-300">
           <div className="relative bg-gradient-to-br from-slate-950 via-slate-900 to-[#111c36] text-white overflow-hidden">
@@ -174,7 +208,7 @@ function DashboardContent() {
                 </span>
                 {officialNextMatch && (
                   <span className="text-xs font-semibold text-slate-300">
-                    LALS Runda {officialNextMatch.round} • Mecz #{officialNextMatch.matchNumber}
+                    Runda {officialNextMatch.round} • Mecz #{officialNextMatch.matchNumber}
                   </span>
                 )}
               </div>
@@ -300,9 +334,9 @@ function DashboardContent() {
 
               <Link
                 href={nextEvent?.id ? `/taktyka?eventId=${nextEvent.id}` : '/taktyka'}
-                className="h-10 px-3 sm:px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shadow-xs hover:shadow active:scale-95 border border-slate-800 whitespace-nowrap"
+                className="h-10 px-3 sm:px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shadow-xs hover:shadow active:scale-95 border border-sky-600 whitespace-nowrap"
               >
-                <Target className="w-4 h-4 text-amber-400 shrink-0" />
+                <Target className="w-4 h-4 text-white shrink-0" />
                 <span className="sm:hidden">Taktyka &rarr;</span>
                 <span className="hidden sm:inline">Taktyka na mecz &rarr;</span>
               </Link>
@@ -324,7 +358,7 @@ function DashboardContent() {
         <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 hover:shadow-md transition">
           <div className="flex items-center justify-between pb-3 border-b border-slate-100">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center border border-slate-800 shadow-2xs">
+              <div className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center border border-sky-600 shadow-2xs">
                 <Calendar className="w-4 h-4" />
               </div>
               <div>

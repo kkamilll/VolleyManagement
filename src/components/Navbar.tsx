@@ -245,7 +245,7 @@ export default function Navbar() {
         <div className="h-[2.5px] w-full bg-gradient-to-r from-slate-950 via-amber-500 to-slate-950" />
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between h-16">
           <Link href="/portal" className="flex items-center gap-2.5 group">
-            <div className="w-10 h-10 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center shadow-sm border border-slate-800">
+            <div className="w-10 h-10 rounded-xl bg-sky-600 text-white flex items-center justify-center shadow-sm border border-sky-600">
               <Volleyball className="w-5 h-5" />
             </div>
             <div className="flex flex-col leading-tight">
@@ -269,7 +269,7 @@ export default function Navbar() {
             </Link>
             <Link
               href="/login"
-              className="h-10 px-3.5 sm:px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm transition"
+              className="h-10 px-3.5 sm:px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm transition"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Zaloguj się</span>
@@ -337,7 +337,7 @@ export default function Navbar() {
                           }}
                           className={`w-full px-3 py-2 rounded-xl text-left text-xs font-bold flex items-center justify-between gap-2 transition cursor-pointer ${
                             club?.id === c.id
-                              ? 'bg-slate-900 text-amber-400'
+                              ? 'bg-sky-600 text-white'
                               : 'text-slate-700 hover:bg-slate-100'
                           }`}
                         >
@@ -365,7 +365,7 @@ export default function Navbar() {
                       <Link
                         href="/portal"
                         onClick={() => setShowClubSwitcher(false)}
-                        className="h-8 rounded-lg bg-slate-900 hover:bg-slate-800 text-amber-400 text-[11px] font-bold flex items-center justify-center gap-1"
+                        className="h-8 rounded-lg bg-sky-600 hover:bg-sky-700 text-white text-[11px] font-bold flex items-center justify-center gap-1"
                       >
                         <Plus className="w-3 h-3" />
                         <span>Portal</span>
@@ -382,11 +382,11 @@ export default function Navbar() {
               href="/"
               className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                 pathname === '/'
-                  ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              <LayoutDashboard className={`w-4 h-4 ${pathname === '/' ? 'text-amber-400' : 'text-slate-500'}`} />
+              <LayoutDashboard className={`w-4 h-4 ${pathname === '/' ? 'text-white' : 'text-slate-400'}`} />
               Pulpit
             </Link>
 
@@ -394,11 +394,11 @@ export default function Navbar() {
               href="/events"
               className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                 pathname.startsWith('/events')
-                  ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              <Calendar className={`w-4 h-4 ${pathname.startsWith('/events') ? 'text-amber-400' : 'text-amber-600'}`} />
+              <Calendar className={`w-4 h-4 ${pathname.startsWith('/events') ? 'text-white' : 'text-slate-400'}`} />
               <span>Terminarz</span>
             </Link>
 
@@ -407,11 +407,11 @@ export default function Navbar() {
                 href="/rozgrywki"
                 className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                   pathname.startsWith('/rozgrywki')
-                    ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                    ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <Volleyball className={`w-4 h-4 ${pathname.startsWith('/rozgrywki') ? 'text-amber-400' : 'text-amber-600'}`} />
+                <Volleyball className={`w-4 h-4 ${pathname.startsWith('/rozgrywki') ? 'text-white' : 'text-slate-400'}`} />
                 <span>Rozgrywki</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition" />
               </Link>
@@ -447,11 +447,11 @@ export default function Navbar() {
               href="/fees"
               className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                 pathname === '/fees'
-                  ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              <CreditCard className={`w-4 h-4 ${pathname === '/fees' ? 'text-amber-400' : 'text-emerald-600'}`} />
+              <CreditCard className={`w-4 h-4 ${pathname === '/fees' ? 'text-white' : 'text-slate-400'}`} />
               Składki
             </Link>
 
@@ -459,11 +459,11 @@ export default function Navbar() {
               href="/team"
               className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                 pathname === '/team'
-                  ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              <Users className={`w-4 h-4 ${pathname === '/team' ? 'text-amber-400' : 'text-slate-600'}`} />
+              <Users className={`w-4 h-4 ${pathname === '/team' ? 'text-white' : 'text-slate-400'}`} />
               Kadra
             </Link>
 
@@ -472,11 +472,11 @@ export default function Navbar() {
                 href="/taktyka"
                 className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                   pathname.startsWith('/taktyka')
-                    ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                    ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
                 }`}
               >
-                <Target className={`w-4 h-4 ${(pathname.startsWith('/taktyka')) ? 'text-amber-400' : 'text-amber-600'}`} />
+                <Target className={`w-4 h-4 ${(pathname.startsWith('/taktyka')) ? 'text-white' : 'text-slate-400'}`} />
                 <span>Taktyka</span>
                 <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition" />
               </Link>
@@ -505,11 +505,11 @@ export default function Navbar() {
               href="/trening"
               className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                 pathname.startsWith('/trening')
-                  ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              <Volleyball className={`w-4 h-4 ${pathname.startsWith('/trening') ? 'text-amber-400' : 'text-emerald-600'}`} />
+              <Volleyball className={`w-4 h-4 ${pathname.startsWith('/trening') ? 'text-white' : 'text-slate-400'}`} />
               <span>Treningi</span>
             </Link>
 
@@ -517,11 +517,11 @@ export default function Navbar() {
               href="/galeria"
               className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                 pathname === '/galeria'
-                  ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              <Camera className={`w-4 h-4 ${pathname === '/galeria' ? 'text-amber-400' : 'text-slate-600'}`} />
+              <Camera className={`w-4 h-4 ${pathname === '/galeria' ? 'text-white' : 'text-slate-400'}`} />
               Galeria
             </Link>
 
@@ -529,11 +529,11 @@ export default function Navbar() {
               href="/raport-sezonu"
               className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                 pathname === '/raport-sezonu' || pathname === '/admin/raport-sezonu'
-                  ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                   : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
               }`}
             >
-              <FileText className={`w-4 h-4 ${pathname === '/raport-sezonu' || pathname === '/admin/raport-sezonu' ? 'text-amber-400' : 'text-slate-600'}`} />
+              <FileText className={`w-4 h-4 ${pathname === '/raport-sezonu' || pathname === '/admin/raport-sezonu' ? 'text-white' : 'text-slate-400'}`} />
               Raport
             </Link>
 
@@ -542,11 +542,11 @@ export default function Navbar() {
                 href="/admin"
                 className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
                   pathname === '/admin'
-                    ? 'bg-slate-900 text-amber-400 border border-slate-800 shadow-sm'
+                    ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
                     : 'text-amber-700 hover:text-amber-900 hover:bg-amber-50'
                 }`}
               >
-                <Shield className={`w-4 h-4 ${pathname === '/admin' ? 'text-amber-400' : 'text-amber-600'}`} />
+                <Shield className={`w-4 h-4 ${pathname === '/admin' ? 'text-white' : 'text-slate-400'}`} />
                 <span>Admin</span>
               </Link>
             )}
@@ -836,7 +836,7 @@ export default function Navbar() {
               <div className="flex items-center gap-1.5">
                 <Link
                   href="/login"
-                  className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white shadow-sm transition"
+                  className="px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white shadow-sm transition"
                 >
                   Logowanie
                 </Link>
@@ -866,10 +866,10 @@ export default function Navbar() {
             href="/"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/' ? 'bg-slate-900 text-amber-400 border border-slate-800' : 'text-slate-700 hover:bg-slate-100'
+              pathname === '/' ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
-            <LayoutDashboard className={`w-4 h-4 ${pathname === '/' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <LayoutDashboard className={`w-4 h-4 ${pathname === '/' ? 'text-white' : 'text-slate-400'}`} />
             <span>Pulpit</span>
           </Link>
 
@@ -877,10 +877,10 @@ export default function Navbar() {
             href="/events"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname.startsWith('/events') ? 'bg-slate-900 text-amber-400 border border-slate-800' : 'text-slate-700 hover:bg-slate-100'
+              pathname.startsWith('/events') ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
-            <Calendar className={`w-4 h-4 ${pathname.startsWith('/events') ? 'text-amber-400' : 'text-amber-600'}`} />
+            <Calendar className={`w-4 h-4 ${pathname.startsWith('/events') ? 'text-white' : 'text-slate-400'}`} />
             <span>Terminarz & Frekwencja</span>
           </Link>
 
@@ -916,10 +916,10 @@ export default function Navbar() {
             href="/fees"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/fees' ? 'bg-slate-900 text-amber-400 border border-slate-800' : 'text-slate-700 hover:bg-slate-100'
+              pathname === '/fees' ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
-            <CreditCard className={`w-4 h-4 ${pathname === '/fees' ? 'text-amber-400' : 'text-emerald-600'}`} />
+            <CreditCard className={`w-4 h-4 ${pathname === '/fees' ? 'text-white' : 'text-slate-400'}`} />
             <span>Składki i Płatności (BLIK)</span>
           </Link>
 
@@ -927,10 +927,10 @@ export default function Navbar() {
             href="/team"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/team' ? 'bg-slate-900 text-amber-400 border border-slate-800' : 'text-slate-700 hover:bg-slate-100'
+              pathname === '/team' ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
-            <Users className={`w-4 h-4 ${pathname === '/team' ? 'text-amber-400' : 'text-slate-600'}`} />
+            <Users className={`w-4 h-4 ${pathname === '/team' ? 'text-white' : 'text-slate-400'}`} />
             <span>Kadra Drużyny</span>
           </Link>
 
@@ -977,7 +977,7 @@ export default function Navbar() {
             href="/raport-sezonu"
             onClick={() => setIsMobileMenuOpen(false)}
             className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/raport-sezonu' ? 'bg-slate-900 text-amber-400 border border-slate-800' : 'text-slate-700 hover:bg-slate-100'
+              pathname === '/raport-sezonu' ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
             }`}
           >
             <FileText className="w-4 h-4 text-amber-600" />

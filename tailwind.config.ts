@@ -1,63 +1,73 @@
 import type { Config } from "tailwindcss";
 
+// Paleta aplikacji: granatowe neutralne (slate), niebieski główny (sky/blue/cyan/indigo)
+// i pomarańczowy akcent (amber/yellow). Nadpisanie skal zmienia kolory w całym UI naraz.
+const ink = {
+  50: '#f5f7fa',
+  100: '#edf0f5',
+  200: '#dee3eb',
+  300: '#c4cbd8',
+  400: '#8e98ab',
+  500: '#626e84',
+  600: '#495468',
+  700: '#343e52',
+  800: '#212a3d',
+  900: '#121a2e',
+  950: '#0a101f',
+};
+
+const royal = {
+  50: '#eff4ff',
+  100: '#dce6fe',
+  200: '#c0d3fe',
+  300: '#94b4fc',
+  400: '#618cf8',
+  500: '#3d68f2',
+  600: '#2a4fe0',
+  700: '#223fc4',
+  800: '#22379e',
+  900: '#21347c',
+  950: '#18214b',
+};
+
+const tangerine = {
+  50: '#fff6ed',
+  100: '#ffead4',
+  200: '#fed2a9',
+  300: '#fdb173',
+  400: '#fb873b',
+  500: '#f56a16',
+  600: '#dc510c',
+  700: '#b63d0d',
+  800: '#913212',
+  900: '#752b12',
+  950: '#3f1307',
+};
+
 const config: Config = {
   content: [
     "./src/pages/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/components/**/*.{js,ts,jsx,tsx,mdx}",
     "./src/app/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/lib/**/*.{js,ts,jsx,tsx,mdx}",
+    "./src/context/**/*.{js,ts,jsx,tsx,mdx}",
   ],
   theme: {
     extend: {
-      colors: {
-        steel: {
-          50: '#f4f6f8',
-          100: '#e5e9ee',
-          200: '#cbd4dd',
-          300: '#a3b4c4',
-          400: '#758fa7',
-          500: '#53708c',
-          600: '#405872',
-          700: '#34475c',
-          800: '#2b3a4a',
-          900: '#26323f',
-          950: '#151d26',
-        },
-        dark: {
-          950: '#07090c',
-          900: '#0c1015',
-          850: '#11161d',
-          800: '#181f29',
-          750: '#1e2633',
-          700: '#263140',
-        },
-        bone: {
-          DEFAULT: '#f2efe9',
-          light: '#fbfaf8',
-          dark: '#dcd8cf',
-        },
-        ice: {
-          DEFAULT: '#38bdf8',
-          glow: '#0284c7',
-        },
-        cyber: {
-          darkest: '#05070a',
-          dark: '#080c13',
-          card: '#0c121d',
-          cardHover: '#111a29',
-          border: 'rgba(56, 189, 248, 0.18)',
-          borderHover: 'rgba(56, 189, 248, 0.45)',
-          cyan: '#00e5ff',
-          sky: '#0ea5e9',
-          gold: '#f59e0b',
-          goldGlow: '#fbbf24',
-        }
+      // "Mono" w aplikacji służy do liczb i drobnych etykiet: zamiast kanciastego fontu
+      // maszynowego używamy kroju interfejsu z cyframi o stałej szerokości (patrz globals.css).
+      fontFamily: {
+        mono: ['var(--font-sans)', 'ui-sans-serif', 'system-ui', 'sans-serif'],
       },
-      backgroundImage: {
-        'angel-radial': 'radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.12) 0%, rgba(12, 16, 21, 0) 70%)',
-        'angel-mesh': 'linear-gradient(to bottom, #07090c 0%, #0d1217 50%, #080a0e 100%)',
-        'cyber-gradient': 'linear-gradient(135deg, rgba(12, 18, 29, 0.95) 0%, rgba(8, 12, 20, 0.98) 100%)',
-        'cyber-glow-cyan': 'radial-gradient(600px circle at var(--x, 50%) var(--y, 50%), rgba(14, 165, 233, 0.15), transparent 40%)',
-      }
+      colors: {
+        slate: ink,
+        sky: royal,
+        blue: royal,
+        cyan: royal,
+        indigo: royal,
+        amber: tangerine,
+        yellow: tangerine,
+      },
     },
   },
   plugins: [],

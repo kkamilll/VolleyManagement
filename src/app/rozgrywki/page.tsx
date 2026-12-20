@@ -2575,8 +2575,8 @@ function RozgrywkiContent() {
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-7 pb-28 md:pb-16 space-y-5 sm:space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0 shadow-sm">
-            <Volleyball className="w-6 h-6 text-amber-400" />
+          <div className="w-11 h-11 rounded-2xl bg-sky-600 border border-sky-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+            <Volleyball className="w-6 h-6 text-white" />
           </div>
           <div>
             <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight font-athletic text-slate-900">
@@ -2593,7 +2593,7 @@ function RozgrywkiContent() {
             onClick={() => switchTab('liga')}
             className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold transition border flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 ${
               activeTab === 'liga'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
@@ -2607,11 +2607,11 @@ function RozgrywkiContent() {
             onClick={() => switchTab('sparingi')}
             className={`h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
               activeTab === 'sparingi'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <Calendar className={`w-4 h-4 shrink-0 ${activeTab === 'sparingi' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <Calendar className={`w-4 h-4 shrink-0 ${activeTab === 'sparingi' ? 'text-white' : 'text-slate-400'}`} />
             <span className="truncate">Sparingi</span>
             <span className={`hidden sm:inline-flex text-[11px] px-1.5 py-0.2 rounded-full font-mono ${activeTab === 'sparingi' ? 'bg-amber-400/20 text-amber-300 font-black' : 'bg-slate-100 text-slate-600'}`}>
               {sparringsList.length}
@@ -2623,11 +2623,11 @@ function RozgrywkiContent() {
             onClick={() => switchTab('turnieje')}
             className={`h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
               activeTab === 'turnieje'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <Trophy className={`w-4 h-4 shrink-0 ${activeTab === 'turnieje' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <Trophy className={`w-4 h-4 shrink-0 ${activeTab === 'turnieje' ? 'text-white' : 'text-slate-400'}`} />
             <span className="truncate">Turnieje</span>
             <span className={`hidden sm:inline-flex text-[11px] px-1.5 py-0.2 rounded-full font-mono ${activeTab === 'turnieje' ? 'bg-amber-400/20 text-amber-300 font-black' : 'bg-slate-100 text-slate-600'}`}>
               {tournamentsList.length}
@@ -2659,7 +2659,7 @@ function RozgrywkiContent() {
                 <button
                   type="button"
                   onClick={handleOpenCreateSparing}
-                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                 >
                   <Calendar className="w-3.5 h-3.5 shrink-0" />
                   <span>Utwórz Sparing</span>
@@ -2837,8 +2837,8 @@ function RozgrywkiContent() {
                       </div>
 
                       <div className="py-2 flex items-center justify-between gap-3 sm:gap-6 min-w-0">
-                        <div className="flex items-center justify-end gap-2.5 sm:gap-3.5 flex-1 min-w-0 text-right">
-                          <div className="min-w-0">
+                        <div className="flex flex-col-reverse items-center sm:flex-row sm:items-center sm:justify-end gap-2 sm:gap-3.5 flex-1 min-w-0 text-center sm:text-right">
+                          <div className="min-w-0 max-w-full">
                             <h4 className={`text-sm sm:text-xl font-black ${isHomeAngels ? 'text-sky-950 font-athletic' : 'text-slate-900'} group-hover:text-amber-700 transition tracking-tight leading-tight line-clamp-2 sm:truncate`}>
                               {homeTeam}
                             </h4>
@@ -2851,7 +2851,7 @@ function RozgrywkiContent() {
                           />
                         </div>
 
-                        <div className="shrink-0 flex flex-col items-center justify-center min-w-[90px] sm:min-w-[140px] px-2 text-center">
+                        <div className="shrink-0 flex flex-col items-center justify-center min-w-[72px] sm:min-w-[140px] px-1 sm:px-2 text-center">
                           {isFinished && event.result ? (
                             <>
                               <div className="px-4 sm:px-6 py-1 sm:py-1.5 rounded-2xl bg-slate-950 text-white font-mono font-black text-xl sm:text-2xl tracking-widest text-center shadow-md border border-slate-800">
@@ -2888,15 +2888,15 @@ function RozgrywkiContent() {
                           )}
                         </div>
 
-                        <div className="flex items-center justify-start gap-2.5 sm:gap-3.5 flex-1 min-w-0 text-left">
+                        <div className="flex flex-col items-center sm:flex-row sm:items-center sm:justify-start gap-2 sm:gap-3.5 flex-1 min-w-0 text-center sm:text-left">
                           <TeamCrestBadge
                             teamName={awayTeam}
                             crestsMap={teamCrests}
                             size="lg"
                             rounded="rounded-2xl"
                           />
-                          <div className="min-w-0">
-                            <h4 className={`text-base sm:text-xl font-black ${isAwayAngels ? 'text-sky-950 font-athletic' : 'text-slate-900'} group-hover:text-amber-700 transition tracking-tight truncate`}>
+                          <div className="min-w-0 max-w-full">
+                            <h4 className={`text-sm sm:text-xl font-black ${isAwayAngels ? 'text-sky-950 font-athletic' : 'text-slate-900'} group-hover:text-amber-700 transition tracking-tight leading-tight line-clamp-2 sm:truncate`}>
                               {awayTeam}
                             </h4>
                           </div>
@@ -3312,7 +3312,7 @@ function RozgrywkiContent() {
                 onClick={() => setLigaSubTab('tabela')}
                 className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase transition whitespace-nowrap cursor-pointer ${
                   ligaSubTab === 'tabela'
-                    ? 'bg-slate-900 text-amber-400 shadow-sm border border-slate-800'
+                    ? 'bg-sky-600 text-white shadow-sm border border-sky-600'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
                 }`}
               >
@@ -3323,7 +3323,7 @@ function RozgrywkiContent() {
                 onClick={() => setLigaSubTab('wyniki')}
                 className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase transition whitespace-nowrap cursor-pointer ${
                   ligaSubTab === 'wyniki'
-                    ? 'bg-slate-900 text-amber-400 shadow-sm border border-slate-800'
+                    ? 'bg-sky-600 text-white shadow-sm border border-sky-600'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
                 }`}
               >
@@ -3335,7 +3335,7 @@ function RozgrywkiContent() {
                 onClick={() => setLigaSubTab('statystyki')}
                 className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase transition whitespace-nowrap cursor-pointer ${
                   ligaSubTab === 'statystyki'
-                    ? 'bg-slate-900 text-amber-400 shadow-sm border border-slate-800'
+                    ? 'bg-sky-600 text-white shadow-sm border border-sky-600'
                     : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
                 }`}
               >
@@ -3352,7 +3352,7 @@ function RozgrywkiContent() {
                       <button
                         type="button"
                         onClick={handleOpenCreatePhase}
-                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-emerald-600 hover:bg-emerald-500 text-white transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
+                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
                         title="Utwórz nowy etap / nową tabelę (np. Faza Finałowa) i wklej zestawienie"
                       >
                         <Plus className="w-3.5 h-3.5 shrink-0" />
@@ -3371,9 +3371,9 @@ function RozgrywkiContent() {
                       <button
                         type="button"
                         onClick={() => handleOpenEditTable(currentLeaguePhase?.id || 'faza_1')}
-                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
+                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-white hover:bg-slate-50 text-sky-800 border border-slate-200 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
                       >
-                        <Edit3 className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <Edit3 className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                         <span className="sm:hidden">Edytuj</span>
                         <span className="hidden sm:inline">Edytuj Tabelę</span>
                       </button>
@@ -3397,9 +3397,9 @@ function RozgrywkiContent() {
                       <button
                         type="button"
                         onClick={() => setShowAddMatchModal(true)}
-                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
+                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
                       >
-                        <Plus className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                        <Plus className="w-3.5 h-3.5 text-white shrink-0" />
                         <span>Dodaj Wynik</span>
                       </button>
                       <button
@@ -3504,7 +3504,7 @@ function RozgrywkiContent() {
 
               <div className="md:hidden rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-slate-900 text-amber-400 uppercase font-black tracking-wider text-[10px]">
+                  <thead className="bg-sky-600 text-white uppercase font-black tracking-wider text-[10px]">
                     <tr>
                       <th className="py-2.5 pl-2.5 pr-1 text-center w-9">#</th>
                       <th className="py-2.5 px-2">Drużyna</th>
@@ -3522,7 +3522,7 @@ function RozgrywkiContent() {
                         <tr key={`mob-${team.id || idx}`} className={isAngels ? 'bg-amber-50/80 font-bold' : 'bg-white'}>
                           <td className="py-2.5 pl-2.5 pr-1 text-center">
                             <span className={`w-6 h-6 rounded-lg inline-flex items-center justify-center font-black text-[11px] font-mono ${
-                              isAdvancing ? 'bg-emerald-600 text-white' : isAngels ? 'bg-slate-900 text-amber-400' : 'bg-slate-100 text-slate-600'
+                              isAdvancing ? 'bg-emerald-600 text-white' : isAngels ? 'bg-sky-600 text-white' : 'bg-slate-100 text-slate-600'
                             }`}>
                               {team.position}
                             </span>
@@ -3739,7 +3739,7 @@ function RozgrywkiContent() {
                       onClick={() => setLeagueScheduleScope('ALL')}
                       className={`h-full px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                         leagueScheduleScope === 'ALL'
-                          ? 'bg-slate-900 text-amber-400 font-black shadow-sm'
+                          ? 'bg-sky-600 text-white font-black shadow-sm'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -3751,7 +3751,7 @@ function RozgrywkiContent() {
                       onClick={() => setLeagueScheduleScope('ANGELS')}
                       className={`h-full px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                         leagueScheduleScope === 'ANGELS'
-                          ? 'bg-slate-900 text-amber-400 font-black shadow-sm'
+                          ? 'bg-sky-600 text-white font-black shadow-sm'
                           : 'text-slate-600 hover:text-slate-900'
                       }`}
                     >
@@ -4162,7 +4162,7 @@ function RozgrywkiContent() {
                         onClick={() => setLeaderboardScope('ANGELS')}
                         className={`h-full px-3 rounded-lg font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                           leaderboardScope === 'ANGELS'
-                            ? 'bg-slate-900 text-amber-400 font-black shadow-sm'
+                            ? 'bg-sky-600 text-white font-black shadow-sm'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
@@ -4174,7 +4174,7 @@ function RozgrywkiContent() {
                         onClick={() => setLeaderboardScope('LIGA')}
                         className={`h-full px-3 rounded-lg font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                           leaderboardScope === 'LIGA'
-                            ? 'bg-slate-900 text-amber-400 font-black shadow-sm'
+                            ? 'bg-sky-600 text-white font-black shadow-sm'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                       >
@@ -4286,7 +4286,7 @@ function RozgrywkiContent() {
                           onClick={() => setRankingFilterTeam('ALL')}
                           className={`h-full px-3 rounded-lg font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                             rankingFilterTeam === 'ALL'
-                              ? 'bg-slate-900 text-amber-400 font-black shadow-sm'
+                              ? 'bg-sky-600 text-white font-black shadow-sm'
                               : 'text-slate-600 hover:text-slate-900'
                           }`}
                         >
@@ -4297,7 +4297,7 @@ function RozgrywkiContent() {
                           onClick={() => setRankingFilterTeam('ANGELS')}
                           className={`h-full px-3 rounded-lg font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                             rankingFilterTeam === 'ANGELS'
-                              ? 'bg-slate-900 text-amber-400 font-black shadow-sm'
+                              ? 'bg-sky-600 text-white font-black shadow-sm'
                               : 'text-slate-600 hover:text-slate-900'
                           }`}
                         >

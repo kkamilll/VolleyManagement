@@ -1740,7 +1740,7 @@ function TacticsContent() {
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-4 sm:pt-6 pb-28 md:pb-16 space-y-4 sm:space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0 shadow-sm">
+          <div className="w-10 h-10 rounded-2xl bg-sky-600 border border-sky-600 flex items-center justify-center text-white shrink-0 shadow-sm">
             <Target className="w-5 h-5" />
           </div>
           <div>
@@ -1766,11 +1766,11 @@ function TacticsContent() {
             onClick={() => { setTacticsSection('board'); setSelectedTactic(null); setLastAddedTactic(null); }}
             className={`flex items-center justify-center gap-2 h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border whitespace-nowrap cursor-pointer active:scale-95 ${
               tacticsSection === 'board'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <Compass className={`w-4 h-4 shrink-0 ${tacticsSection === 'board' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <Compass className={`w-4 h-4 shrink-0 ${tacticsSection === 'board' ? 'text-white' : 'text-slate-400'}`} />
             <span>Tablica</span>
           </button>
 
@@ -1779,11 +1779,11 @@ function TacticsContent() {
             onClick={() => { setTacticsSection('matches'); setSelectedTactic(null); setLastAddedTactic(null); }}
             className={`flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border whitespace-nowrap cursor-pointer active:scale-95 ${
               tacticsSection === 'matches'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <Trophy className={`w-4 h-4 shrink-0 ${tacticsSection === 'matches' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <Trophy className={`w-4 h-4 shrink-0 ${tacticsSection === 'matches' ? 'text-white' : 'text-slate-400'}`} />
             <span>Mecze</span>
             <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-mono ${tacticsSection === 'matches' ? 'bg-amber-400/20 text-amber-300 font-black' : 'bg-slate-100 text-slate-600'}`}>
               {matchesCount}
@@ -1795,11 +1795,11 @@ function TacticsContent() {
             onClick={() => { setTacticsSection('sparingi'); setSelectedTactic(null); setLastAddedTactic(null); }}
             className={`flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border whitespace-nowrap cursor-pointer active:scale-95 ${
               tacticsSection === 'sparingi'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <Swords className={`w-4 h-4 shrink-0 ${tacticsSection === 'sparingi' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <Swords className={`w-4 h-4 shrink-0 ${tacticsSection === 'sparingi' ? 'text-white' : 'text-slate-400'}`} />
             <span>Sparingi</span>
             <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-mono ${tacticsSection === 'sparingi' ? 'bg-amber-400/20 text-amber-300 font-black' : 'bg-slate-100 text-slate-600'}`}>
               {sparringsCount}
@@ -1811,11 +1811,11 @@ function TacticsContent() {
             onClick={() => { setTacticsSection('turnieje'); setSelectedTactic(null); setLastAddedTactic(null); }}
             className={`flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border whitespace-nowrap cursor-pointer active:scale-95 ${
               tacticsSection === 'turnieje'
-                ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-xs font-black'
+                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
                 : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
             }`}
           >
-            <Crown className={`w-4 h-4 shrink-0 ${tacticsSection === 'turnieje' ? 'text-amber-400' : 'text-slate-500'}`} />
+            <Crown className={`w-4 h-4 shrink-0 ${tacticsSection === 'turnieje' ? 'text-white' : 'text-slate-400'}`} />
             <span>Turnieje</span>
             <span className={`text-[11px] px-1.5 py-0.2 rounded-full font-mono ${tacticsSection === 'turnieje' ? 'bg-amber-400/20 text-amber-300 font-black' : 'bg-slate-100 text-slate-600'}`}>
               {tournamentsCount}
@@ -1893,7 +1893,7 @@ function TacticsContent() {
                     <div className="flex items-center gap-2 min-w-0">
                       {activeItem ? (
                         <>
-                          <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-black font-mono shrink-0">
+                          <span className="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[11px] font-black font-mono shrink-0">
                             {activeItem.badge}
                           </span>
                           <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
@@ -1902,7 +1902,7 @@ function TacticsContent() {
                         </>
                       ) : (
                         <>
-                          <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-400 text-[10px] font-black uppercase tracking-wider shrink-0">
+                          <span className="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-black uppercase tracking-wider shrink-0">
                             Klub
                           </span>
                           <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
@@ -2021,10 +2021,10 @@ function TacticsContent() {
               <button
                 onClick={handleOpenSaveModal}
                 disabled={saving}
-                className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer"
+                className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs sm:text-sm transition flex items-center justify-center gap-2 shadow-xs active:scale-95 disabled:opacity-50 cursor-pointer"
                 title="Zapisz schemat taktyczny"
               >
-                <Save className="w-4 h-4 text-amber-400" />
+                <Save className="w-4 h-4 text-white" />
                 <span>{saving ? 'Zapisuję...' : 'Zapisz'}</span>
               </button>
             </div>
@@ -2038,7 +2038,7 @@ function TacticsContent() {
             <div className="p-3 sm:p-3.5 rounded-2xl bg-sky-50 border border-sky-300 border-l-4 border-l-sky-500 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs animate-in slide-in-from-top duration-200 mb-3">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center text-sm shrink-0 font-bold shadow-xs">
-                  <Compass className="w-4 h-4 text-amber-300" />
+                  <Compass className="w-4 h-4 text-white" />
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
@@ -2155,7 +2155,7 @@ function TacticsContent() {
                   onClick={() => setActiveTool('move')}
                   className={`h-10 px-2.5 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition border cursor-pointer active:scale-95 ${
                     activeTool === 'move'
-                      ? 'bg-slate-900 text-amber-400 border-slate-800 shadow-sm font-black'
+                      ? 'bg-sky-600 text-white border-sky-600 shadow-sm font-black'
                       : 'bg-white text-slate-700 border-slate-200/90 hover:bg-slate-100'
                   }`}
                   title="Przesuwaj: chwyć i przeciągaj zawodników i piłkę"
@@ -2175,7 +2175,7 @@ function TacticsContent() {
                   title="Przełącz gracza w II linii: Libero (L) ⇄ Środkowy (Ś)"
                 >
                   <span className={`w-4 h-4 rounded-full flex items-center justify-center font-black text-[10px] shrink-0 ${
-                    hasLibero ? 'bg-amber-500 text-slate-950' : 'bg-slate-900 text-amber-400'
+                    hasLibero ? 'bg-amber-500 text-slate-950' : 'bg-sky-600 text-white'
                   }`}>
                     {hasLibero ? 'L' : 'Ś'}
                   </span>
@@ -2251,7 +2251,7 @@ function TacticsContent() {
                     onClick={() => handleToggleOrientation('vertical')}
                     className={`flex-1 lg:flex-initial h-full px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-95 ${
                       boardOrientation === 'vertical'
-                        ? 'bg-slate-900 text-amber-400 font-black'
+                        ? 'bg-sky-600 text-white font-black'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                     title="Widok pionowy (telefon)"
@@ -2264,7 +2264,7 @@ function TacticsContent() {
                     onClick={() => handleToggleOrientation('horizontal')}
                     className={`flex-1 lg:flex-initial h-full px-3 rounded-lg text-xs font-bold transition flex items-center justify-center gap-1 cursor-pointer active:scale-95 ${
                       boardOrientation === 'horizontal'
-                        ? 'bg-slate-900 text-amber-400 font-black'
+                        ? 'bg-sky-600 text-white font-black'
                         : 'text-slate-600 hover:text-slate-900'
                     }`}
                     title="Widok poziomy (desktop / obrócony telefon)"
@@ -2385,7 +2385,7 @@ function TacticsContent() {
             className={`relative bg-[#0a0f1d] rounded-3xl border-2 border-slate-300/80 shadow-xl overflow-hidden mx-auto select-none transition-all duration-300 ${
               boardOrientation === 'horizontal'
                 ? 'aspect-[16/10] sm:aspect-[18/11] max-w-5xl'
-                : 'aspect-[9/13] sm:aspect-[9/12] max-w-3xl'
+                : 'aspect-[9/13] sm:aspect-[9/12] max-w-3xl lg:max-w-[min(48rem,calc((100vh-8rem)*0.75))]'
             } ${
               activeTool === 'move' ? 'cursor-default' : 'cursor-crosshair'
             }`}
@@ -2730,7 +2730,7 @@ function TacticsContent() {
                         >
                           <div className="flex items-center gap-2 min-w-0">
                             {activeOpt && (
-                              <span className="px-2 py-0.5 rounded-lg bg-slate-900 text-amber-400 text-[11px] font-black font-mono shrink-0">
+                              <span className="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[11px] font-black font-mono shrink-0">
                                 {new Date(activeOpt.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}
                               </span>
                             )}
@@ -2833,10 +2833,10 @@ function TacticsContent() {
                 <button
                   type="button"
                   onClick={() => setTacticsSection('board')}
-                  className="col-span-2 md:col-span-1 h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95 whitespace-nowrap"
+                  className="col-span-2 md:col-span-1 h-10 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-bold text-xs sm:text-sm transition flex items-center justify-center gap-1.5 shadow-xs cursor-pointer active:scale-95 whitespace-nowrap"
                   title="Otwórz pełną tablicę taktyczną dla tego meczu"
                 >
-                  <Compass className="w-4 h-4 text-amber-400 shrink-0" />
+                  <Compass className="w-4 h-4 text-white shrink-0" />
                   <span>Tablica</span>
                 </button>
 
@@ -2888,7 +2888,7 @@ function TacticsContent() {
             <div className="flex items-center justify-between px-1">
               <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2 font-athletic">
                 <span>📋 Rozpiska &amp; Posty Meczowe</span>
-                <span className="px-2 py-0.5 rounded-full bg-slate-900 text-amber-400 font-mono text-xs font-black">
+                <span className="px-2 py-0.5 rounded-full bg-sky-600 text-white font-mono text-xs font-black">
                   {currentUnitTactics.length + currentUnitMaterials.length + (tacticComment.trim() ? 1 : 0)}
                 </span>
               </h3>
@@ -2899,7 +2899,7 @@ function TacticsContent() {
 
             {currentUnitTactics.length === 0 && currentUnitMaterials.length === 0 && !tacticComment.trim() && (
               <div className="bg-white border border-dashed border-slate-300 rounded-3xl p-8 sm:p-10 text-center space-y-4 shadow-sm">
-                <div className="w-14 h-14 rounded-2xl bg-slate-900 text-amber-400 flex items-center justify-center mx-auto border border-slate-800 shadow-xs">
+                <div className="w-14 h-14 rounded-2xl bg-sky-600 text-white flex items-center justify-center mx-auto border border-sky-600 shadow-xs">
                   <Compass className="w-7 h-7" />
                 </div>
                 <div className="space-y-1">
@@ -2999,10 +2999,10 @@ function TacticsContent() {
                     <div className="flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-2xl flex items-center justify-center font-bold text-base shadow-sm shrink-0 ${
                         isVisible
-                          ? 'bg-slate-900 text-amber-400'
+                          ? 'bg-sky-600 text-white'
                           : 'bg-amber-100 text-amber-800 border border-amber-300'
                       }`}>
-                        {isVisible ? <Compass className="w-5 h-5 text-amber-400" /> : <Lock className="w-5 h-5 text-amber-700" />}
+                        {isVisible ? <Compass className="w-5 h-5 text-white" /> : <Lock className="w-5 h-5 text-amber-700" />}
                       </div>
                       <div>
                         <div className="flex items-center gap-2 flex-wrap">
@@ -3047,11 +3047,11 @@ function TacticsContent() {
                           className={`px-3 py-1.5 rounded-xl font-bold text-xs transition flex items-center gap-1.5 border shadow-2xs cursor-pointer active:scale-95 ${
                             isVisible
                               ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
-                              : 'bg-slate-900 hover:bg-slate-800 text-amber-400 border-slate-800'
+                              : 'bg-sky-600 hover:bg-sky-700 text-white border-sky-600'
                           }`}
                           title={isVisible ? 'Kliknij, aby ukryć taktykę przed zawodnikami' : 'Kliknij, aby udostępnić taktykę zawodnikom'}
                         >
-                          {isVisible ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <Lock className="w-3.5 h-3.5 text-amber-400" />}
+                          {isVisible ? <Eye className="w-3.5 h-3.5 text-emerald-600" /> : <Lock className="w-3.5 h-3.5 text-white" />}
                           <span>{isVisible ? 'Widoczna' : 'Ukryta'}</span>
                         </button>
                       )}
@@ -4142,7 +4142,7 @@ function TacticsContent() {
               <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                 <div className="flex items-center gap-2.5">
                   <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
-                    tacticVisibleToPlayers ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-900 text-amber-400'
+                    tacticVisibleToPlayers ? 'bg-emerald-100 text-emerald-700' : 'bg-sky-600 text-white'
                   }`}>
                     {tacticVisibleToPlayers ? <Eye className="w-4 h-4" /> : <Lock className="w-4 h-4" />}
                   </div>
@@ -4185,7 +4185,7 @@ function TacticsContent() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 transition shadow-sm"
+                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 transition shadow-sm"
                 >
                   {saving ? 'Zapisywanie...' : 'Zapisz Taktykę'}
                 </button>

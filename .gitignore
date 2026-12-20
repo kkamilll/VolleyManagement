@@ -34,3 +34,8 @@ yarn-error.log*
 *.tsbuildinfo
 /data/
 
+
+# tests
+/.e2e-data/
+/playwright-report/
+/test-results/

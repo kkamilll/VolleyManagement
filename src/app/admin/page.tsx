@@ -1066,7 +1066,7 @@ function AdminCenterContent() {
                         ) : (
                           <button
                             onClick={() => enterArchiveMode(s.id)}
-                            className="w-full h-9 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2"
+                            className="w-full h-9 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2"
                           >
                             <Globe className="w-3.5 h-3.5" />
                             <span>Przeglądaj sezon</span>
@@ -1270,7 +1270,7 @@ function AdminCenterContent() {
               <div className="flex items-center gap-2 flex-wrap">
                 <a
                   href="/api/admin/backup?download=true"
-                  className="h-9 px-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs flex items-center gap-1.5 transition"
+                  className="h-9 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs flex items-center gap-1.5 transition"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>Pobierz JSON</span>
@@ -1318,7 +1318,7 @@ function AdminCenterContent() {
                     setSelectedArchive(null);
                     enterArchiveMode(id);
                   }}
-                  className="px-3.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"
                 >
                   <Globe className="w-3.5 h-3.5" />
                   <span>Przeglądaj sezon</span>

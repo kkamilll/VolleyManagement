@@ -24,8 +24,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Podaj obecne oraz nowe hasło.' }, { status: 400 });
     }
 
-    if (String(newPassword).length < 6) {
-      return NextResponse.json({ error: 'Nowe hasło musi mieć co najmniej 6 znaków.' }, { status: 400 });
+    if (String(newPassword).length < 6 || String(newPassword).length > 128) {
+      return NextResponse.json({ error: 'Nowe hasło musi mieć od 6 do 128 znaków.' }, { status: 400 });
     }
 
     const db = await readDatabaseAsync(user.clubId);

@@ -35,7 +35,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Nie masz uprawnień do opłacenia tej składki' }, { status: 403 });
     }
 
+    if (payment.status === 'OPLACONE' && !canManage) {
+      return NextResponse.json({ error: 'Ta składka jest już opłacona.' }, { status: 400 });
+    }
+
+    const ALLOWED_METHODS: PaymentMethod[] = ['BLIK', 'PRZELEW', 'KARTA', 'GOTOWKA'];
     const paymentMethod: PaymentMethod = method || 'BLIK';
+    if (!ALLOWED_METHODS.includes(paymentMethod)) {
+      return NextResponse.json({ error: 'Nieobsługiwana metoda płatności' }, { status: 400 });
+    }
     let transactionId = '';
 
     if (paymentMethod === 'BLIK') {
@@ -52,7 +60,11 @@ export async function POST(request: Request) {
     }
 
     const originalFeeAmount = payment.baseAmount || payment.amount;
-    const requestedAmount = customAmount !== undefined && Number(customAmount) > 0 ? Number(customAmount) : originalFeeAmount;
+    const parsedCustom = Number(customAmount);
+    const requestedAmount = customAmount !== undefined && Number.isFinite(parsedCustom) && parsedCustom > 0 ? Math.round(parsedCustom * 100) / 100 : originalFeeAmount;
+    if (requestedAmount > 100000) {
+      return NextResponse.json({ error: 'Kwota wpłaty jest zbyt wysoka.' }, { status: 400 });
+    }
 
     if (!canManage && requestedAmount < originalFeeAmount) {
       return NextResponse.json({ 
@@ -73,9 +85,9 @@ export async function POST(request: Request) {
     payment.paidAt = new Date().toISOString();
     payment.paymentMethod = paymentMethod;
     payment.transactionId = transactionId;
-    payment.verifiedByManager = true;
+    payment.verifiedByManager = canManage;
     if (note) {
-      payment.note = note;
+      payment.note = String(note).slice(0, 500);
     }
 
     await writeDatabaseAsync(db);

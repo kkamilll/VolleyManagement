@@ -785,7 +785,7 @@ function EventsAttendanceContent() {
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
         <div className="flex flex-wrap items-center gap-3 sm:gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-slate-900 border border-slate-800 flex items-center justify-center text-amber-400 shrink-0 shadow-sm">
+            <div className="w-10 h-10 rounded-2xl bg-sky-600 border border-sky-600 flex items-center justify-center text-white shrink-0 shadow-sm">
               <Calendar className="w-5 h-5" />
             </div>
             <div className="min-w-0">
@@ -836,9 +836,9 @@ function EventsAttendanceContent() {
             <button
               type="button"
               onClick={() => setShowCreateModal(true)}
-              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 sm:px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 font-black text-xs uppercase tracking-wider transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+              className="inline-flex items-center justify-center gap-1.5 h-10 px-3.5 sm:px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs uppercase tracking-wider transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
             >
-              <Plus className="w-4 h-4 stroke-[3] text-amber-400 shrink-0" />
+              <Plus className="w-4 h-4 stroke-[3] text-white shrink-0" />
               <span className="sm:hidden">Dodaj</span>
               <span className="hidden sm:inline">Nowa Jednostka</span>
             </button>
@@ -867,11 +867,11 @@ function EventsAttendanceContent() {
                       onClick={() => setFilterType(t.id)}
                       className={`${idx === 0 ? 'col-span-2 sm:col-span-1' : ''} h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                         isActive
-                          ? 'bg-slate-900 text-amber-400 border-slate-800 font-black shadow-xs'
+                          ? 'bg-sky-600 text-white border-sky-600 font-black shadow-xs'
                           : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
                       }`}
                     >
-                      <TabIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-amber-400' : 'text-slate-500'}`} />
+                      <TabIcon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-slate-400'}`} />
                       <span className="truncate">{t.label}</span>
                     </button>
                   );
@@ -892,7 +892,7 @@ function EventsAttendanceContent() {
                     onClick={() => setFilterTime(t.id as any)}
                     className={`h-9 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition border flex items-center justify-center cursor-pointer active:scale-95 whitespace-nowrap ${
                       filterTime === t.id
-                        ? 'bg-slate-900 text-amber-400 border-slate-800 font-black shadow-xs'
+                        ? 'bg-sky-600 text-white border-sky-600 font-black shadow-xs'
                         : 'bg-slate-50 text-slate-700 hover:text-slate-900 border-slate-200 hover:bg-slate-100'
                     }`}
                   >
@@ -1593,7 +1593,7 @@ function EventsAttendanceContent() {
                           <Link
                             href="/rozgrywki?tab=liga"
                             onClick={e => e.stopPropagation()}
-                            className="flex-1 sm:flex-none sm:w-[122px] h-10 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-amber-400 border border-slate-800 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs transition shrink-0 cursor-pointer active:scale-95 whitespace-nowrap"
+                            className="flex-1 sm:flex-none sm:w-[122px] h-10 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs transition shrink-0 cursor-pointer active:scale-95 whitespace-nowrap"
                             title="Przejdź do oficjalnego meczu i tabeli LALS"
                           >
                             <img src="/lals_logo.png" alt="LALS" className="w-4 h-4 rounded-full bg-white p-0.5 object-contain shrink-0" />
