@@ -5,14 +5,10 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useClub } from '@/context/ClubContext';
 import {
-  Calendar,
-  Target,
-  CreditCard,
   Users,
   ArrowRight,
   LogIn,
   Crown,
-  Trophy,
 } from 'lucide-react';
 
 export default function PortalLandingPage() {
@@ -32,6 +28,9 @@ export default function PortalLandingPage() {
               siatkarskich
             </span>
           </h1>
+          <p className="text-base text-slate-600">
+            Treningi, mecze, taktyka i składki Twojej drużyny w jednym miejscu.
+          </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
             {user ? (
@@ -72,25 +71,19 @@ export default function PortalLandingPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-2 pt-3">
-            {[
-              { icon: Calendar, label: 'Terminarz' },
-              { icon: Target, label: 'Taktyka' },
-              { icon: Trophy, label: 'Rozgrywki' },
-              { icon: CreditCard, label: 'Składki' },
-            ].map((m) => {
-              const Icon = m.icon;
-              return (
-                <span
-                  key={m.label}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-[11px] font-bold text-slate-700"
-                >
-                  <Icon className="w-3.5 h-3.5 text-sky-600" />
-                  <span>{m.label}</span>
-                </span>
-              );
-            })}
-          </div>
+          {!user && (
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4 pt-6 text-left border-t border-slate-200">
+              {[
+                { title: 'Mam już konto', text: 'Wybierz „Zaloguj się” i podaj swój e-mail oraz hasło.' },
+                { title: 'Jestem tu pierwszy raz', text: 'Poproś trenera o kod zaproszenia i wybierz „Dołącz kodem”.' },
+              ].map((item) => (
+                <li key={item.title}>
+                  <span className="block text-sm font-bold text-slate-900">{item.title}</span>
+                  <span className="block text-sm text-slate-600">{item.text}</span>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </section>
     </div>

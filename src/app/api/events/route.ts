@@ -1,7 +1,13 @@
 import { NextResponse } from 'next/server';
 import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
-import { getServerUser, hasPermission } from '@/lib/auth';
-import { EventItem, EventType, EventStatus, Announcement } from '@/lib/types';
+import { getServerUser } from '@/lib/auth';
+import { publishAnnouncement } from '@/lib/announcements';
+import { addPendingPayment } from '@/lib/members';
+import { canManageEvents } from '@/lib/permissions';
+import { rejectInArchiveMode } from '@/lib/api';
+import { EventItem, EventType, EventStatus } from '@/lib/types';
+
+const EVENT_TYPES: EventType[] = ['MECZ', 'SPARING', 'TURNIEJ', 'TRENING'];
 
 export async function GET(request: Request) {
   const user = await getServerUser();
@@ -20,17 +26,15 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     if (!user) {
       return NextResponse.json({ error: 'Musisz być zalogowany' }, { status: 401 });
     }
 
-    const canManage = user.role === 'TRENER' || user.role === 'KIEROWNIK' || user.isCaptain || hasPermission(user, 'canManageEvents');
+    const canManage = canManageEvents(user);
     if (!canManage) {
       return NextResponse.json({ error: 'Tylko Trener, Kapitan lub Kierownik może tworzyć sparingi i turnieje' }, { status: 403 });
     }
@@ -40,6 +44,12 @@ export async function POST(request: Request) {
 
     if (!title || !type || !date || !location) {
       return NextResponse.json({ error: 'Uzupełnij wymagane pola (Tytuł, typ wydarzenia, data, miejsce)' }, { status: 400 });
+    }
+    if (!EVENT_TYPES.includes(type)) {
+      return NextResponse.json({ error: 'Nieprawidłowy typ wydarzenia' }, { status: 400 });
+    }
+    if (Number.isNaN(Date.parse(date))) {
+      return NextResponse.json({ error: 'Nieprawidłowa data wydarzenia' }, { status: 400 });
     }
 
     const db = await readDatabaseAsync();
@@ -82,16 +92,8 @@ export async function POST(request: Request) {
         createdAt: new Date().toISOString()
       });
 
-      db.users.filter(u => u.role === 'ZAWODNIK').forEach(player => {
-        db.payments.push({
-          id: `pay_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-          feeId,
-          userId: player.id,
-          userName: player.name,
-          amount: newEvent.costPerPerson!,
-          status: 'OCZEKUJE'
-        });
-      });
+      const fee = { id: feeId, amount: newEvent.costPerPerson };
+      db.users.filter(u => u.role === 'ZAWODNIK').forEach(player => addPendingPayment(db, fee, player));
     }
 
     if (newEvent.opponent && newEvent.opponentLogo) {
@@ -101,7 +103,6 @@ export async function POST(request: Request) {
 
     db.events.push(newEvent);
 
-    if (!db.announcements) db.announcements = [];
     const typeLabel = newEvent.type === 'MECZ' ? 'Mecz' : newEvent.type === 'SPARING' ? 'Sparing' : newEvent.type === 'TURNIEJ' ? 'Turniej' : 'Trening';
     const dateFormatted = new Date(newEvent.date).toLocaleDateString('pl-PL', { 
       weekday: 'long', 
@@ -111,27 +112,14 @@ export async function POST(request: Request) {
       minute: '2-digit' 
     });
 
-    const newAnnouncement: Announcement = {
-      id: `ann_evt_${newEvent.id}_${Date.now()}`,
+    publishAnnouncement(db, user, `ann_evt_${newEvent.id}`, {
       title: `📅 Nowe wydarzenie: ${newEvent.title}`,
       content: `${typeLabel} zaplanowany na ${dateFormatted} (${newEvent.location}). Zadeklaruj swoją obecność w ankiecie!`,
       priority: newEvent.type === 'TRENING' ? 'NORMALNY' : 'WAZNY',
       category: newEvent.type === 'TRENING' ? 'TRENING' : 'MECZ',
       isPinned: false,
-      link: `/events?eventId=${newEvent.id}`,
-      createdById: user.id,
-      createdByName: user.name,
-      createdByRole: user.role,
-      createdAt: new Date().toISOString(),
-      readBy: [
-        {
-          userId: user.id,
-          userName: user.name,
-          readAt: new Date().toISOString()
-        }
-      ]
-    };
-    db.announcements.unshift(newAnnouncement);
+      link: `/events?eventId=${newEvent.id}`
+    });
 
     await writeDatabaseAsync(db);
 
@@ -148,17 +136,15 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     if (!user) {
       return NextResponse.json({ error: 'Musisz być zalogowany' }, { status: 401 });
     }
 
-    const canManage = user.role === 'TRENER' || user.role === 'KIEROWNIK' || user.isCaptain || hasPermission(user, 'canManageEvents');
+    const canManage = canManageEvents(user);
     if (!canManage) {
       return NextResponse.json({ error: 'Tylko Trener, Kapitan lub Kierownik może edytować sparingi i turnieje' }, { status: 403 });
     }
@@ -168,6 +154,12 @@ export async function PUT(request: Request) {
 
     if (!id) {
       return NextResponse.json({ error: 'Brak ID wydarzenia' }, { status: 400 });
+    }
+    if (type !== undefined && !EVENT_TYPES.includes(type)) {
+      return NextResponse.json({ error: 'Nieprawidłowy typ wydarzenia' }, { status: 400 });
+    }
+    if (date !== undefined && Number.isNaN(Date.parse(date))) {
+      return NextResponse.json({ error: 'Nieprawidłowa data wydarzenia' }, { status: 400 });
     }
 
     const db = await readDatabaseAsync();
@@ -199,20 +191,13 @@ export async function PUT(request: Request) {
       if (result && (!event.status || event.status !== 'ZAKONCZONY')) {
         event.status = 'ZAKONCZONY';
         
-        if (!db.announcements) db.announcements = [];
         const won = (result.teamSetsWon || 0) > (result.opponentSetsWon || 0);
-        db.announcements.unshift({
-          id: `ann_res_${event.id}_${Date.now()}`,
+        publishAnnouncement(db, user, `ann_res_${event.id}`, {
           title: `${won ? '🏆 Wygrana!' : '🏐 Wynik:'} ${event.title} (${result.teamSetsWon}:${result.opponentSetsWon})`,
           content: `Zakończył się ${event.type.toLowerCase()}: ${event.title}. Końcowy wynik: ${result.teamSetsWon}:${result.opponentSetsWon}. Sprawdź szczegóły w terminarzu!`,
           priority: won ? 'WAZNY' : 'NORMALNY',
           category: 'MECZ',
-          link: `/events?eventId=${event.id}`,
-          createdById: user.id,
-          createdByName: user.name,
-          createdByRole: user.role,
-          createdAt: new Date().toISOString(),
-          readBy: [{ userId: user.id, userName: user.name, readAt: new Date().toISOString() }]
+          link: `/events?eventId=${event.id}`
         });
       }
     }
@@ -221,19 +206,12 @@ export async function PUT(request: Request) {
       const hadNoLineup = !event.lineup;
       event.lineup = lineup;
       if (hadNoLineup && lineup) {
-        if (!db.announcements) db.announcements = [];
-        db.announcements.unshift({
-          id: `ann_lin_${event.id}_${Date.now()}`,
+        publishAnnouncement(db, user, `ann_lin_${event.id}`, {
           title: `📋 Skład wyjściowy: ${event.title}`,
           content: `Trener opublikował wyjściową szóstkę i założenia taktyczne na wydarzenie: ${event.title}.`,
           priority: 'WAZNY',
           category: 'MECZ',
-          link: `/events?eventId=${event.id}`,
-          createdById: user.id,
-          createdByName: user.name,
-          createdByRole: user.role,
-          createdAt: new Date().toISOString(),
-          readBy: [{ userId: user.id, userName: user.name, readAt: new Date().toISOString() }]
+          link: `/events?eventId=${event.id}`
         });
       }
     }
@@ -257,13 +235,11 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
-    const canManage = user && (user.role === 'TRENER' || user.role === 'KIEROWNIK' || user.isCaptain || hasPermission(user, 'canManageEvents'));
+    const canManage = canManageEvents(user);
     if (!canManage) {
       return NextResponse.json({ error: 'Brak uprawnień do usuwania' }, { status: 403 });
     }
@@ -281,7 +257,7 @@ export async function DELETE(request: Request) {
       db.payments = db.payments.filter(p => p.feeId !== eventToDelete.linkedFeeId);
     }
     if (db.announcements) {
-      db.announcements = db.announcements.filter(a => !a.id.includes(id) && (!a.link || !a.link.includes(id)));
+      db.announcements = db.announcements.filter(a => a.link !== `/events?eventId=${id}`);
     }
     db.events = db.events.filter(e => e.id !== id);
     await writeDatabaseAsync(db);

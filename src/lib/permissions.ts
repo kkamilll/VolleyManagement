@@ -47,3 +47,18 @@ export function canManageEvents(user: PermissionSubject): boolean {
   if (!user) return false;
   return user.role === 'TRENER' || hasPermission(user, 'canManageEvents');
 }
+
+/** Komplet uprawnień wynikający z samej roli — do pokazania i zapisania w panelu. */
+export function getRolePermissions(role: User['role']): Required<UserPermissions> {
+  const can = (perm: keyof UserPermissions) => hasPermission({ role }, perm);
+  return {
+    canManageMatches: can('canManageMatches'),
+    canManageEvents: can('canManageEvents'),
+    canManageStats: can('canManageStats'),
+    canManageTactics: can('canManageTactics'),
+    canManageFees: can('canManageFees'),
+    canPostAnnouncements: can('canPostAnnouncements'),
+    canCreatePolls: can('canCreatePolls'),
+    isAdmin: can('isAdmin'),
+  };
+}

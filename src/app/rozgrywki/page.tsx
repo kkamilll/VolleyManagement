@@ -49,6 +49,7 @@ import {
   Info,
   Loader2
 } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 import { 
   MatchResult, 
   EventItem, 
@@ -66,7 +67,9 @@ import {
   VolleyStationScheduleMatch
 } from '@/lib/types';
 import { recognizeTextFromImage } from '@/lib/ocr';
-import { parseVolleyStationTable, parseVolleyStationSchedule, cleanTeamName } from '@/lib/volleystation-parser';
+import { cleanTeamName } from '@/lib/volleystation-parser';
+import { parseLeagueSchedule, parseLeagueTable } from '@/lib/league-import';
+import { compressImageFile, fileTitle } from '@/lib/image';
 import { TeamCrestBadge } from '@/lib/team-crests';
 import TeamCrestModal from '@/components/TeamCrestModal';
 import { useClub } from '@/context/ClubContext';
@@ -1022,58 +1025,10 @@ function RozgrywkiContent() {
     setTimeout(() => setCopiedSocialText(false), 3000);
   };
 
-  const compressPhotoFile = (file: File): Promise<{ url: string; title: string }> => {
-    return new Promise((resolve) => {
-      const reader = new FileReader();
-      reader.onload = ev => {
-        const rawDataUrl = ev.target?.result as string;
-        const img = new Image();
-        img.onload = () => {
-          try {
-            const canvas = document.createElement('canvas');
-            let width = img.width;
-            let height = img.height;
-            const MAX_DIM = 1600;
-            if (width > MAX_DIM || height > MAX_DIM) {
-              if (width > height) {
-                height = Math.round((height * MAX_DIM) / width);
-                width = MAX_DIM;
-              } else {
-                width = Math.round((width * MAX_DIM) / height);
-                height = MAX_DIM;
-              }
-            }
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-              ctx.drawImage(img, 0, 0, width, height);
-              const compressed = canvas.toDataURL('image/jpeg', 0.82);
-              resolve({
-                url: compressed,
-                title: file.name.replace(/\.[^/.]+$/, "")
-              });
-              return;
-            }
-          } catch (err) {
-            console.warn('Canvas compression fallback to raw:', err);
-          }
-          resolve({
-            url: rawDataUrl,
-            title: file.name.replace(/\.[^/.]+$/, "")
-          });
-        };
-        img.onerror = () => {
-          resolve({
-            url: rawDataUrl,
-            title: file.name.replace(/\.[^/.]+$/, "")
-          });
-        };
-        img.src = rawDataUrl;
-      };
-      reader.readAsDataURL(file);
-    });
-  };
+  const compressPhotoFile = async (file: File) => ({
+    url: await compressImageFile(file, 1600),
+    title: fileTitle(file.name)
+  });
 
   const processPhotoFiles = async (files: FileList | File[]) => {
     const fileList = Array.from(files).filter(f => f.type.startsWith('image/'));
@@ -1302,7 +1257,7 @@ function RozgrywkiContent() {
     setNewPhaseName(`Faza ${leaguePhases.length + 1}`);
     setNewPhaseShortName(`Grupa ${String.fromCharCode(65 + leaguePhases.length)}`);
     setNewPhaseAdvSpots(1);
-    setNewPhaseAdvTarget('Mistrz Ligi LALS');
+    setNewPhaseAdvTarget('Mistrzostwo ligi');
     setShowCreatePhaseModal(true);
   };
 
@@ -1381,86 +1336,7 @@ function RozgrywkiContent() {
     const textToParse = typeof overrideText === 'string' ? overrideText : rawTableInput;
     if (!textToParse.trim()) return;
 
-    const vsParsed = parseVolleyStationTable(textToParse);
-    if (vsParsed.length > 0) {
-      setTableRows(vsParsed);
-      alert(`Wczytano pomyślnie ${vsParsed.length} zespołów ze statystykami z VolleyStation!`);
-      return;
-    }
-
-    const lines = textToParse.split('\n').map(l => l.trim()).filter(Boolean);
-    const parsed: LeagueTableTeam[] = [];
-    
-    lines.forEach((line, idx) => {
-      if (/^(lp|poz|miejsce|drużyna|zespół|team|nr)\b/i.test(line)) return;
-
-      const endStatsMatch = line.match(/(.*?)\s+(\d+)\s+(\d+)(?:\s+(\d+[:\-]\d+))?(?:\s+(\d+[:\-]\d+))?$/);
-      if (endStatsMatch) {
-        const lead = endStatsMatch[1].trim();
-        const matches = parseInt(endStatsMatch[2]) || 0;
-        const pts = parseInt(endStatsMatch[3]) || 0;
-        const setsStr = endStatsMatch[4] || '';
-        const ptsStr = endStatsMatch[5] || '';
-
-        const posMatch = lead.match(/^(\d+)[.)\s]+(.*)$/);
-        const pos = posMatch ? parseInt(posMatch[1]) : (parsed.length + 1);
-        const teamName = posMatch ? posMatch[2].trim() : lead;
-
-        let setsWon = 0;
-        let setsLost = 0;
-        if (setsStr) {
-          const [sw, sl] = setsStr.split(/[:\-]/).map(n => parseInt(n) || 0);
-          setsWon = sw || 0;
-          setsLost = sl || 0;
-        }
-
-        let pointsWon = 0;
-        let pointsLost = 0;
-        if (ptsStr) {
-          const [pw, pl] = ptsStr.split(/[:\-]/).map(n => parseInt(n) || 0);
-          pointsWon = pw || 0;
-          pointsLost = pl || 0;
-        }
-
-        if (teamName) {
-          parsed.push({
-            id: `team_${Date.now()}_${idx}`,
-            position: pos,
-            teamName,
-            matchesPlayed: matches,
-            points: pts,
-            setsWon,
-            setsLost,
-            pointsWon,
-            pointsLost,
-            form: []
-          });
-          return;
-        }
-      }
-
-      const parts = line.split(/\t|\s{2,}/).map(p => p.trim()).filter(Boolean);
-      if (parts.length >= 3) {
-        const firstIsNum = !isNaN(parseInt(parts[0]));
-        const pos = firstIsNum ? parseInt(parts[0]) : (parsed.length + 1);
-        const teamName = firstIsNum ? parts[1] : parts[0];
-        const matches = parseInt(firstIsNum ? parts[2] : parts[1]) || 0;
-        const pts = parseInt(firstIsNum ? parts[3] : parts[2]) || 0;
-        parsed.push({
-          id: `team_${Date.now()}_${idx}`,
-          position: pos,
-          teamName: teamName || `Drużyna ${idx + 1}`,
-          matchesPlayed: matches,
-          points: pts,
-          setsWon: 0,
-          setsLost: 0,
-          pointsWon: 0,
-          pointsLost: 0,
-          form: []
-        });
-      }
-    });
-
+    const parsed = parseLeagueTable(textToParse);
     if (parsed.length > 0) {
       setTableRows(parsed);
       alert(`Wczytano ${parsed.length} zespołów do tabeli!`);
@@ -1491,184 +1367,10 @@ function RozgrywkiContent() {
   };
 
   const handleParseScheduleText = (text: string) => {
-    if (!text.trim()) {
-      setParsedMatchesToImport([]);
-      setParsedFixturesToImport([]);
-      return;
-    }
-
-    const matchesList: any[] = [];
-    const fixturesList: any[] = [];
-
-    const vsSchedule = parseVolleyStationSchedule(text);
-    if (vsSchedule.length > 0) {
-      setParsedScheduleMatchesToImport(vsSchedule);
-      vsSchedule.forEach(sm => {
-        const isAngelsHome = isOwnTeam(sm.homeTeam);
-        const isAngelsAway = isOwnTeam(sm.awayTeam);
-        const isAngels = isAngelsHome || isAngelsAway;
-
-        const opponent = isAngelsHome ? sm.awayTeam : (isAngelsAway ? sm.homeTeam : `${sm.homeTeam} vs ${sm.awayTeam}`);
-        const isHome = isAngelsHome;
-        const timeStr = sm.timeStr || '18:00';
-        const dateIso = sm.date || new Date().toISOString();
-
-        if (sm.isFinished && sm.homeSetsWon !== undefined && sm.awaySetsWon !== undefined) {
-          const ourSets = isAngels ? (isAngelsAway ? sm.awaySetsWon : sm.homeSetsWon) : sm.homeSetsWon;
-          const oppSets = isAngels ? (isAngelsAway ? sm.homeSetsWon : sm.awaySetsWon) : sm.awaySetsWon;
-          matchesList.push({
-            title: isAngels ? `${ownTeamName} vs ${opponent}` : `${sm.homeTeam} vs ${sm.awayTeam}`,
-            opponent,
-            date: dateIso,
-            isHome,
-            isAngels,
-            homeTeam: sm.homeTeam,
-            awayTeam: sm.awayTeam,
-            matchType: 'Mecz ligowy',
-            teamSetsWon: ourSets,
-            opponentSetsWon: oppSets,
-            sets: [
-              { setNumber: 1, teamScore: ourSets > oppSets ? 25 : 21, opponentScore: ourSets > oppSets ? 21 : 25 }
-            ],
-            notes: `Runda ${sm.round}, Nr ${sm.matchNumber}. Raport VolleyStation: ${sm.url}`
-          });
-        } else {
-          fixturesList.push({
-            title: isAngels ? `Mecz ligowy LALS vs ${opponent}` : `${sm.homeTeam} vs ${sm.awayTeam}`,
-            opponent: isAngels ? opponent : `${sm.homeTeam} vs ${sm.awayTeam}`,
-            date: dateIso,
-            time: timeStr,
-            isAngels,
-            round: sm.round,
-            matchNumber: sm.matchNumber,
-            url: sm.url,
-            isHome,
-            location: isHome ? 'Hala Luboń (Domowa)' : 'Wyjazd',
-            description: `Oficjalny mecz LALS (Runda ${sm.round}, Nr ${sm.matchNumber}). Godzina ${timeStr}`
-          });
-        }
-      });
-
-      setParsedMatchesToImport(matchesList);
-      setParsedFixturesToImport(fixturesList);
-      return;
-    }
-
-    const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
-    const currentYear = new Date().getFullYear();
-
-    lines.forEach(line => {
-      const dateMatch = line.match(/(\d{1,2})[.\-/](\d{1,2})(?:[.\-/](\d{2,4}))?/) || line.match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/);
-      let dateIso = '';
-
-      const timeMatch = line.match(/\b([01]?\d|2[0-3]):([0-5]\d)\b/);
-      const timeStr = timeMatch ? `${timeMatch[1].padStart(2, '0')}:${timeMatch[2]}` : '19:30';
-
-      if (dateMatch) {
-        if (dateMatch[3] && dateMatch[3].length === 4) {
-          const d = dateMatch[1].padStart(2, '0');
-          const m = dateMatch[2].padStart(2, '0');
-          const y = dateMatch[3];
-          dateIso = `${y}-${m}-${d}T${timeStr}:00`;
-        } else if (dateMatch[1].length === 4) {
-          const y = dateMatch[1];
-          const m = dateMatch[2].padStart(2, '0');
-          const d = dateMatch[3].padStart(2, '0');
-          dateIso = `${y}-${m}-${d}T${timeStr}:00`;
-        } else {
-          const d = dateMatch[1].padStart(2, '0');
-          const m = dateMatch[2].padStart(2, '0');
-          dateIso = `${currentYear}-${m}-${d}T${timeStr}:00`;
-        }
-      } else {
-        return;
-      }
-
-      const scoreMatch = line.match(/\b([0-3])\s*[:\-]\s*([0-3])\b/);
-      
-      const setsMatch = line.match(/\(([^)]+)\)/);
-      let detailedSets: VolleyballSet[] = [];
-
-      if (setsMatch) {
-        const rawSets = setsMatch[1].split(/[,;]/).map(s => s.trim()).filter(Boolean);
-        rawSets.forEach((sStr, idx) => {
-          const sScores = sStr.match(/(\d+)\s*[:\-]\s*(\d+)/);
-          if (sScores) {
-            detailedSets.push({
-              setNumber: idx + 1,
-              teamScore: parseInt(sScores[1]) || 0,
-              opponentScore: parseInt(sScores[2]) || 0
-            });
-          }
-        });
-      }
-
-      let cleanLine = line
-        .replace(/(\d{1,2})[.\-/](\d{1,2})(?:[.\-/](\d{2,4}))?/, '')
-        .replace(/\b([01]?\d|2[0-3]):([0-5]\d)\b/, '')
-        .replace(/\(([^)]+)\)/, '')
-        .replace(/\b([0-3])\s*[:\-]\s*([0-3])\b/, '')
-        .trim();
-
-      let parts = cleanLine.split(/\s+(?:vs|VS|v|\-|–|—)\s+/).map(p => p.trim()).filter(Boolean);
-      if (parts.length < 2) {
-        parts = cleanLine.split(/\s{2,}|\t/).map(p => p.trim()).filter(Boolean);
-      }
-
-      let teamA = parts[0] || ownTeamName;
-      let teamB = parts[1] || 'Przeciwnik';
-      const bIsAngels = isOwnTeam(teamB);
-
-      let opponent = '';
-      let isHome = true;
-
-      if (bIsAngels) {
-        opponent = teamA;
-        isHome = false;
-      } else {
-        opponent = teamB;
-        isHome = true;
-      }
-
-      if (scoreMatch) {
-        let setsA = parseInt(scoreMatch[1]);
-        let setsB = parseInt(scoreMatch[2]);
-        let ourSets = bIsAngels ? setsB : setsA;
-        let oppSets = bIsAngels ? setsA : setsB;
-
-        if (detailedSets.length === 0) {
-          for (let i = 1; i <= ourSets + oppSets; i++) {
-            if (i <= ourSets) {
-              detailedSets.push({ setNumber: i, teamScore: 25, opponentScore: 20 });
-            } else {
-              detailedSets.push({ setNumber: i, teamScore: 20, opponentScore: 25 });
-            }
-          }
-        }
-
-        matchesList.push({
-          opponent,
-          date: dateIso,
-          isHome,
-          matchType: 'Mecz ligowy',
-          teamSetsWon: ourSets,
-          opponentSetsWon: oppSets,
-          sets: detailedSets,
-          notes: `Zaimportowano z LALS: ${line}`
-        });
-      } else {
-        fixturesList.push({
-          title: `Mecz ligowy LALS vs ${opponent}`,
-          opponent,
-          date: dateIso,
-          location: 'Hala OSiR, ul. Sportowa 5',
-          description: `Oficjalny mecz LALS: ${line}`
-        });
-      }
-    });
-
-    setParsedMatchesToImport(matchesList);
-    setParsedFixturesToImport(fixturesList);
+    const { matches, fixtures, schedule } = parseLeagueSchedule(text, { ownTeamName, isOwnTeam });
+    setParsedScheduleMatchesToImport(schedule);
+    setParsedMatchesToImport(matches);
+    setParsedFixturesToImport(fixtures);
   };
 
   const handleScheduleImageOcr = async (file: File) => {
@@ -2573,18 +2275,7 @@ function RozgrywkiContent() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-7 pb-28 md:pb-16 space-y-5 sm:space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-3 border-b border-slate-200">
-        <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-2xl bg-sky-600 border border-sky-600 flex items-center justify-center text-white shrink-0 shadow-sm">
-            <Volleyball className="w-6 h-6 text-white" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight font-athletic text-slate-900">
-              {activeTab === 'liga' ? 'Lubońska Amatorska Liga Siatkówki (LALS)' : activeTab === 'sparingi' ? 'Mecze Sparingowe' : 'Turnieje Siatkarskie'}
-            </h1>
-          </div>
-        </div>
-      </div>
+      <PageHeader section="competitions" />
 
       <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
         <div className="grid grid-cols-3 gap-1.5">
@@ -4110,7 +3801,7 @@ function RozgrywkiContent() {
                   </div>
                   <div className="text-[10px] text-slate-500 mt-0.5">
                     {leaderboards?.angelsScorers?.[0]
-                      ? `${leaderboards.angelsScorers[0].totalPoints} pkt (${leaderboards.angelsScorers[0].matchesPlayed} mecze)`
+                      ? `${leaderboards.angelsScorers[0].totalPoints} pkt${leaderboards.angelsScorers[0].matchesPlayed ? ` (mecze: ${leaderboards.angelsScorers[0].matchesPlayed})` : ''}`
                       : 'Zaimportuj protokoły'}
                   </div>
                 </div>
@@ -6378,7 +6069,7 @@ function RozgrywkiContent() {
 
               <div className="space-y-4 pt-3 border-t border-slate-200">
                 <h4 className="text-xs font-black uppercase text-slate-600 tracking-wider">
-                  Podgląd rozpoznanych jednostek (Łącznie: {parsedMatchesToImport.length + parsedFixturesToImport.length}):
+                  Podgląd rozpoznanych wydarzeń (Łącznie: {parsedMatchesToImport.length + parsedFixturesToImport.length}):
                 </h4>
 
                 {parsedMatchesToImport.length === 0 && parsedFixturesToImport.length === 0 ? (

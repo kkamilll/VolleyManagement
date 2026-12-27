@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
+import { rejectInArchiveMode } from '@/lib/api';
+import { resolveMatchEventLink } from '@/lib/tactic-links';
 import { TacticalPlay, ScoutingReport, TacticScope, TacticalMaterial } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
@@ -51,10 +53,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const seasonId = getActiveSeasonIdFromRequest(req);
-  if (seasonId) {
-    return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-  }
+  const archived = rejectInArchiveMode(req);
+  if (archived) return archived;
 
   const user = await getServerUser();
   if (!user) {
@@ -209,37 +209,11 @@ export async function POST(req: NextRequest) {
 
       const existing = db.tactics[tacticIndex];
 
-      let resolvedOpponent = targetOpponent || existing.targetOpponent;
-      let resolvedMatchId = matchId !== undefined ? (matchId || undefined) : existing.matchId;
-      let resolvedEventId = eventId !== undefined ? (eventId || undefined) : existing.eventId;
-
-      if (resolvedEventId && !resolvedMatchId) {
-        const ev = (db.events || []).find((e: any) => e.id === resolvedEventId);
-        if (ev) {
-          const m = (db.matches || []).find((match: any) =>
-            match.id === resolvedEventId.replace('evt_', 'mat_') ||
-            (ev.opponent && match.opponent && match.opponent.toLowerCase() === ev.opponent.toLowerCase())
-          );
-          if (m) resolvedMatchId = m.id;
-        }
-      } else if (resolvedMatchId && !resolvedEventId) {
-        const m = (db.matches || []).find((match: any) => match.id === resolvedMatchId);
-        if (m) {
-          const ev = (db.events || []).find((e: any) =>
-            e.id === resolvedMatchId.replace('mat_', 'evt_') ||
-            (m.opponent && e.opponent && e.opponent.toLowerCase() === m.opponent.toLowerCase())
-          );
-          if (ev) resolvedEventId = ev.id;
-        }
-      }
-
-      if (resolvedMatchId) {
-        const m = (db.matches || []).find((match: any) => match.id === resolvedMatchId);
-        if (m) resolvedOpponent = m.opponent;
-      } else if (resolvedEventId) {
-        const ev = (db.events || []).find((e: any) => e.id === resolvedEventId);
-        if (ev && ev.opponent) resolvedOpponent = ev.opponent;
-      }
+      const link = resolveMatchEventLink(
+        db,
+        matchId !== undefined ? matchId : existing.matchId,
+        eventId !== undefined ? eventId : existing.eventId
+      );
 
       db.tactics[tacticIndex] = {
         ...existing,
@@ -247,9 +221,9 @@ export async function POST(req: NextRequest) {
         phase: phase || existing.phase,
         rotation: rotation || existing.rotation,
         scope: scope || existing.scope,
-        targetOpponent: resolvedOpponent,
-        matchId: resolvedMatchId,
-        eventId: resolvedEventId,
+        targetOpponent: link.opponent || targetOpponent || existing.targetOpponent,
+        matchId: link.matchId,
+        eventId: link.eventId,
         description: description !== undefined ? description.trim() : existing.description,
         courtPositions: courtPositions || existing.courtPositions,
         directives: Array.isArray(directives) ? directives.filter(Boolean) : existing.directives,
@@ -278,53 +252,16 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Podaj tytuł taktyki' }, { status: 400 });
       }
 
-      let resolvedMatchId = matchId || undefined;
-      let resolvedEventId = eventId || undefined;
-
-      if (resolvedEventId && !resolvedMatchId) {
-        const ev = (db.events || []).find((e: any) => e.id === resolvedEventId);
-        if (ev) {
-          const m = (db.matches || []).find((match: any) =>
-            match.id === resolvedEventId.replace('evt_', 'mat_') ||
-            (ev.opponent && match.opponent && match.opponent.toLowerCase() === ev.opponent.toLowerCase())
-          );
-          if (m) resolvedMatchId = m.id;
-        }
-      } else if (resolvedMatchId && !resolvedEventId) {
-        const m = (db.matches || []).find((match: any) => match.id === resolvedMatchId);
-        if (m) {
-          const ev = (db.events || []).find((e: any) =>
-            e.id === resolvedMatchId.replace('mat_', 'evt_') ||
-            (m.opponent && e.opponent && e.opponent.toLowerCase() === m.opponent.toLowerCase())
-          );
-          if (ev) resolvedEventId = ev.id;
-        }
-      }
+      const link = resolveMatchEventLink(db, matchId, eventId);
 
       let detectedScope: TacticScope = 'OGOLNA';
-      if (resolvedMatchId) {
+      if (link.matchId) {
         detectedScope = 'MECZ_LIGOWY';
-      } else if (resolvedEventId) {
-        const ev = (db.events || []).find((e: any) => e.id === resolvedEventId);
-        if (ev) {
-          if (ev.type === 'TRENING') detectedScope = 'TRENING';
-          else if (ev.type === 'TURNIEJ') detectedScope = 'TURNIEJ';
-          else if (ev.type === 'MECZ') detectedScope = 'MECZ_LIGOWY';
-          else detectedScope = 'SPARING';
-        } else {
-          detectedScope = 'SPARING';
-        }
+      } else if (link.eventId) {
+        const eventType = db.events.find(e => e.id === link.eventId)?.type;
+        detectedScope = eventType === 'MECZ' ? 'MECZ_LIGOWY' : eventType || 'SPARING';
       }
       const validScope: TacticScope = scope || detectedScope;
-
-      let resolvedOpponent = targetOpponent ? targetOpponent.trim() : undefined;
-      if (!resolvedOpponent && resolvedMatchId) {
-        const m = (db.matches || []).find((match: any) => match.id === resolvedMatchId);
-        if (m) resolvedOpponent = m.opponent;
-      } else if (!resolvedOpponent && resolvedEventId) {
-        const ev = (db.events || []).find((e: any) => e.id === resolvedEventId);
-        if (ev && ev.opponent) resolvedOpponent = ev.opponent;
-      }
 
       const newTactic: TacticalPlay = {
         id: `tac_${Date.now()}`,
@@ -332,9 +269,9 @@ export async function POST(req: NextRequest) {
         phase: phase || 'PRZYJECIE',
         rotation: rotation || 'P1',
         scope: validScope,
-        targetOpponent: resolvedOpponent,
-        matchId: resolvedMatchId,
-        eventId: resolvedEventId,
+        targetOpponent: targetOpponent?.trim() || link.opponent,
+        matchId: link.matchId,
+        eventId: link.eventId,
         description: description ? description.trim() : '',
         courtPositions: courtPositions || [],
         directives: Array.isArray(directives) ? directives.filter(Boolean) : [],
@@ -380,47 +317,12 @@ export async function POST(req: NextRequest) {
     }
 
     if (body.type === 'ADD_MATERIAL') {
-      const canManage = hasPermission(user, 'canManageTactics');
-      if (!canManage) {
-        return NextResponse.json({ error: 'Tylko Trener lub Sztab może dodawać materiały taktyczne' }, { status: 403 });
-      }
-
       const { title, type, fileUrl, fileName, fileSize, scope, eventId, matchId, opponentName, description } = body.material || {};
       if (!title?.trim() || !fileUrl) {
         return NextResponse.json({ error: 'Podaj tytuł materiału oraz wgraj plik (PDF lub grafikę)' }, { status: 400 });
       }
 
-      let resolvedMatchId = matchId || undefined;
-      let resolvedEventId = eventId || undefined;
-
-      if (resolvedEventId && !resolvedMatchId) {
-        const ev = (db.events || []).find((e: any) => e.id === resolvedEventId);
-        if (ev) {
-          const m = (db.matches || []).find((match: any) =>
-            match.id === resolvedEventId.replace('evt_', 'mat_') ||
-            (ev.opponent && match.opponent && match.opponent.toLowerCase() === ev.opponent.toLowerCase())
-          );
-          if (m) resolvedMatchId = m.id;
-        }
-      } else if (resolvedMatchId && !resolvedEventId) {
-        const m = (db.matches || []).find((match: any) => match.id === resolvedMatchId);
-        if (m) {
-          const ev = (db.events || []).find((e: any) =>
-            e.id === resolvedMatchId.replace('mat_', 'evt_') ||
-            (m.opponent && e.opponent && e.opponent.toLowerCase() === m.opponent.toLowerCase())
-          );
-          if (ev) resolvedEventId = ev.id;
-        }
-      }
-
-      let resolvedOpponent = opponentName ? opponentName.trim() : undefined;
-      if (!resolvedOpponent && resolvedMatchId) {
-        const m = (db.matches || []).find((match: any) => match.id === resolvedMatchId);
-        if (m) resolvedOpponent = m.opponent;
-      } else if (!resolvedOpponent && resolvedEventId) {
-        const ev = (db.events || []).find((e: any) => e.id === resolvedEventId);
-        if (ev && ev.opponent) resolvedOpponent = ev.opponent;
-      }
+      const link = resolveMatchEventLink(db, matchId, eventId);
 
       const newMaterial: TacticalMaterial = {
         id: `mat_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
@@ -430,9 +332,9 @@ export async function POST(req: NextRequest) {
         fileName: fileName ? fileName.trim() : undefined,
         fileSize: fileSize ? fileSize.trim() : undefined,
         scope: scope || 'OGOLNE',
-        eventId: resolvedEventId,
-        matchId: resolvedMatchId,
-        opponentName: resolvedOpponent,
+        eventId: link.eventId,
+        matchId: link.matchId,
+        opponentName: opponentName?.trim() || link.opponent,
         description: description ? description.trim() : undefined,
         uploadedById: user.id,
         uploadedByName: user.name,
@@ -458,10 +360,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const seasonId = getActiveSeasonIdFromRequest(req);
-  if (seasonId) {
-    return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-  }
+  const archived = rejectInArchiveMode(req);
+  if (archived) return archived;
 
   const user = await getServerUser();
   if (!user || !hasPermission(user, 'canManageTactics')) {

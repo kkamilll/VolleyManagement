@@ -8,6 +8,7 @@ import {
   generateInviteCode,
   getClubByInviteCodeAsync,
   getClubTheme,
+  getLeagueLabel,
   listClubs,
   updateClubRecordAsync,
 } from '@/lib/clubs';
@@ -24,9 +25,17 @@ describe('generateClubSlug', () => {
 });
 
 describe('generateInviteCode', () => {
-  it('uses a 6-letter prefix and a 4-digit number', () => {
-    expect(generateInviteCode('Orły Poznań')).toMatch(/^ORLYPO-\d{4}$/);
-    expect(generateInviteCode('---')).toMatch(/^VOLLEY-\d{4}$/);
+  it('uses a 6-letter prefix and an unambiguous random suffix', () => {
+    expect(generateInviteCode('Orły Poznań')).toMatch(/^ORLYPO-[A-HJKMNP-Z2-9]{6}$/);
+    expect(generateInviteCode('---')).toMatch(/^VOLLEY-[A-HJKMNP-Z2-9]{6}$/);
+  });
+});
+
+describe('getLeagueLabel', () => {
+  it('prefers the abbreviation in brackets, then the full name', () => {
+    expect(getLeagueLabel({ leagueName: 'Lubońska Amatorska Liga Siatkówki (LALS)' })).toBe('LALS');
+    expect(getLeagueLabel({ leagueName: 'III Liga Pomorska' })).toBe('III Liga Pomorska');
+    expect(getLeagueLabel(null)).toBe('liga');
   });
 });
 

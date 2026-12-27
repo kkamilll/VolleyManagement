@@ -15,7 +15,9 @@ import {
 import { readDatabaseAsync, writeDatabaseAsync, clearClubCache } from '@/lib/db';
 import { isMongoConfigured } from '@/lib/mongodb';
 import { getServerUser, isPlatformSuperAdmin } from '@/lib/auth';
-import { User, PlayerPosition } from '@/lib/types';
+import { createUserId, isEmailTaken, resolvePosition } from '@/lib/members';
+import { getRolePermissions } from '@/lib/permissions';
+import { User } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -177,15 +179,11 @@ export async function POST(req: NextRequest) {
 
     const normalizedEmail = String(ownerEmail).trim().toLowerCase();
 
-    const allClubs = await listClubsAsync();
-    for (const c of allClubs) {
-      const cDb = await readDatabaseAsync(c.id);
-      if (cDb.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
-        return NextResponse.json(
-          { error: 'Ten adres e-mail jest już przypisany do istniejącego konta w portalu.' },
-          { status: 400 }
-        );
-      }
+    if (await isEmailTaken(normalizedEmail)) {
+      return NextResponse.json(
+        { error: 'Ten adres e-mail jest już przypisany do istniejącego konta w portalu.' },
+        { status: 400 }
+      );
     }
 
     const newClub = await createClubRecordAsync({
@@ -201,38 +199,17 @@ export async function POST(req: NextRequest) {
 
     const clubDb = await readDatabaseAsync(newClub.id);
     const passwordHash = bcrypt.hashSync(String(ownerPassword), 10);
-    const validPositions: PlayerPosition[] = [
-      'Zarząd',
-      'Sztab trenerski',
-      'Rozgrywający',
-      'Przyjmujący',
-      'Atakujący',
-      'Środkowy',
-      'Libero',
-    ];
-    const resolvedOwnerPosition: PlayerPosition = validPositions.includes(ownerPosition)
-      ? ownerPosition
-      : 'Zarząd';
 
     const founderUser: User = {
-      id: `usr_${Date.now()}`,
+      id: createUserId(),
       name: String(ownerName).trim(),
       email: normalizedEmail,
       role: 'KIEROWNIK',
       isCaptain: false,
-      position: resolvedOwnerPosition,
+      position: resolvePosition(ownerPosition, 'KIEROWNIK'),
       status: 'Aktywny',
       passwordHash,
-      permissions: {
-        isAdmin: true,
-        canManageMatches: true,
-        canManageEvents: true,
-        canManageFees: true,
-        canManageTactics: true,
-        canManageStats: true,
-        canPostAnnouncements: true,
-        canCreatePolls: true,
-      },
+      permissions: getRolePermissions('KIEROWNIK'),
       createdAt: new Date().toISOString(),
     };
 

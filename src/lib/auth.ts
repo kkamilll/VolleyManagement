@@ -4,14 +4,15 @@ import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { User } from './types';
 import { readDatabaseAsync } from './db';
-import { ACTIVE_CLUB_COOKIE_NAME, DEFAULT_CLUB_ID, getClubById, getClubByIdAsync } from './clubs';
+import { ACTIVE_CLUB_COOKIE_NAME, DEFAULT_CLUB_ID, getClubByIdAsync } from './clubs';
 import { createOwnTeamMatcher, type OwnTeamMatcher } from './own-team';
 import { JWT_SECRET } from './jwt';
+import { AUTH_COOKIE_NAME, SUPERADMIN_ID, getActiveClubIdFromCookies, verifyToken, type TokenPayload } from './session';
+
+export { AUTH_COOKIE_NAME, SUPERADMIN_ID, getActiveClubIdFromCookies, verifyToken };
 
 const IS_PROD = process.env.NODE_ENV === 'production';
-export const AUTH_COOKIE_NAME = 'volley_auth_session';
 
-export const SUPERADMIN_ID = 'platform_superadmin';
 export const SUPERADMIN_EMAIL = (process.env.SUPERADMIN_EMAIL || 'admin@volleyhub.pl').toLowerCase().trim();
 const SUPERADMIN_PASSWORD = process.env.SUPERADMIN_PASSWORD || (IS_PROD ? '' : 'admin123');
 
@@ -50,12 +51,12 @@ export function authenticateSuperAdmin(identifier: string, password: string): bo
   return crypto.timingSafeEqual(a, b);
 }
 
-export function isPlatformSuperAdmin(user: { id?: string; email?: string; isSuperAdmin?: boolean } | null | undefined): boolean {
-  if (!user) return false;
-  if (user.isSuperAdmin) return true;
-  if (user.id === SUPERADMIN_ID) return true;
-  if (user.email && user.email.toLowerCase().trim() === SUPERADMIN_EMAIL) return true;
-  return false;
+/**
+ * SuperAdmina rozpoznajemy wyłącznie po stałym identyfikatorze konta. Adres
+ * e-mail ani flaga z bazy klubu nie wystarczą — oba może ustawić użytkownik.
+ */
+export function isPlatformSuperAdmin(user: { id?: string } | null | undefined): boolean {
+  return user?.id === SUPERADMIN_ID;
 }
 
 export { hasPermission, isClubAdmin } from './permissions';
@@ -103,16 +104,6 @@ function isTokenRevoked(payload: TokenPayload, user: User): boolean {
   return payload.iat * 1000 < Date.parse(user.passwordChangedAt) - 1000;
 }
 
-export interface TokenPayload {
-  userId: string;
-  email: string;
-  role: string;
-  name: string;
-  clubId?: string;
-  isSuperAdmin?: boolean;
-  iat?: number;
-}
-
 export function signToken(user: User, clubId: string = DEFAULT_CLUB_ID): string {
   const superAdmin = isPlatformSuperAdmin(user);
   const payload: TokenPayload = {
@@ -126,40 +117,6 @@ export function signToken(user: User, clubId: string = DEFAULT_CLUB_ID): string 
   return jwt.sign(payload, JWT_SECRET, { expiresIn: '7d' });
 }
 
-export function verifyToken(token: string): TokenPayload | null {
-  try {
-    return jwt.verify(token, JWT_SECRET) as TokenPayload;
-  } catch {
-    return null;
-  }
-}
-
-const SAFE_CLUB_SLUG_RE = /^[a-z0-9-_]{1,64}$/i;
-
-export function getActiveClubIdFromCookies(): string {
-  try {
-    const cookieStore = cookies();
-    const token = cookieStore.get(AUTH_COOKIE_NAME)?.value;
-    if (token) {
-      const payload = verifyToken(token);
-      if (payload) {
-        if (payload.isSuperAdmin || isPlatformSuperAdmin({ id: payload.userId, email: payload.email })) {
-          const override = cookieStore.get(ACTIVE_CLUB_COOKIE_NAME)?.value;
-          if (override && (SAFE_CLUB_SLUG_RE.test(override) || getClubById(override))) {
-            return override;
-          }
-        }
-        if (payload.clubId && (SAFE_CLUB_SLUG_RE.test(payload.clubId) || getClubById(payload.clubId))) {
-          return payload.clubId;
-        }
-      }
-    }
-  } catch {
-    // Outside request context (e.g. build / script)
-  }
-  return DEFAULT_CLUB_ID;
-}
-
 export async function getServerUser(): Promise<(User & { clubId?: string; isSuperAdmin?: boolean }) | null> {
   try {
     const cookieStore = cookies();
@@ -169,15 +126,15 @@ export async function getServerUser(): Promise<(User & { clubId?: string; isSupe
     const payload = verifyToken(token);
     if (!payload) return null;
 
-    if (payload.isSuperAdmin || payload.userId === SUPERADMIN_ID) {
+    if (payload.userId === SUPERADMIN_ID) {
       return getSuperAdminUser();
     }
 
     const homeClubId = payload.clubId || DEFAULT_CLUB_ID;
 
-    // Zawieszony klub: istniejące sesje jego członków tracą dostęp natychmiast
-    const homeClub = getClubById(homeClubId);
-    if (homeClub && !homeClub.isActive && homeClubId !== DEFAULT_CLUB_ID) {
+    // Zawieszony lub usunięty klub: istniejące sesje jego członków tracą dostęp natychmiast
+    const homeClub = await getClubByIdAsync(homeClubId);
+    if (!homeClub || (!homeClub.isActive && homeClubId !== DEFAULT_CLUB_ID)) {
       return null;
     }
 

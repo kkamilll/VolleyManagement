@@ -6,18 +6,12 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useClub } from '@/context/ClubContext';
 import { useSeasonArchive } from '@/lib/season-archive-context';
-import { 
-  Trophy, 
-  Calendar, 
-  CreditCard, 
-  Users, 
-  LayoutDashboard, 
-  LogOut, 
+import {
+  Users,
+  LogOut,
   Volleyball,
-  Target,
   ChevronDown,
   Flame,
-  Shield,
   Crown,
   Bell,
   CheckCircle,
@@ -30,16 +24,85 @@ import {
   Menu,
   FolderArchive,
   Camera,
-  Compass,
-  FileText,
   Building2,
   Plus,
-  LogIn
+  LogIn,
 } from 'lucide-react';
 import { Announcement } from '@/lib/types';
 import UserProfileModal from '@/components/UserProfileModal';
 import { getOwnTeamName } from '@/lib/own-team';
 import { safeUrl } from '@/lib/safe-url';
+import { getDesktopNav, isSectionActive, type AppSection } from '@/lib/app-sections';
+import { OPEN_PROFILE_EVENT } from '@/components/GettingStarted';
+
+type MenuEntry = Pick<AppSection, 'href' | 'label' | 'description'> & { icon?: AppSection['icon'] };
+
+/** Pozycja rozwijanego menu: nazwa i jedno zdanie, co tam jest. */
+function MenuLink({ href, label, description, icon: Icon, active, onClick }: MenuEntry & { active?: boolean; onClick?: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      aria-current={active ? 'page' : undefined}
+      className={`flex items-start gap-3 px-3 py-2.5 rounded-xl transition ${active ? 'bg-sky-50' : 'hover:bg-slate-50'}`}
+    >
+      {Icon && <Icon className="w-5 h-5 text-sky-600 shrink-0 mt-0.5" />}
+      <span>
+        <span className="block text-sm font-bold text-slate-900">{label}</span>
+        <span className="block text-xs text-slate-600">{description}</span>
+      </span>
+    </Link>
+  );
+}
+
+/** Pozycja górnego menu. Podmenu otwiera się po najechaniu myszą i po wejściu klawiaturą. */
+function NavItem({
+  section,
+  label,
+  items,
+  active,
+  alignRight,
+}: {
+  section?: AppSection;
+  label?: string;
+  items?: MenuEntry[];
+  active: boolean;
+  alignRight?: boolean;
+}) {
+  const submenu = items || section?.children;
+  const className = `flex items-center gap-1 px-2.5 min-[1440px]:px-3.5 py-2 rounded-xl text-sm font-bold whitespace-nowrap transition ${
+    active ? 'bg-sky-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+  }`;
+  const content = (
+    <>
+      {section?.label || label}
+      {submenu && <ChevronDown className={`w-3.5 h-3.5 ${active ? 'text-white/80' : 'text-slate-400'}`} />}
+    </>
+  );
+
+  return (
+    <div className="relative group shrink-0">
+      {section ? (
+        <Link href={section.href} title={section.description} aria-current={active ? 'page' : undefined} className={className}>
+          {content}
+        </Link>
+      ) : (
+        <button type="button" aria-haspopup="true" className={className}>
+          {content}
+        </button>
+      )}
+      {submenu && (
+        <div className={`absolute top-full pt-1.5 hidden group-hover:block group-focus-within:block z-50 ${alignRight ? 'right-0' : 'left-0'}`}>
+          <div className="w-72 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5">
+            {submenu.map((item) => (
+              <MenuLink key={item.href} {...item} />
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -148,6 +211,15 @@ export default function Navbar() {
     };
   }, [user, isSuperAdminUser]);
 
+  // Pulpit („Zacznij tutaj”) otwiera profil tym samym oknem co przycisk w nagłówku
+  useEffect(() => {
+    const open = () => setShowProfileModal(true);
+    window.addEventListener(OPEN_PROFILE_EVENT, open);
+    return () => window.removeEventListener(OPEN_PROFILE_EVENT, open);
+  }, []);
+
+  const desktopNav = getDesktopNav(user);
+
   useEffect(() => {
     setIsMobileMenuOpen(false);
   }, [pathname]);
@@ -249,7 +321,7 @@ export default function Navbar() {
               <Volleyball className="w-5 h-5" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-black text-base sm:text-lg tracking-wider uppercase font-athletic text-slate-900">
+              <span className="whitespace-nowrap font-black text-base sm:text-lg tracking-wider uppercase font-athletic text-slate-900">
                 PORTAL DRUŻYN
               </span>
               <span className="text-[9px] sm:text-[10px] font-extrabold text-amber-600 tracking-widest uppercase">
@@ -261,15 +333,14 @@ export default function Navbar() {
           <div className="flex items-center gap-2">
             <Link
               href="/register"
-              className="h-10 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs inline-flex items-center gap-1.5 transition"
+              className="hidden sm:inline-flex h-10 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 font-bold text-xs items-center gap-1.5 transition"
             >
               <Users className="w-3.5 h-3.5 text-amber-600" />
-              <span className="hidden sm:inline">Dołącz kodem</span>
-              <span className="sm:hidden">Dołącz</span>
+              <span>Dołącz kodem</span>
             </Link>
             <Link
               href="/login"
-              className="h-10 px-3.5 sm:px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm transition"
+              className="h-10 px-3.5 sm:px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs uppercase tracking-wider whitespace-nowrap inline-flex items-center gap-1.5 shadow-sm transition"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Zaloguj się</span>
@@ -377,179 +448,16 @@ export default function Navbar() {
             )}
           </div>
 
-          <nav className="nav-compact hidden xl:flex items-center space-x-1 lg:space-x-1.5 shrink-0">
-            <Link
-              href="/"
-              className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                pathname === '/'
-                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <LayoutDashboard className={`w-4 h-4 ${pathname === '/' ? 'text-white' : 'text-slate-400'}`} />
-              Pulpit
-            </Link>
-
-            <Link
-              href="/events"
-              className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                pathname.startsWith('/events')
-                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Calendar className={`w-4 h-4 ${pathname.startsWith('/events') ? 'text-white' : 'text-slate-400'}`} />
-              <span>Terminarz</span>
-            </Link>
-
-            <div className="relative group shrink-0">
-              <Link
-                href="/rozgrywki"
-                className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                  pathname.startsWith('/rozgrywki')
-                    ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <Volleyball className={`w-4 h-4 ${pathname.startsWith('/rozgrywki') ? 'text-white' : 'text-slate-400'}`} />
-                <span>Rozgrywki</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition" />
-              </Link>
-
-              <div className="absolute left-0 top-full pt-1.5 hidden group-hover:block z-50">
-                <div className="w-56 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 space-y-0.5">
-                  <Link
-                    href="/rozgrywki?tab=sparingi"
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-amber-700 hover:bg-amber-50 transition"
-                  >
-                    <Calendar className="w-4 h-4 text-amber-500" />
-                    <span>Sparingi</span>
-                  </Link>
-                  <Link
-                    href="/rozgrywki?tab=liga"
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-sky-700 hover:bg-sky-50 transition"
-                  >
-                    <img src="/lals_logo.png" alt="LALS" className="w-4 h-4 rounded-full object-contain" />
-                    <span>Liga LALS & Tabela</span>
-                  </Link>
-                  <Link
-                    href="/rozgrywki?tab=turnieje"
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-purple-700 hover:bg-purple-50 transition"
-                  >
-                    <Trophy className="w-4 h-4 text-purple-500" />
-                    <span>Turnieje</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/fees"
-              className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                pathname === '/fees'
-                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <CreditCard className={`w-4 h-4 ${pathname === '/fees' ? 'text-white' : 'text-slate-400'}`} />
-              Składki
-            </Link>
-
-            <Link
-              href="/team"
-              className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                pathname === '/team'
-                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Users className={`w-4 h-4 ${pathname === '/team' ? 'text-white' : 'text-slate-400'}`} />
-              Kadra
-            </Link>
-
-            <div className="relative group shrink-0">
-              <Link
-                href="/taktyka"
-                className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                  pathname.startsWith('/taktyka')
-                    ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                }`}
-              >
-                <Target className={`w-4 h-4 ${(pathname.startsWith('/taktyka')) ? 'text-white' : 'text-slate-400'}`} />
-                <span>Taktyka</span>
-                <ChevronDown className="w-3.5 h-3.5 text-slate-400 group-hover:rotate-180 transition" />
-              </Link>
-
-              <div className="absolute left-0 top-full pt-1.5 hidden group-hover:block z-50">
-                <div className="w-52 bg-white border border-slate-200 rounded-2xl shadow-xl p-1.5 space-y-0.5">
-                  <Link
-                    href="/taktyka?tab=board"
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-sky-700 hover:bg-sky-50 transition"
-                  >
-                    <Compass className="w-4 h-4 text-sky-500" />
-                    <span>Tablica taktyczna</span>
-                  </Link>
-                  <Link
-                    href="/taktyka?tab=matches"
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:text-amber-700 hover:bg-amber-50 transition"
-                  >
-                    <Trophy className="w-4 h-4 text-amber-500" />
-                    <span>Rozpiski meczowe</span>
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            <Link
-              href="/trening"
-              className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                pathname.startsWith('/trening')
-                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Volleyball className={`w-4 h-4 ${pathname.startsWith('/trening') ? 'text-white' : 'text-slate-400'}`} />
-              <span>Treningi</span>
-            </Link>
-
-            <Link
-              href="/galeria"
-              className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                pathname === '/galeria'
-                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <Camera className={`w-4 h-4 ${pathname === '/galeria' ? 'text-white' : 'text-slate-400'}`} />
-              Galeria
-            </Link>
-
-            <Link
-              href="/raport-sezonu"
-              className={`flex items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                pathname === '/raport-sezonu' || pathname === '/admin/raport-sezonu'
-                  ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-              }`}
-            >
-              <FileText className={`w-4 h-4 ${pathname === '/raport-sezonu' || pathname === '/admin/raport-sezonu' ? 'text-white' : 'text-slate-400'}`} />
-              Raport
-            </Link>
-
-            {(user?.role === 'KIEROWNIK' || user?.role === 'TRENER' || user?.isCaptain || user?.permissions?.isAdmin) && (
-              <Link
-                href="/admin"
-                className={`flex items-center gap-1.5 px-2.5 lg:px-3.5 py-1.5 lg:py-2 rounded-xl text-xs lg:text-sm font-bold whitespace-nowrap shrink-0 transition ${
-                  pathname === '/admin'
-                    ? 'bg-sky-600 text-white border border-sky-600 shadow-sm'
-                    : 'text-amber-700 hover:text-amber-900 hover:bg-amber-50'
-                }`}
-              >
-                <Shield className={`w-4 h-4 ${pathname === '/admin' ? 'text-white' : 'text-slate-400'}`} />
-                <span>Admin</span>
-              </Link>
-            )}
+          <nav className="hidden xl:flex items-center gap-1 shrink-0" aria-label="Główne menu">
+            {desktopNav.main.map((section) => (
+              <NavItem key={section.id} section={section} active={isSectionActive(section, pathname)} />
+            ))}
+            <NavItem
+              label="Więcej"
+              active={desktopNav.more.some((section) => isSectionActive(section, pathname))}
+              items={desktopNav.more}
+              alignRight
+            />
           </nav>
 
           <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
@@ -861,142 +769,19 @@ export default function Navbar() {
       </div>
 
       {isMobileMenuOpen && (
-        <div className="hidden md:block xl:hidden bg-white border-b border-slate-200 px-4 pt-3 pb-5 space-y-2 animate-fadeIn shadow-xl text-slate-800">
-          <Link
-            href="/"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/' ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            <LayoutDashboard className={`w-4 h-4 ${pathname === '/' ? 'text-white' : 'text-slate-400'}`} />
-            <span>Pulpit</span>
-          </Link>
-
-          <Link
-            href="/events"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname.startsWith('/events') ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            <Calendar className={`w-4 h-4 ${pathname.startsWith('/events') ? 'text-white' : 'text-slate-400'}`} />
-            <span>Terminarz & Frekwencja</span>
-          </Link>
-
-          <div className="pt-1 pb-1 border-y border-slate-200 space-y-1">
-            <span className="text-[10px] font-black uppercase text-slate-400 px-3 tracking-wider">Rozgrywki</span>
-            <Link
-              href="/rozgrywki?tab=sparingi"
+        <nav
+          aria-label="Menu"
+          className="hidden md:grid xl:hidden grid-cols-2 gap-1 bg-white border-b border-slate-200 px-4 py-4 animate-fadeIn shadow-xl"
+        >
+          {[...desktopNav.main, ...desktopNav.more].map((section) => (
+            <MenuLink
+              key={section.id}
+              {...section}
+              active={isSectionActive(section, pathname)}
               onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-800 transition"
-            >
-              <Calendar className="w-4 h-4 text-amber-500" />
-              <span>1. Sparingi</span>
-            </Link>
-            <Link
-              href="/rozgrywki?tab=liga"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-800 transition"
-            >
-              <img src="/lals_logo.png" alt="LALS" className="w-4 h-4 rounded-full object-contain" />
-              <span>2. Liga LALS & Tabela</span>
-            </Link>
-            <Link
-              href="/rozgrywki?tab=turnieje"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-purple-50 hover:text-purple-800 transition"
-            >
-              <Trophy className="w-4 h-4 text-purple-500" />
-              <span>3. Turnieje</span>
-            </Link>
-          </div>
-
-          <Link
-            href="/fees"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/fees' ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            <CreditCard className={`w-4 h-4 ${pathname === '/fees' ? 'text-white' : 'text-slate-400'}`} />
-            <span>Składki i Płatności (BLIK)</span>
-          </Link>
-
-          <Link
-            href="/team"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/team' ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            <Users className={`w-4 h-4 ${pathname === '/team' ? 'text-white' : 'text-slate-400'}`} />
-            <span>Kadra Drużyny</span>
-          </Link>
-
-          <div className="pt-2 pb-1 border-t border-slate-100 space-y-1">
-            <div className="px-3 text-[10px] font-black uppercase tracking-wider text-slate-400">Taktyka & Trening</div>
-            <Link
-              href="/taktyka?tab=board"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-sky-50 hover:text-sky-700 transition"
-            >
-              <Compass className="w-4 h-4 text-sky-600" />
-              <span>Tablica taktyczna</span>
-            </Link>
-            <Link
-              href="/taktyka?tab=matches"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-amber-50 hover:text-amber-700 transition"
-            >
-              <Trophy className="w-4 h-4 text-amber-600" />
-              <span>Rozpiski meczowe</span>
-            </Link>
-            <Link
-              href="/trening"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 transition"
-            >
-              <Volleyball className="w-4 h-4 text-emerald-600" />
-              <span>Treningi</span>
-            </Link>
-          </div>
-
-          <Link
-            href="/galeria"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/galeria' ? 'bg-sky-50 text-sky-700 border border-sky-200' : 'text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            <Camera className="w-4 h-4 text-sky-600" />
-            <span>Galeria Zdjęć</span>
-          </Link>
-
-          <Link
-            href="/raport-sezonu"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-              pathname === '/raport-sezonu' ? 'bg-sky-600 text-white border border-sky-600' : 'text-slate-700 hover:bg-slate-100'
-            }`}
-          >
-            <FileText className="w-4 h-4 text-amber-600" />
-            <span>Podsumowanie Sezonu (PDF)</span>
-          </Link>
-
-          {(user?.role === 'KIEROWNIK' || user?.role === 'TRENER' || user?.permissions?.isAdmin) && (
-            <Link
-              href="/admin"
-              onClick={() => setIsMobileMenuOpen(false)}
-              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-xs font-bold transition ${
-                pathname === '/admin' ? 'bg-amber-50 text-amber-800 border border-amber-300' : 'text-amber-700 hover:bg-amber-50'
-              }`}
-            >
-              <Shield className="w-4 h-4 text-amber-600" />
-              <span>Centrum Administracji</span>
-            </Link>
-          )}
-        </div>
+            />
+          ))}
+        </nav>
       )}
 
       <UserProfileModal

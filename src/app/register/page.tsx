@@ -3,8 +3,8 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useRouter } from 'next/navigation';
-import { Lock, Mail, User, Phone, ArrowRight, Volleyball, Crown, ClipboardList, KeyRound } from 'lucide-react';
-import { Role, PlayerPosition } from '@/lib/types';
+import { Lock, Mail, User, Phone, ArrowRight, Volleyball, KeyRound } from 'lucide-react';
+import { PlayerPosition } from '@/lib/types';
 import Link from 'next/link';
 
 export default function RegisterPage() {
@@ -14,7 +14,6 @@ export default function RegisterPage() {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState<Role>('ZAWODNIK');
   const [number, setNumber] = useState('');
   const [position, setPosition] = useState<PlayerPosition>('Przyjmujący');
   const [height, setHeight] = useState('');
@@ -32,7 +31,6 @@ export default function RegisterPage() {
       name,
       email,
       password,
-      role,
       number: number ? Number(number) : undefined,
       position,
       height: height ? Number(height) : undefined,
@@ -102,46 +100,9 @@ export default function RegisterPage() {
               </p>
             </div>
 
-            <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
-                Rola w zespole *
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                <button
-                  type="button"
-                  onClick={() => setRole('ZAWODNIK')}
-                  className={`h-10 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                    role === 'ZAWODNIK'
-                      ? 'bg-slate-900 text-white border-slate-900 shadow-sm'
-                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
-                >
-                  <Volleyball className="w-3.5 h-3.5" /> Zawodnik
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('TRENER')}
-                  className={`h-10 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                    role === 'TRENER'
-                      ? 'bg-amber-500 text-white border-amber-500 shadow-sm'
-                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
-                >
-                  <ClipboardList className="w-3.5 h-3.5" /> Trener
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRole('KIEROWNIK')}
-                  className={`h-10 px-2.5 rounded-xl text-xs font-bold border transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                    role === 'KIEROWNIK'
-                      ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
-                      : 'bg-slate-50 border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                  }`}
-                >
-                  <Crown className="w-3.5 h-3.5" /> Kierownik
-                </button>
-              </div>
-            </div>
+            <p className="p-3 rounded-xl bg-sky-50 border border-sky-200 text-xs text-slate-700">
+              Dołączasz jako zawodnik. Jeśli jesteś trenerem lub kierownikiem, po rejestracji poproś kierownika klubu o zmianę roli.
+            </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
@@ -196,7 +157,6 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            {role === 'ZAWODNIK' && (
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
                 <span className="text-[10px] font-black font-athletic text-sky-600 uppercase tracking-widest block">
                   Parametry Boiskowe
@@ -254,7 +214,6 @@ export default function RegisterPage() {
                   </div>
                 </div>
               </div>
-            )}
 
             <button
               type="submit"

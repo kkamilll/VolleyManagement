@@ -1,442 +1,38 @@
 import { NextResponse } from 'next/server';
 import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission, getActiveClubIdFromCookies } from '@/lib/auth';
+import { rejectInArchiveMode } from '@/lib/api';
 import { DEFAULT_CLUB_ID, getClubByIdAsync } from '@/lib/clubs';
-import { LeagueTableTeam, LeaguePhoto, LeaguePhase, VolleyStationScheduleMatch } from '@/lib/types';
+import { AppDatabase, User, LeagueTableTeam, LeaguePhoto, LeaguePhase } from '@/lib/types';
+import { DEFAULT_LALS_PHASES, DEFAULT_LALS_SCHEDULE } from '@/lib/league-defaults';
 
-const DEFAULT_LALS_SCHEDULE: VolleyStationScheduleMatch[] = [
-  {
-    round: 2,
-    matchNumber: 1850,
-    homeTeam: 'Coco Jumbo',
-    awayTeam: 'Czelendż',
-    homeSetsWon: 3,
-    awaySetsWon: 1,
-    isFinished: true,
-    timeStr: '17:00',
-    date: '2026-10-04T17:00:00',
-    dateStr: '4 października 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583851/'
-  },
-  {
-    round: 2,
-    matchNumber: 1848,
-    homeTeam: 'Afera Volley',
-    awayTeam: 'Gladiatorzy BUD-WENT',
-    homeSetsWon: 0,
-    awaySetsWon: 3,
-    isFinished: true,
-    timeStr: '18:30',
-    date: '2026-10-04T18:30:00',
-    dateStr: '4 października 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583852/'
-  },
-  {
-    round: 2,
-    matchNumber: 1849,
-    homeTeam: 'Volleyboars',
-    awayTeam: 'Koty Broniszewice',
-    homeSetsWon: 3,
-    awaySetsWon: 0,
-    isFinished: true,
-    timeStr: '20:00',
-    date: '2026-10-04T20:00:00',
-    dateStr: '4 października 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583853/'
-  },
-  {
-    round: 5,
-    matchNumber: 1889,
-    homeTeam: 'Volleyboars',
-    awayTeam: 'Coco Jumbo',
-    homeSetsWon: 0,
-    awaySetsWon: 3,
-    isFinished: true,
-    timeStr: '17:00',
-    date: '2026-10-18T17:00:00',
-    dateStr: '18 października 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583848/'
-  },
-  {
-    round: 5,
-    matchNumber: 1887,
-    homeTeam: 'Angels ZTP',
-    awayTeam: 'Koty Broniszewice',
-    homeSetsWon: 3,
-    awaySetsWon: 0,
-    isFinished: true,
-    timeStr: '18:30',
-    date: '2026-10-18T18:30:00',
-    dateStr: '18 października 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583849/'
-  },
-  {
-    round: 5,
-    matchNumber: 1888,
-    homeTeam: 'Afera Volley',
-    awayTeam: 'Czelendż',
-    homeSetsWon: 3,
-    awaySetsWon: 0,
-    isFinished: true,
-    timeStr: '20:00',
-    date: '2026-10-18T20:00:00',
-    dateStr: '18 października 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583850/'
-  },
-  {
-    round: 7,
-    matchNumber: 1926,
-    homeTeam: 'Gladiatorzy BUD-WENT',
-    awayTeam: 'Angels ZTP',
-    homeSetsWon: 3,
-    awaySetsWon: 2,
-    isFinished: true,
-    timeStr: '17:00',
-    date: '2026-10-31T17:00:00',
-    dateStr: '31 października 2026, Sobota',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583864/'
-  },
-  {
-    round: 7,
-    matchNumber: 1925,
-    homeTeam: 'Koty Broniszewice',
-    awayTeam: 'Afera Volley',
-    homeSetsWon: 0,
-    awaySetsWon: 3,
-    isFinished: true,
-    timeStr: '18:30',
-    date: '2026-10-31T18:30:00',
-    dateStr: '31 października 2026, Sobota',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583846/'
-  },
-  {
-    round: 7,
-    matchNumber: 1924,
-    homeTeam: 'Czelendż',
-    awayTeam: 'Volleyboars',
-    homeSetsWon: 1,
-    awaySetsWon: 3,
-    isFinished: true,
-    timeStr: '20:00',
-    date: '2026-10-31T20:00:00',
-    dateStr: '31 października 2026, Sobota',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2583847/'
-  },
-  {
-    round: 9,
-    matchNumber: 1949,
-    homeTeam: 'Coco Jumbo',
-    awayTeam: 'Gladiatorzy BUD-WENT',
-    homeSetsWon: 0,
-    awaySetsWon: 3,
-    isFinished: true,
-    timeStr: '17:00',
-    date: '2026-11-08T17:00:00',
-    dateStr: '8 listopada 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584337/'
-  },
-  {
-    round: 9,
-    matchNumber: 1950,
-    homeTeam: 'Czelendż',
-    awayTeam: 'Koty Broniszewice',
-    homeSetsWon: 0,
-    awaySetsWon: 3,
-    isFinished: true,
-    timeStr: '18:30',
-    date: '2026-11-08T18:30:00',
-    dateStr: '8 listopada 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584338/'
-  },
-  {
-    round: 9,
-    matchNumber: 1948,
-    homeTeam: 'Volleyboars',
-    awayTeam: 'Angels ZTP',
-    homeSetsWon: 0,
-    awaySetsWon: 3,
-    isFinished: true,
-    timeStr: '20:00',
-    date: '2026-11-08T20:00:00',
-    dateStr: '8 listopada 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584336/'
-  },
-  {
-    round: 11,
-    matchNumber: 1971,
-    homeTeam: 'Gladiatorzy BUD-WENT',
-    awayTeam: 'Czelendż',
-    isFinished: false,
-    timeStr: '17:00',
-    date: '2026-11-15T17:00:00',
-    dateStr: '15 listopada 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584359/'
-  },
-  {
-    round: 11,
-    matchNumber: 1972,
-    homeTeam: 'Angels ZTP',
-    awayTeam: 'Coco Jumbo',
-    isFinished: false,
-    timeStr: '18:30',
-    date: '2026-11-15T18:30:00',
-    dateStr: '15 listopada 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584360/'
-  },
-  {
-    round: 11,
-    matchNumber: 1973,
-    homeTeam: 'Afera Volley',
-    awayTeam: 'Volleyboars',
-    isFinished: false,
-    timeStr: '20:00',
-    date: '2026-11-15T20:00:00',
-    dateStr: '15 listopada 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584361/'
-  },
-  {
-    round: 13,
-    matchNumber: 1996,
-    homeTeam: 'Coco Jumbo',
-    awayTeam: 'Afera Volley',
-    isFinished: false,
-    timeStr: '12:30',
-    date: '2026-11-29T12:30:00',
-    dateStr: '29 listopada 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584384/'
-  },
-  {
-    round: 13,
-    matchNumber: 1997,
-    homeTeam: 'Czelendż',
-    awayTeam: 'Angels ZTP',
-    isFinished: false,
-    timeStr: '17:00',
-    date: '2026-11-29T17:00:00',
-    dateStr: '29 listopada 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584385/'
-  },
-  {
-    round: 16,
-    matchNumber: 2036,
-    homeTeam: 'Gladiatorzy BUD-WENT',
-    awayTeam: 'Volleyboars',
-    isFinished: false,
-    timeStr: '12:30',
-    date: '2026-12-13T12:30:00',
-    dateStr: '13 grudnia 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584428/'
-  },
-  {
-    round: 16,
-    matchNumber: 2037,
-    homeTeam: 'Angels ZTP',
-    awayTeam: 'Afera Volley',
-    isFinished: false,
-    timeStr: '15:30',
-    date: '2026-12-13T15:30:00',
-    dateStr: '13 grudnia 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584423/'
-  },
-  {
-    round: 16,
-    matchNumber: 2035,
-    homeTeam: 'Koty Broniszewice',
-    awayTeam: 'Coco Jumbo',
-    isFinished: false,
-    timeStr: '17:00',
-    date: '2026-12-13T17:00:00',
-    dateStr: '13 grudnia 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584422/'
-  },
-  {
-    round: 18,
-    matchNumber: 2057,
-    homeTeam: 'Koty Broniszewice',
-    awayTeam: 'Gladiatorzy BUD-WENT',
-    isFinished: false,
-    timeStr: '18:30',
-    date: '2026-12-20T18:30:00',
-    dateStr: '20 grudnia 2026, Niedziela',
-    url: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/matches/2584443/'
+/**
+ * Fazy zapisane w bazie klubu. Klub bazowy startuje od kopii danych LALS,
+ * pozostałe od pustej listy — nie mogą dostać cudzej tabeli.
+ */
+function ensureLeaguePhases(db: AppDatabase): LeaguePhase[] {
+  if (!db.leaguePhases || db.leaguePhases.length === 0) {
+    db.leaguePhases = getActiveClubIdFromCookies() === DEFAULT_CLUB_ID ? structuredClone(DEFAULT_LALS_PHASES) : [];
   }
-];
+  return db.leaguePhases;
+}
 
-const DEFAULT_LALS_PHASES: LeaguePhase[] = [
-  {
-    id: 'faza_1',
-    name: 'Faza I: Grupa Eliminacyjna (Top 3 awans)',
-    shortName: 'Faza I',
-    groupName: 'Grupa z udziałem Angels ZTP',
-    isActive: true,
-    advancementSpots: 3, // 3 drużyny z grupy wychodzą dalej
-    advancementTargetName: 'Awans do Grupy Finałowej (Top 3)',
-    teamsCount: 7,
-    table: [
-      {
-        id: 'team_gladiatorzy',
-        position: 1,
-        teamName: 'Gladiatorzy BUD-WENT',
-        teamUrl: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/teams/2237370-178/',
-        points: 8,
-        matchesPlayed: 3,
-        matchesWon: 3,
-        matchesLost: 0,
-        setsWon: 9,
-        setsLost: 2,
-        setRatio: 4.5,
-        pointsWon: 258,
-        pointsLost: 218,
-        pointRatio: 1.1835,
-        w3_0: 2,
-        w3_1: 0,
-        w3_2: 1,
-        p2_3: 0,
-        p1_3: 0,
-        p0_3: 0,
-        form: ['W', 'W', 'W']
-      },
-      {
-        id: 'team_angels',
-        position: 2,
-        teamName: 'Angels ZTP',
-        teamUrl: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/teams/2237343-52/',
-        points: 7,
-        matchesPlayed: 3,
-        matchesWon: 2,
-        matchesLost: 1,
-        setsWon: 8,
-        setsLost: 3,
-        setRatio: 2.6667,
-        pointsWon: 252,
-        pointsLost: 227,
-        pointRatio: 1.1101,
-        w3_0: 2,
-        w3_1: 0,
-        w3_2: 0,
-        p2_3: 1,
-        p1_3: 0,
-        p0_3: 0,
-        form: ['W', 'W', 'P']
-      },
-      {
-        id: 'team_afera',
-        position: 3,
-        teamName: 'Afera Volley',
-        teamUrl: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/teams/2237344-34/',
-        points: 6,
-        matchesPlayed: 3,
-        matchesWon: 2,
-        matchesLost: 1,
-        setsWon: 6,
-        setsLost: 3,
-        setRatio: 2.0,
-        pointsWon: 214,
-        pointsLost: 172,
-        pointRatio: 1.2442,
-        w3_0: 2,
-        w3_1: 0,
-        w3_2: 0,
-        p2_3: 0,
-        p1_3: 0,
-        p0_3: 1,
-        form: ['W', 'W', 'P']
-      },
-      {
-        id: 'team_coco',
-        position: 4,
-        teamName: 'Coco Jumbo',
-        teamUrl: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/teams/2237363-177/',
-        points: 6,
-        matchesPlayed: 3,
-        matchesWon: 2,
-        matchesLost: 1,
-        setsWon: 6,
-        setsLost: 4,
-        setRatio: 1.5,
-        pointsWon: 224,
-        pointsLost: 216,
-        pointRatio: 1.037,
-        w3_0: 1,
-        w3_1: 1,
-        w3_2: 0,
-        p2_3: 0,
-        p1_3: 0,
-        p0_3: 1,
-        form: ['W', 'W', 'P']
-      },
-      {
-        id: 'team_volleyboars',
-        position: 5,
-        teamName: 'Volleyboars',
-        teamUrl: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/teams/2237367-63/',
-        points: 6,
-        matchesPlayed: 4,
-        matchesWon: 2,
-        matchesLost: 2,
-        setsWon: 6,
-        setsLost: 7,
-        setRatio: 0.8571,
-        pointsWon: 303,
-        pointsLost: 293,
-        pointRatio: 1.0341,
-        w3_0: 1,
-        w3_1: 1,
-        w3_2: 0,
-        p2_3: 0,
-        p1_3: 0,
-        p0_3: 2,
-        form: ['W', 'W', 'P', 'P']
-      },
-      {
-        id: 'team_koty',
-        position: 6,
-        teamName: 'Koty Broniszewice',
-        teamUrl: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/teams/2311843-225/',
-        points: 3,
-        matchesPlayed: 4,
-        matchesWon: 1,
-        matchesLost: 3,
-        setsWon: 3,
-        setsLost: 9,
-        setRatio: 0.3333,
-        pointsWon: 247,
-        pointsLost: 290,
-        pointRatio: 0.8517,
-        w3_0: 1,
-        w3_1: 0,
-        w3_2: 0,
-        p2_3: 0,
-        p1_3: 0,
-        p0_3: 3,
-        form: ['W', 'P', 'P', 'P']
-      },
-      {
-        id: 'team_czelendz',
-        position: 7,
-        teamName: 'Czelendż',
-        teamUrl: 'https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/teams/2237346-129/',
-        points: 0,
-        matchesPlayed: 4,
-        matchesWon: 0,
-        matchesLost: 4,
-        setsWon: 2,
-        setsLost: 12,
-        setRatio: 0.1667,
-        pointsWon: 270,
-        pointsLost: 352,
-        pointRatio: 0.767,
-        w3_0: 0,
-        w3_1: 0,
-        w3_2: 0,
-        p2_3: 0,
-        p1_3: 2,
-        p0_3: 2,
-        form: ['P', 'P', 'P', 'P']
-      }
-    ]
+/** Ustawia (lub usuwa) herb drużyny we wszystkich tabelach klubu. */
+function setTeamLogo(db: AppDatabase, teamName: string, logoUrl?: string): void {
+  const target = teamName.toLowerCase();
+  const tables = [db.leagueTable || [], ...(db.leaguePhases || []).map((p) => p.table || [])];
+  for (const team of tables.flat()) {
+    if (team.teamName.toLowerCase().trim() !== target) continue;
+    if (logoUrl) team.logo = logoUrl;
+    else delete team.logo;
   }
-];
+}
+
+function describeUploader(user: Pick<User, 'name' | 'role' | 'isCaptain'>): string {
+  const role =
+    user.role === 'KIEROWNIK' ? 'Kierownik' : user.isCaptain ? 'Kapitan' : user.role === 'TRENER' ? 'Trener' : 'Zawodnik';
+  return `${user.name} (${role})`;
+}
 
 export async function GET(request: Request) {
   const user = await getServerUser();
@@ -503,10 +99,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     if (!user) {
@@ -539,7 +133,7 @@ export async function POST(request: Request) {
         seriesId: seriesId || undefined,
         seriesTitle: seriesTitle ? seriesTitle.trim() : undefined,
         date: new Date().toISOString().slice(0, 10),
-        uploadedBy: `${user.name} (${user.role === 'KIEROWNIK' ? 'Kierownik' : user.isCaptain ? 'Kapitan' : user.role === 'TRENER' ? 'Trener' : 'Zawodnik'})`
+        uploadedBy: describeUploader(user)
       };
 
       if (!db.leaguePhotos) db.leaguePhotos = [];
@@ -564,8 +158,7 @@ export async function POST(request: Request) {
 
       const seriesId = `series_${Date.now()}`;
       const effectiveSeriesTitle = seriesTitle?.trim() || matchName?.trim() || 'Seria zdjęć';
-      const uploaderRole = user.role === 'KIEROWNIK' ? 'Kierownik' : user.isCaptain ? 'Kapitan' : user.role === 'TRENER' ? 'Trener' : 'Zawodnik';
-      const uploadedBy = `${user.name} (${uploaderRole})`;
+      const uploadedBy = describeUploader(user);
       const currentDate = new Date().toISOString().slice(0, 10);
 
       const newPhotos: LeaguePhoto[] = photos.map((item: any, idx: number) => ({
@@ -642,17 +235,15 @@ export async function POST(request: Request) {
       if (!phase || !phase.id) {
         return NextResponse.json({ error: 'Nieprawidłowe dane fazy' }, { status: 400 });
       }
-      if (!db.leaguePhases || db.leaguePhases.length === 0) {
-        db.leaguePhases = [...DEFAULT_LALS_PHASES];
-      }
-      const idx = db.leaguePhases.findIndex(p => p.id === phase.id);
+      const leaguePhases = ensureLeaguePhases(db);
+      const idx = leaguePhases.findIndex(p => p.id === phase.id);
       if (idx !== -1) {
-        db.leaguePhases[idx] = { ...db.leaguePhases[idx], ...phase };
+        leaguePhases[idx] = { ...leaguePhases[idx], ...phase };
       } else {
-        db.leaguePhases.push(phase);
+        leaguePhases.push(phase);
       }
       await writeDatabaseAsync(db);
-      return NextResponse.json({ success: true, phase: db.leaguePhases.find(p => p.id === phase.id), message: 'Faza zaktualizowana' });
+      return NextResponse.json({ success: true, phase: leaguePhases.find(p => p.id === phase.id), message: 'Faza zaktualizowana' });
     }
 
     if (body.action === 'CREATE_PHASE') {
@@ -663,21 +254,19 @@ export async function POST(request: Request) {
       if (!name) {
         return NextResponse.json({ error: 'Podaj nazwę nowej fazy' }, { status: 400 });
       }
-      if (!db.leaguePhases || db.leaguePhases.length === 0) {
-        db.leaguePhases = [...DEFAULT_LALS_PHASES];
-      }
+      const leaguePhases = ensureLeaguePhases(db);
       const newPhase: LeaguePhase = {
         id: `faza_${Date.now()}`,
         name: name.trim(),
-        shortName: shortName?.trim() || `Faza ${db.leaguePhases.length + 1}`,
+        shortName: shortName?.trim() || `Faza ${leaguePhases.length + 1}`,
         isActive: false,
         advancementSpots: Number(advancementSpots) || 1,
-        advancementTargetName: advancementTargetName?.trim() || 'Mistrz Ligi LALS',
+        advancementTargetName: advancementTargetName?.trim() || 'Mistrzostwo ligi',
         teamsCount: Number(teamsCount) || (Array.isArray(table) ? table.length : 0),
         table: Array.isArray(table) ? table : [],
         createdAt: new Date().toISOString()
       };
-      db.leaguePhases.push(newPhase);
+      leaguePhases.push(newPhase);
       await writeDatabaseAsync(db);
       return NextResponse.json({ success: true, phase: newPhase, message: 'Nowa faza ligowa została utworzona!' });
     }
@@ -711,7 +300,8 @@ export async function POST(request: Request) {
         return NextResponse.json({ error: 'Podaj ID fazy źródłowej oraz nazwę nowej grupy' }, { status: 400 });
       }
 
-      const sourcePhase = (db.leaguePhases || []).find(p => p.id === sourcePhaseId);
+      const leaguePhases = ensureLeaguePhases(db);
+      const sourcePhase = leaguePhases.find(p => p.id === sourcePhaseId);
       if (!sourcePhase || !sourcePhase.table) {
         return NextResponse.json({ error: 'Nie znaleziono fazy źródłowej lub jej tabeli' }, { status: 404 });
       }
@@ -739,14 +329,13 @@ export async function POST(request: Request) {
         shortName: newPhaseShortName?.trim() || `Grupa (${start + 1}-${end})`,
         isActive: false,
         advancementSpots: Number(advancementSpots) || 1,
-        advancementTargetName: advancementTargetName?.trim() || 'Mistrz Ligi LALS',
+        advancementTargetName: advancementTargetName?.trim() || 'Mistrzostwo ligi',
         teamsCount: splitTable.length,
         table: splitTable,
         createdAt: new Date().toISOString()
       };
 
-      if (!db.leaguePhases) db.leaguePhases = [];
-      db.leaguePhases.push(newPhase);
+      leaguePhases.push(newPhase);
       await writeDatabaseAsync(db);
 
       return NextResponse.json({
@@ -757,6 +346,9 @@ export async function POST(request: Request) {
     }
 
     if (body.action === 'SET_TEAM_CREST') {
+      if (!canManagePhotos) {
+        return NextResponse.json({ error: 'Brak uprawnień do zmiany herbów drużyn' }, { status: 403 });
+      }
       const { teamName, logoUrl } = body;
       if (!teamName || !logoUrl) {
         return NextResponse.json({ error: 'Podaj nazwę drużyny i plik/adres herbu' }, { status: 400 });
@@ -766,22 +358,7 @@ export async function POST(request: Request) {
       if (!db.teamCrests) db.teamCrests = {};
       db.teamCrests[cleanName] = logoUrl;
 
-      if (db.leagueTable) {
-        db.leagueTable.forEach(t => {
-          if (t.teamName.toLowerCase().trim() === cleanName.toLowerCase()) {
-            t.logo = logoUrl;
-          }
-        });
-      }
-      if (db.leaguePhases) {
-        db.leaguePhases.forEach(p => {
-          p.table?.forEach(t => {
-            if (t.teamName.toLowerCase().trim() === cleanName.toLowerCase()) {
-              t.logo = logoUrl;
-            }
-          });
-        });
-      }
+      setTeamLogo(db, cleanName, logoUrl);
 
       await writeDatabaseAsync(db);
       return NextResponse.json({
@@ -792,27 +369,15 @@ export async function POST(request: Request) {
     }
 
     if (body.action === 'DELETE_TEAM_CREST') {
+      if (!canManagePhotos) {
+        return NextResponse.json({ error: 'Brak uprawnień do zmiany herbów drużyn' }, { status: 403 });
+      }
       const { teamName } = body;
       if (teamName && db.teamCrests) {
         const cleanName = teamName.trim();
         delete db.teamCrests[cleanName];
 
-        if (db.leagueTable) {
-          db.leagueTable.forEach(t => {
-            if (t.teamName.toLowerCase().trim() === cleanName.toLowerCase()) {
-              delete t.logo;
-            }
-          });
-        }
-        if (db.leaguePhases) {
-          db.leaguePhases.forEach(p => {
-            p.table?.forEach(t => {
-              if (t.teamName.toLowerCase().trim() === cleanName.toLowerCase()) {
-                delete t.logo;
-              }
-            });
-          });
-        }
+        setTeamLogo(db, cleanName);
 
         await writeDatabaseAsync(db);
         return NextResponse.json({
@@ -830,14 +395,24 @@ export async function POST(request: Request) {
       }
       const { table, phaseId } = body;
       if (Array.isArray(table)) {
-        if (!db.leaguePhases || db.leaguePhases.length === 0) {
-          db.leaguePhases = [...DEFAULT_LALS_PHASES];
-        }
+        const leaguePhases = ensureLeaguePhases(db);
         const targetPhaseId = phaseId || db.activeLeaguePhaseId || 'faza_1';
-        const targetPhase = db.leaguePhases.find(p => p.id === targetPhaseId);
+        const targetPhase = leaguePhases.find(p => p.id === targetPhaseId);
         if (targetPhase) {
           targetPhase.table = table;
           targetPhase.teamsCount = table.length;
+        } else if (leaguePhases.length === 0) {
+          leaguePhases.push({
+            id: targetPhaseId,
+            name: 'Faza I',
+            shortName: 'Faza I',
+            isActive: true,
+            advancementSpots: 3,
+            advancementTargetName: 'Awans do kolejnej fazy',
+            teamsCount: table.length,
+            table,
+            createdAt: new Date().toISOString()
+          });
         }
         db.leagueTable = table;
         await writeDatabaseAsync(db);

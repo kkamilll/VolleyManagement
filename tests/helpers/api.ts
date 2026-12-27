@@ -56,3 +56,6 @@ export const DEMO = {
   player: 'zawodnik@volley.pl',
   otherPlayer: 'piotr@volley.pl',
 };
+
+/** Loguje SuperAdmina danymi z tests/setup.ts. */
+export const loginAsSuperAdmin = () => loginAs('root@test.local', 'super-secret-pass');

@@ -35,7 +35,7 @@ import type {
  * co musi przeczytać i zrobić przed każdym wydarzeniem, żeby nic mu nie umknęło.
  *
  * Zadania wynikające z danych (obecność, składka, komunikat) odhaczają się same.
- * Zadania "do przeczytania" (taktyka, konspekt, analiza rywala) zawodnik odhacza
+ * Zadania "do przeczytania" (taktyka, plan treningu, analiza rywala) zawodnik odhacza
  * sam lub automatycznie przy otwarciu — stan trzymany jest lokalnie w przeglądarce.
  */
 
@@ -79,7 +79,7 @@ interface Props {
   attendanceBusy?: boolean;
 }
 
-const EVENT_TYPE_LABEL: Record<EventItem['type'], string> = {
+export const EVENT_TYPE_LABEL: Record<EventItem['type'], string> = {
   MECZ: 'Mecz ligowy',
   SPARING: 'Sparing',
   TURNIEJ: 'Turniej',
@@ -285,7 +285,7 @@ export default function PlayerChecklist({
           tasks.push({
             id,
             kind: 'plan',
-            label: 'Przeczytaj konspekt treningu',
+            label: 'Przeczytaj plan treningu',
             detail: [plan.mainGoal, plan.equipmentNeeded ? `Zabierz: ${plan.equipmentNeeded}` : '']
               .filter(Boolean)
               .join(' • '),
@@ -321,7 +321,10 @@ export default function PlayerChecklist({
       })
       .sort((a, b) => Number(b.urgent) - Number(a.urgent));
 
-    return { readNow, eventGroups, feeTasks };
+    // Komunikat „Nowe wydarzenie” powtarzałby zadanie z listy poniżej; pozostałe (skład, wynik) zostają
+    const readTasks = readNow.filter((t) => !upcoming.some((e) => t.announcement?.id.startsWith(`ann_evt_${e.id}_`)));
+
+    return { readNow: readTasks, eventGroups, feeTasks };
   }, [announcements, events, fees, userPayments, tactics, materials, scoutingReports, trainingPlans, userId, manualDone]);
 
   const allTasks = [...readNow, ...eventGroups.flatMap((g) => g.tasks), ...feeTasks];
@@ -342,12 +345,12 @@ export default function PlayerChecklist({
               {todo === 0 ? <CheckCircle2 className="w-5 h-5" /> : <ListChecks className="w-5 h-5" />}
             </div>
             <div className="min-w-0">
-              <h2 id="checklist-title" className="text-base sm:text-lg font-black text-slate-900 uppercase tracking-tight font-athletic">
-                Twoja lista na najbliższe dni
+              <h2 id="checklist-title" className="text-lg font-black text-slate-900">
+                Do zrobienia
               </h2>
               <p className="text-xs sm:text-sm text-slate-600">
                 {todo === 0
-                  ? 'Wszystko ogarnięte — nic Ci nie umknęło.'
+                  ? 'Nie masz teraz nic do zrobienia.'
                   : `Masz ${todo} ${todo === 1 ? 'rzecz' : 'rzeczy'} do zrobienia${urgentCount ? `, w tym ${urgentCount} ${urgentWord(urgentCount)}` : ''}.`}
               </p>
             </div>
@@ -421,7 +424,7 @@ export default function PlayerChecklist({
                           className="h-9 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 disabled:opacity-60 text-white text-xs font-bold inline-flex items-center gap-1.5 transition"
                         >
                           <CheckCircle2 className="w-4 h-4" />
-                          {markingRead === a.id ? 'Zapisywanie…' : 'Przeczytałem'}
+                          {markingRead === a.id ? 'Zapisywanie…' : 'Przeczytane'}
                         </button>
                       </div>
                     )}
@@ -536,7 +539,7 @@ function SectionTitle({ icon, title, subtitle, tone }: { icon: React.ReactNode; 
         {icon}
       </div>
       <div>
-        <h3 className="text-sm font-black text-slate-900 uppercase tracking-tight">{title}</h3>
+        <h3 className="text-sm font-black text-slate-900">{title}</h3>
         <p className="text-xs text-slate-500">{subtitle}</p>
       </div>
     </div>

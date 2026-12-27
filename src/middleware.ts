@@ -5,6 +5,7 @@ const AUTH_COOKIE_NAME = 'volley_auth_session';
 const MAX_API_BODY_BYTES = 25 * 1024 * 1024;
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 const PUBLIC_FILE_RE = /\.(jpe?g|png|gif|svg|ico|webp|json|webmanifest)$/i;
+const PUBLIC_PAGES = ['/portal', '/login', '/register'];
 const PUBLIC_API_ROUTES = ['/api/clubs', '/api/clubs/current'];
 
 function isCrossOrigin(request: NextRequest): boolean {
@@ -20,12 +21,13 @@ function isCrossOrigin(request: NextRequest): boolean {
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const isApi = pathname.startsWith('/api');
 
-  if (pathname.startsWith('/_next') || pathname.startsWith('/static') || PUBLIC_FILE_RE.test(pathname)) {
+  if (pathname.startsWith('/_next') || pathname.startsWith('/static') || (!isApi && PUBLIC_FILE_RE.test(pathname))) {
     return NextResponse.next();
   }
 
-  if (pathname.startsWith('/api')) {
+  if (isApi) {
     if (MUTATING_METHODS.has(request.method)) {
       if (isCrossOrigin(request)) {
         return NextResponse.json({ error: 'Niedozwolone źródło żądania.' }, { status: 403 });
@@ -50,12 +52,10 @@ export function middleware(request: NextRequest) {
 
   const hasSession = request.cookies.has(AUTH_COOKIE_NAME);
 
-  if (pathname.startsWith('/portal')) {
+  // Samo ciasteczko nie znaczy, że sesja jest ważna (np. po resecie hasła), więc
+  // /login musi pozostać dostępne. Zalogowanych przekierowuje AuthGuard.
+  if (PUBLIC_PAGES.some((page) => pathname.startsWith(page))) {
     return NextResponse.next();
-  }
-
-  if (pathname.startsWith('/login') || pathname.startsWith('/register')) {
-    return hasSession ? NextResponse.redirect(new URL('/', request.url)) : NextResponse.next();
   }
 
   if (!hasSession) {

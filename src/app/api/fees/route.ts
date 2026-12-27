@@ -1,7 +1,17 @@
 import { NextResponse } from 'next/server';
 import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
-import { Fee, FeePayment, FeeType } from '@/lib/types';
+import { rejectInArchiveMode } from '@/lib/api';
+import { addPendingPayment } from '@/lib/members';
+import { Fee, FeeType } from '@/lib/types';
+
+const INVALID_AMOUNT = 'Kwota musi być liczbą większą od zera (maks. 100 000 zł)';
+
+/** Kwota w złotych zaokrąglona do groszy albo null, gdy jest nieprawidłowa. */
+function parseAmount(value: unknown): number | null {
+  const amount = Math.round(Number(String(value).replace(',', '.')) * 100) / 100;
+  return Number.isFinite(amount) && amount > 0 && amount <= 100_000 ? amount : null;
+}
 
 export async function GET(request: Request) {
   const user = await getServerUser();
@@ -51,14 +61,10 @@ export async function GET(request: Request) {
   const netBalance = totalRevenues - totalExpenses;
   const treasuryBalance = totalOverpayments + totalIncomes - totalExpenses;
 
-  let userPayments: FeePayment[] = [];
-  let userOverpayments = 0;
-  if (user) {
-    userPayments = db.payments.filter(p => p.userId === user.id);
-    userOverpayments = userPayments
-      .filter(p => p.status === 'OPLACONE' && p.overpayment)
-      .reduce((acc, curr) => acc + (curr.overpayment || 0), 0);
-  }
+  const userPayments = db.payments.filter(p => p.userId === user.id);
+  const userOverpayments = userPayments
+    .filter(p => p.status === 'OPLACONE')
+    .reduce((acc, p) => acc + (p.overpayment || 0), 0);
 
   return NextResponse.json({
     fees: sortedFees,
@@ -92,10 +98,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     if (!user) {
@@ -113,13 +117,17 @@ export async function POST(request: Request) {
       if (!title || !amount) {
         return NextResponse.json({ error: 'Podaj cel / źródło oraz kwotę transakcji' }, { status: 400 });
       }
+      const parsedAmount = parseAmount(amount);
+      if (!parsedAmount) {
+        return NextResponse.json({ error: INVALID_AMOUNT }, { status: 400 });
+      }
       const db = await readDatabaseAsync();
       if (!db.treasuryExpenses) db.treasuryExpenses = [];
       const newTransaction = {
         id: `tex_${Date.now()}`,
         type: type === 'INCOME' ? ('INCOME' as const) : ('EXPENSE' as const),
         title: title.trim(),
-        amount: Math.abs(Number(amount)),
+        amount: parsedAmount,
         date: date || new Date().toISOString().slice(0, 10),
         category: category || (type === 'INCOME' ? 'SPONSOR' : 'SPRZET'),
         description: description ? description.trim() : '',
@@ -135,7 +143,7 @@ export async function POST(request: Request) {
       });
     }
 
-    if (user.role !== 'KIEROWNIK' && !user.isCaptain && !hasPermission(user, 'canManageFees')) {
+    if (!hasPermission(user, 'canManageFees')) {
       return NextResponse.json({ error: 'Tylko Kierownik drużyny lub uprawniona osoba może zarządzać i tworzyć składki' }, { status: 403 });
     }
 
@@ -144,12 +152,16 @@ export async function POST(request: Request) {
     if (!title || !amount || !dueDate) {
       return NextResponse.json({ error: 'Uzupełnij tytuł, kwotę oraz termin płatności' }, { status: 400 });
     }
+    const parsedAmount = parseAmount(amount);
+    if (!parsedAmount) {
+      return NextResponse.json({ error: INVALID_AMOUNT }, { status: 400 });
+    }
 
     const db = await readDatabaseAsync();
     const newFee: Fee = {
       id: `fee_${Date.now()}`,
       title: title.trim(),
-      amount: Number(amount),
+      amount: parsedAmount,
       dueDate,
       type: (type as FeeType) || 'MIESIECZNA',
       description: description ? description.trim() : '',
@@ -161,18 +173,7 @@ export async function POST(request: Request) {
     db.fees.push(newFee);
 
     const players = db.users.filter(u => u.role === 'ZAWODNIK');
-    players.forEach(player => {
-      const payment: FeePayment = {
-        id: `pay_${Date.now()}_${Math.random().toString(36).substr(2, 6)}`,
-        feeId: newFee.id,
-        userId: player.id,
-        userName: player.name,
-        amount: newFee.amount,
-        status: 'OCZEKUJE',
-        note: `Składka: ${newFee.title}`
-      };
-      db.payments.push(payment);
-    });
+    players.forEach(player => addPendingPayment(db, newFee, player, `Składka: ${newFee.title}`));
 
     await writeDatabaseAsync(db);
 
@@ -189,10 +190,8 @@ export async function POST(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     const canManage = hasPermission(user, 'canManageFees');

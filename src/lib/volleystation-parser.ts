@@ -536,7 +536,8 @@ export function computeLeaderboardsFromRankings(rankings: any[]) {
     teamCode: r.teamCode,
     position: r.position,
     isAngels: r.isAngels,
-    matchesPlayed: 3,
+    // Ranking VolleyStation nie podaje liczby meczów
+    matchesPlayed: r.matchesPlayed || 0,
     totalPoints: r.totalPoints || 0,
     totalAttack: r.totalAttack || 0,
     totalBlock: r.totalBlock || 0,

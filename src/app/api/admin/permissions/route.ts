@@ -1,7 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
+import { readDatabaseAsync, withoutPasswordHashes, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
-import { Role, UserPermissions } from '@/lib/types';
+import { rejectInArchiveMode } from '@/lib/api';
+import { getRolePermissions } from '@/lib/permissions';
+import { Role } from '@/lib/types';
 
 export async function GET() {
   try {
@@ -15,41 +17,10 @@ export async function GET() {
     }
 
     const db = await readDatabaseAsync();
-    const users = db.users.map(({ passwordHash, ...safeUser }) => {
-      const defaultPerms: UserPermissions = safeUser.role === 'KIEROWNIK' ? {
-        canManageMatches: true,
-        canManageEvents: true,
-        canManageStats: true,
-        canManageTactics: true,
-        canManageFees: true,
-        canPostAnnouncements: true,
-        canCreatePolls: true,
-        isAdmin: true
-      } : safeUser.role === 'TRENER' ? {
-        canManageMatches: true,
-        canManageEvents: true,
-        canManageStats: true,
-        canManageTactics: true,
-        canManageFees: false,
-        canPostAnnouncements: true,
-        canCreatePolls: true,
-        isAdmin: false
-      } : {
-        canManageMatches: false,
-        canManageEvents: false,
-        canManageStats: false,
-        canManageTactics: false,
-        canManageFees: false,
-        canPostAnnouncements: false,
-        canCreatePolls: false,
-        isAdmin: false
-      };
-
-      return {
-        ...safeUser,
-        permissions: safeUser.permissions || defaultPerms
-      };
-    });
+    const users = withoutPasswordHashes(db.users).map((u) => ({
+      ...u,
+      permissions: u.permissions || getRolePermissions(u.role),
+    }));
 
     return NextResponse.json({ users });
   } catch (error) {
@@ -60,10 +31,8 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Zmiana uprawnień w zarchiwizowanym sezonie jest zablokowana.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request, 'Zmiana uprawnień w zarchiwizowanym sezonie jest zablokowana.');
+    if (archived) return archived;
 
     const currentUser = await getServerUser();
     if (!currentUser) {
@@ -107,7 +76,6 @@ export async function PUT(request: Request) {
           return NextResponse.json({ error: 'Nie możesz odebrać sobie roli Kierownika — w klubie nie byłoby żadnego kierownika.' }, { status: 400 });
         }
       }
-      targetUser.role = role as Role;
     }
 
     if (permissions && typeof permissions === 'object') {
@@ -130,6 +98,11 @@ export async function PUT(request: Request) {
         canCreatePolls: Boolean(permissions.canCreatePolls),
         isAdmin: isSuperUser ? newAdminPerm : currentAdminPerm
       };
+    }
+
+    // Rola dopiero po wszystkich walidacjach — obiekt pochodzi ze współdzielonego bufora bazy
+    if (['KIEROWNIK', 'TRENER', 'ZAWODNIK'].includes(role)) {
+      targetUser.role = role as Role;
     }
 
     await writeDatabaseAsync(db);

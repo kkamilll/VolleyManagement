@@ -1,48 +1,20 @@
 import fs from 'fs';
 import path from 'path';
-import jwt from 'jsonwebtoken';
-import { cookies } from 'next/headers';
 import type { AppDatabase, SeasonArchive } from './types';
 import { getMongoDb, isMongoConfigured } from './mongodb';
 import { getInitialData } from './seed-data';
 import {
   DEFAULT_CLUB_ID,
-  ACTIVE_CLUB_COOKIE_NAME,
-  getClubById,
+  getClubByIdAsync,
   getClubDbFilePath,
   getEmptyClubDatabase,
 } from './clubs';
-import { JWT_SECRET } from './jwt';
+import { getActiveClubIdFromCookies } from './session';
 import { DATA_DIR } from './data-dir';
 import { createOwnTeamMatcher } from './own-team';
 
-const SAFE_CLUB_ID_RE = /^[a-z0-9-_]{1,64}$/i;
-
 function resolveClubId(explicitClubId?: string): string {
-  if (explicitClubId) return explicitClubId;
-  try {
-    const cookieStore = cookies();
-    const token = cookieStore.get('volley_auth_session')?.value;
-    if (token) {
-      const payload = jwt.verify(token, JWT_SECRET) as {
-        userId?: string;
-        email?: string;
-        clubId?: string;
-        isSuperAdmin?: boolean;
-      };
-      const isSuper = Boolean(payload.isSuperAdmin) || payload.userId === 'platform_superadmin';
-      if (isSuper) {
-        const override = cookieStore.get(ACTIVE_CLUB_COOKIE_NAME)?.value;
-        if (override && (SAFE_CLUB_ID_RE.test(override) || getClubById(override))) return override;
-      }
-      if (payload.clubId && (SAFE_CLUB_ID_RE.test(payload.clubId) || getClubById(payload.clubId))) {
-        return payload.clubId;
-      }
-    }
-  } catch {
-    // Outside request context (SSR build / CLI script)
-  }
-  return DEFAULT_CLUB_ID;
+  return explicitClubId || getActiveClubIdFromCookies();
 }
 
 const BACKUPS_DIR = path.join(DATA_DIR, 'backups');
@@ -94,127 +66,79 @@ export function clearClubCache(clubId?: string): void {
   }
 }
 
-export function readDatabase(explicitClubId?: string): AppDatabase {
-  const clubId = resolveClubId(explicitClubId);
-  const cached = clubInMemoryCache.get(clubId);
-  if (cached) {
-    return cached.data;
+const MIN_DB_FILE_LENGTH = 20;
+
+function parseDatabaseFile(filePath: string): AppDatabase {
+  const raw = fs.readFileSync(filePath, 'utf-8');
+  if (raw.trim().length < MIN_DB_FILE_LENGTH) {
+    throw new Error(`${path.basename(filePath)} jest pusty lub uszkodzony`);
   }
+  return normalizeDatabaseCollections(JSON.parse(raw) as AppDatabase);
+}
+
+/** Pierwsza czytelna kopia zapasowa z listy; przywraca ją też jako główny plik bazy. */
+function restoreFromBackups(dbFile: string, candidates: string[]): AppDatabase | null {
+  for (const candidate of candidates) {
+    if (!fs.existsSync(candidate)) continue;
+    try {
+      const restored = parseDatabaseFile(candidate);
+      try {
+        fs.copyFileSync(candidate, dbFile);
+      } catch {
+        // System plików tylko do odczytu — dane i tak są w pamięci
+      }
+      return restored;
+    } catch (err) {
+      console.error(`Błąd odczytu kopii zapasowej ${candidate}:`, err);
+    }
+  }
+  return null;
+}
+
+function listSnapshotFiles(): string[] {
+  try {
+    return fs
+      .readdirSync(BACKUPS_DIR)
+      .filter((f) => f.startsWith('backup_') && f.endsWith('.json'))
+      .map((f) => path.join(BACKUPS_DIR, f))
+      .sort((a, b) => fs.statSync(b).mtimeMs - fs.statSync(a).mtimeMs);
+  } catch {
+    return [];
+  }
+}
+
+function readLocalDatabase(clubId: string): AppDatabase {
+  const cached = clubInMemoryCache.get(clubId);
+  if (cached) return cached.data;
 
   ensureDataDir();
   const { dbFile, backupFile } = getClubDbFilePath(clubId);
   const isDefaultClub = clubId === DEFAULT_CLUB_ID;
+  let db: AppDatabase | null = null;
 
-  if (!fs.existsSync(dbFile)) {
-    if (fs.existsSync(backupFile)) {
-      try {
-        const backupRaw = fs.readFileSync(backupFile, 'utf-8');
-        if (backupRaw.trim() && backupRaw.length >= 20) {
-          const restored = normalizeDatabaseCollections(JSON.parse(backupRaw) as AppDatabase);
-          fs.writeFileSync(dbFile, backupRaw, 'utf-8');
-          clubInMemoryCache.set(clubId, { data: restored, fetchedAt: Date.now() });
-          return restored;
-        }
-      } catch {}
-    }
-    const initial = isDefaultClub ? getInitialData() : getEmptyClubDatabase();
+  if (fs.existsSync(dbFile)) {
     try {
-      fs.writeFileSync(dbFile, JSON.stringify(initial, null, 2), 'utf-8');
-    } catch {}
-    clubInMemoryCache.set(clubId, { data: initial, fetchedAt: Date.now() });
-    return initial;
-  }
-
-  try {
-    const raw = fs.readFileSync(dbFile, 'utf-8');
-    if (!raw.trim() || raw.length < 20) {
-      throw new Error('db.json jest pusty lub uszkodzony');
+      db = parseDatabaseFile(dbFile);
+    } catch (err) {
+      console.warn(`Ostrzeżenie przy odczycie bazy dla klubu ${clubId}, próba odzyskania:`, err);
+      db = restoreFromBackups(dbFile, [backupFile, ...(isDefaultClub ? listSnapshotFiles() : [])]);
+      // Nie zapisujemy ani nie buforujemy pustej bazy, by nie utrwalić utraty danych
+      if (!db) return getEmptyClubDatabase();
     }
-    const db = normalizeDatabaseCollections(JSON.parse(raw) as AppDatabase);
-    clubInMemoryCache.set(clubId, { data: db, fetchedAt: Date.now() });
-    return db;
-  } catch (err) {
-    console.warn(`Ostrzeżenie przy odczycie bazy dla klubu ${clubId}, próba odzyskania:`, err);
-
-    if (fs.existsSync(backupFile)) {
+  } else {
+    db = restoreFromBackups(dbFile, [backupFile]);
+    if (!db) {
+      db = isDefaultClub ? getInitialData() : getEmptyClubDatabase();
       try {
-        const backupRaw = fs.readFileSync(backupFile, 'utf-8');
-        if (backupRaw.trim() && backupRaw.length >= 20) {
-          const restored = normalizeDatabaseCollections(JSON.parse(backupRaw) as AppDatabase);
-          fs.writeFileSync(dbFile, backupRaw, 'utf-8');
-          clubInMemoryCache.set(clubId, { data: restored, fetchedAt: Date.now() });
-          return restored;
-        }
-      } catch (e) {
-        console.error('Błąd odczytu kopii zapasowej:', e);
+        fs.writeFileSync(dbFile, JSON.stringify(db, null, 2), 'utf-8');
+      } catch {
+        // System plików tylko do odczytu (np. Vercel)
       }
     }
-
-    if (isDefaultClub) {
-      try {
-        const backups = listDatabaseBackups();
-        if (backups.length > 0) {
-          const latestPath = path.join(BACKUPS_DIR, backups[0].filename);
-          const bRaw = fs.readFileSync(latestPath, 'utf-8');
-          const restored = normalizeDatabaseCollections(JSON.parse(bRaw) as AppDatabase);
-          fs.writeFileSync(dbFile, bRaw, 'utf-8');
-          clubInMemoryCache.set(clubId, { data: restored, fetchedAt: Date.now() });
-          return restored;
-        }
-      } catch (e) {
-        console.error('Błąd odzyskiwania z migawek backups/:', e);
-      }
-    }
-
-    return getEmptyClubDatabase();
-  }
-}
-
-export function writeDatabase(data: AppDatabase, explicitClubId?: string): void {
-  const clubId = resolveClubId(explicitClubId);
-  clubInMemoryCache.set(clubId, { data, fetchedAt: Date.now() });
-  ensureDataDir();
-
-  const { dbFile, backupFile } = getClubDbFilePath(clubId);
-
-  try {
-    const jsonStr = JSON.stringify(data, null, 2);
-
-    if (fs.existsSync(dbFile)) {
-      try {
-        fs.copyFileSync(dbFile, backupFile);
-      } catch {}
-    }
-
-    fs.writeFileSync(dbFile, jsonStr, 'utf-8');
-  } catch (err) {
-    console.error(`Błąd zapisu bazy danych dla klubu ${clubId}:`, err);
   }
 
-  if (isMongoConfigured()) {
-    writeDatabaseAsync(data, clubId).catch(e => console.error('[MongoDB Atlas] Sync error on writeDatabase:', e));
-  }
-}
-
-export function listDatabaseBackups(): Array<{ filename: string; size: number; createdAt: string; label: string }> {
-  ensureDataDir();
-  try {
-    return fs.readdirSync(BACKUPS_DIR)
-      .filter(f => f.startsWith('backup_') && f.endsWith('.json'))
-      .map(filename => {
-        const filePath = path.join(BACKUPS_DIR, filename);
-        const stats = fs.statSync(filePath);
-        return {
-          filename,
-          size: stats.size,
-          createdAt: stats.mtime.toISOString(),
-          label: filename.includes('_auto') ? 'Automatyczny' : filename.includes('_manual') ? 'Ręczny punkt przywracania' : 'Kopia bezpieczeństwa'
-        };
-      })
-      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-  } catch {
-    return [];
-  }
+  clubInMemoryCache.set(clubId, { data: db, fetchedAt: Date.now() });
+  return db;
 }
 
 export async function readDatabaseAsync(explicitClubId?: string): Promise<AppDatabase> {
@@ -237,7 +161,7 @@ export async function readDatabaseAsync(explicitClubId?: string): Promise<AppDat
           clubInMemoryCache.set(clubId, { data: normalized, fetchedAt: now });
           return normalized;
         } else {
-          const localDb = readDatabase(clubId);
+          const localDb = readLocalDatabase(clubId);
           await appStateCol.updateOne(
             { _id: mongoDocId as any },
             { $set: { data: localDb, clubId, updatedAt: new Date().toISOString() } },
@@ -252,7 +176,7 @@ export async function readDatabaseAsync(explicitClubId?: string): Promise<AppDat
     }
   }
 
-  const local = readDatabase(clubId);
+  const local = readLocalDatabase(clubId);
   clubInMemoryCache.set(clubId, { data: local, fetchedAt: Date.now() });
   return local;
 }
@@ -294,14 +218,14 @@ export async function writeDatabaseAsync(data: AppDatabase, explicitClubId?: str
 export async function archiveSeason(seasonName: string, archivedBy: { id: string; name: string }): Promise<SeasonArchive> {
   const clubId = resolveClubId();
   const db = await readDatabaseAsync(clubId);
-  const club = getClubById(clubId);
+  const club = await getClubByIdAsync(clubId);
   const isOwnTeam = createOwnTeamMatcher(club ? { name: club.name, shortName: club.shortName } : null);
   const ownStanding = (db.leagueTable || []).find((t) => isOwnTeam(t.teamName));
   if (!db.seasonsArchive) db.seasonsArchive = [];
 
   const totalMatches = db.matches.length;
   const matchesWon = db.matches.filter(m => m.teamSetsWon > m.opponentSetsWon).length;
-  const matchesLost = totalMatches - matchesWon;
+  const matchesLost = db.matches.filter(m => m.teamSetsWon < m.opponentSetsWon).length;
   const totalEvents = db.events.length;
   const trainingsCount = db.events.filter(e => e.type === 'TRENING').length;
   const sparringsCount = db.events.filter(e => e.type === 'SPARING').length;
@@ -352,20 +276,20 @@ export async function archiveSeason(seasonName: string, archivedBy: { id: string
       topScorer: topScorerUser ? `${topScorerUser.name} (${topScorerUser.stats?.totalPoints || 0} pkt)` : undefined
     },
     snapshot: {
-      matches: JSON.parse(JSON.stringify(db.matches || [])),
-      events: JSON.parse(JSON.stringify(db.events || [])),
-      leagueReports: JSON.parse(JSON.stringify(db.leagueReports || [])),
-      fees: JSON.parse(JSON.stringify(db.fees || [])),
-      payments: JSON.parse(JSON.stringify(db.payments || [])),
-      treasuryExpenses: JSON.parse(JSON.stringify(db.treasuryExpenses || [])),
-      leagueTable: db.leagueTable ? JSON.parse(JSON.stringify(db.leagueTable)) : undefined,
-      scoutingReports: db.scoutingReports ? JSON.parse(JSON.stringify(db.scoutingReports)) : undefined,
-      tactics: db.tactics ? JSON.parse(JSON.stringify(db.tactics)) : [],
-      tacticalMaterials: db.tacticalMaterials ? JSON.parse(JSON.stringify(db.tacticalMaterials)) : [],
-      leaguePhotos: db.leaguePhotos ? JSON.parse(JSON.stringify(db.leaguePhotos)) : [],
-      announcements: db.announcements ? JSON.parse(JSON.stringify(db.announcements)) : [],
-      polls: db.polls ? JSON.parse(JSON.stringify(db.polls)) : [],
-      users: withoutPasswordHashes(JSON.parse(JSON.stringify(db.users || []))),
+      matches: structuredClone(db.matches || []),
+      events: structuredClone(db.events || []),
+      leagueReports: structuredClone(db.leagueReports || []),
+      fees: structuredClone(db.fees || []),
+      payments: structuredClone(db.payments || []),
+      treasuryExpenses: structuredClone(db.treasuryExpenses || []),
+      leagueTable: db.leagueTable ? structuredClone(db.leagueTable) : undefined,
+      scoutingReports: db.scoutingReports ? structuredClone(db.scoutingReports) : undefined,
+      tactics: db.tactics ? structuredClone(db.tactics) : [],
+      tacticalMaterials: db.tacticalMaterials ? structuredClone(db.tacticalMaterials) : [],
+      leaguePhotos: db.leaguePhotos ? structuredClone(db.leaguePhotos) : [],
+      announcements: db.announcements ? structuredClone(db.announcements) : [],
+      polls: db.polls ? structuredClone(db.polls) : [],
+      users: withoutPasswordHashes(structuredClone(db.users || [])),
       rosterSnapshot: db.users.map(u => ({
         id: u.id,
         name: u.name,
@@ -421,18 +345,18 @@ export async function restoreSeasonArchive(archiveId: string): Promise<boolean> 
   const archive = (db.seasonsArchive || []).find(s => s.id === archiveId);
   if (!archive) return false;
 
-  db.matches = JSON.parse(JSON.stringify(archive.snapshot.matches || []));
-  db.events = JSON.parse(JSON.stringify(archive.snapshot.events || []));
-  db.leagueReports = JSON.parse(JSON.stringify(archive.snapshot.leagueReports || []));
-  db.fees = JSON.parse(JSON.stringify(archive.snapshot.fees || []));
-  db.payments = JSON.parse(JSON.stringify(archive.snapshot.payments || []));
-  db.treasuryExpenses = JSON.parse(JSON.stringify(archive.snapshot.treasuryExpenses || []));
+  db.matches = structuredClone(archive.snapshot.matches || []);
+  db.events = structuredClone(archive.snapshot.events || []);
+  db.leagueReports = structuredClone(archive.snapshot.leagueReports || []);
+  db.fees = structuredClone(archive.snapshot.fees || []);
+  db.payments = structuredClone(archive.snapshot.payments || []);
+  db.treasuryExpenses = structuredClone(archive.snapshot.treasuryExpenses || []);
 
   if (archive.snapshot.leagueTable) {
-    db.leagueTable = JSON.parse(JSON.stringify(archive.snapshot.leagueTable));
+    db.leagueTable = structuredClone(archive.snapshot.leagueTable);
   }
   if (archive.snapshot.tactics && archive.snapshot.tactics.length > 0) {
-    db.tactics = JSON.parse(JSON.stringify(archive.snapshot.tactics));
+    db.tactics = structuredClone(archive.snapshot.tactics);
   }
 
   if (archive.snapshot.rosterSnapshot) {

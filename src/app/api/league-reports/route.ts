@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
-import { getServerUser, hasPermission, getOwnTeamMatcherForRequest } from '@/lib/auth';
+import { getActiveClubIdFromCookies, getServerUser, hasPermission, getOwnTeamMatcherForRequest } from '@/lib/auth';
+import { publishAnnouncement } from '@/lib/announcements';
+import { getClubByIdAsync, getLeagueLabel } from '@/lib/clubs';
+import { findMatchForReport, findRankingForUser, findScheduledMatch, mergeLeagueSchedule } from '@/lib/league-matching';
+import { rejectInArchiveMode } from '@/lib/api';
 import {
   parseVolleyStationMultiReport,
   parseVolleyStationSchedule,
@@ -61,10 +65,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     if (!user) {
@@ -85,6 +87,9 @@ export async function POST(request: Request) {
 
     const db = await readDatabaseAsync();
     const isOwnTeam = await getOwnTeamMatcherForRequest();
+    const club = await getClubByIdAsync(getActiveClubIdFromCookies());
+    const teamName = club?.name || 'klubu';
+    const league = getLeagueLabel(club);
     if (!db.leagueReports) db.leagueReports = [];
     if (!db.matches) db.matches = [];
 
@@ -93,27 +98,17 @@ export async function POST(request: Request) {
       if (parsedRankings.length > 0) {
         db.leaguePlayerRankings = parsedRankings;
 
-        const angelsRankings = parsedRankings.filter((p: any) => p.isAngels);
-        if (db.users) {
-          db.users = db.users.map((u: any) => {
-            const matching = angelsRankings.find((p: any) => 
-              p.name.toLowerCase() === u.name.toLowerCase() ||
-              (u.name.includes('Noak') && p.name.includes('Noak')) ||
-              (u.number && p.number === u.number)
-            );
-            if (matching) {
-              u.stats = {
-                ...(u.stats || {}),
-                totalPoints: matching.totalPoints,
-                attackPoints: matching.totalAttack,
-                blockPoints: matching.totalBlock,
-                servePoints: matching.totalServe,
-                acePoints: matching.totalServe,
-                matchesPlayed: u.stats?.matchesPlayed || 3
-              };
-            }
-            return u;
-          });
+        const ownRankings = parsedRankings.filter((p) => p.isAngels);
+        for (const u of db.users) {
+          const ranking = findRankingForUser(u, ownRankings);
+          if (!ranking) continue;
+          u.stats = {
+            ...u.stats,
+            totalPoints: ranking.totalPoints,
+            attackPoints: ranking.totalAttack,
+            blockPoints: ranking.totalBlock,
+            acePoints: ranking.totalServe
+          };
         }
 
         await writeDatabaseAsync(db);
@@ -121,8 +116,8 @@ export async function POST(request: Request) {
           success: true,
           type: 'RANKINGS',
           rankingsCount: parsedRankings.length,
-          angelsCount: angelsRankings.length,
-          message: `Pomyślnie zaimportowano oficjalny ranking zawodników VolleyStation! Zaktualizowano statystyki dla ${parsedRankings.length} graczy (w tym ${angelsRankings.length} zawodników Angels ZTP).`
+          angelsCount: ownRankings.length,
+          message: `Pomyślnie zaimportowano oficjalny ranking zawodników VolleyStation! Zaktualizowano statystyki dla ${parsedRankings.length} graczy (w tym ${ownRankings.length} zawodników drużyny ${teamName}).`
         });
       }
     }
@@ -132,21 +127,26 @@ export async function POST(request: Request) {
       let createdCount = 0;
       let updatedCount = 0;
 
+      db.leagueSchedule = mergeLeagueSchedule(db.leagueSchedule || [], scheduleMatches);
+
       scheduleMatches.forEach(sm => {
         const isAngelsHome = isOwnTeam(sm.homeTeam);
         const isAngelsAway = isOwnTeam(sm.awayTeam);
 
-        const opponent = isAngelsHome ? sm.awayTeam : (isAngelsAway ? sm.homeTeam : `${sm.homeTeam} vs ${sm.awayTeam}`);
+        // Mecze innych drużyn są w terminarzu ligi; do wyników i wydarzeń trafiają tylko nasze
+        if (!isAngelsHome && !isAngelsAway) return;
+
+        const opponent = isAngelsHome ? sm.awayTeam : sm.homeTeam;
         const isHome = isAngelsHome;
         const ourSets = isAngelsHome ? sm.homeSetsWon : sm.awaySetsWon;
         const oppSets = isAngelsHome ? sm.awaySetsWon : sm.homeSetsWon;
 
         const matchDate = sm.date || date || new Date().toISOString();
-        let existing = db.matches.find(m => 
-          m.opponent.toLowerCase().includes(opponent.toLowerCase()) || 
-          opponent.toLowerCase().includes(m.opponent.toLowerCase()) ||
-          m.notes?.includes(sm.matchNumber.toString())
-        );
+        const existing = findScheduledMatch(db.matches, {
+          matchNumber: sm.matchNumber,
+          opponent,
+          date: sm.date
+        });
 
         if (existing) {
           if (ourSets !== undefined && oppSets !== undefined) {
@@ -154,15 +154,15 @@ export async function POST(request: Request) {
             existing.opponentSetsWon = oppSets;
           }
           if (sm.url) {
-            existing.notes = `Mecz ligowy LALS (Runda ${sm.round}, Nr ${sm.matchNumber}). Raport: ${sm.url}`;
+            existing.notes = `Mecz ligowy ${league} (Runda ${sm.round}, Nr ${sm.matchNumber}). Raport: ${sm.url}`;
           }
           updatedCount++;
-        } else if (isAngelsHome || isAngelsAway || autoCreateMatch) {
+        } else {
           const newMatch: MatchResult = {
             id: `mat_lals_${sm.matchNumber || Date.now()}`,
             opponent,
             date: matchDate,
-            location: isHome ? 'Hala Luboń (Domowa)' : 'Wyjazd',
+            location: isHome ? 'Hala domowa' : 'Wyjazd',
             isHome,
             matchType: 'Mecz ligowy',
             sets: (ourSets !== undefined && oppSets !== undefined) ? [
@@ -170,7 +170,7 @@ export async function POST(request: Request) {
             ] : [],
             teamSetsWon: ourSets ?? 0,
             opponentSetsWon: oppSets ?? 0,
-            notes: `Mecz ligowy LALS (Runda ${sm.round}, Nr ${sm.matchNumber}). Protokół: ${sm.url}`,
+            notes: `Mecz ligowy ${league} (Runda ${sm.round}, Nr ${sm.matchNumber}). Protokół: ${sm.url}`,
             coachComments: `Zaimportowano terminarz z VolleyStation (Runda ${sm.round}).`,
             leaguePhaseId: leaguePhaseId || db.activeLeaguePhaseId || 'faza_1',
             leaguePhaseName: leaguePhaseName || undefined,
@@ -182,7 +182,7 @@ export async function POST(request: Request) {
           createdCount++;
         }
 
-        if (!sm.isFinished && (isAngelsHome || isAngelsAway)) {
+        if (!sm.isFinished) {
           if (!db.events) db.events = [];
           const eventExists = db.events.find(e => 
             e.type === 'MECZ' && 
@@ -192,11 +192,11 @@ export async function POST(request: Request) {
           if (!eventExists) {
             db.events.push({
               id: `evt_lals_${sm.matchNumber || Date.now()}`,
-              title: `Mecz ligowy LALS vs ${opponent}`,
+              title: `Mecz ligowy ${league} vs ${opponent}`,
               type: 'MECZ',
               status: 'ANKIETA',
               date: matchDate,
-              location: isHome ? 'Hala Luboń (Domowa)' : 'Wyjazd',
+              location: isHome ? 'Hala domowa' : 'Wyjazd',
               opponent,
               description: `Runda ${sm.round}, Nr ${sm.matchNumber}. Godzina ${sm.timeStr || '18:00'}. Raport VolleyStation: ${sm.url}`,
               attendees: [],
@@ -209,19 +209,12 @@ export async function POST(request: Request) {
         }
       });
 
-      if (!db.announcements) db.announcements = [];
-      db.announcements.unshift({
-        id: `ann_sched_${Date.now()}`,
-        title: `📅 Zaktualizowano terminarz ligi LALS`,
+      publishAnnouncement(db, user, 'ann_sched', {
+        title: `📅 Zaktualizowano terminarz: ${league}`,
         content: `Zaimportowano terminarz z VolleyStation (${scheduleMatches.length} spotkań). Sprawdź daty i rywali w rozgrywkach.`,
         priority: 'NORMALNY',
         category: 'MECZ',
-        link: '/rozgrywki?tab=liga',
-        createdById: user.id,
-        createdByName: user.name,
-        createdByRole: user.role,
-        createdAt: new Date().toISOString(),
-        readBy: [{ userId: user.id, userName: user.name, readAt: new Date().toISOString() }]
+        link: '/rozgrywki?tab=liga'
       });
 
       await writeDatabaseAsync(db);
@@ -253,9 +246,20 @@ export async function POST(request: Request) {
         newReport.matchTitle = matchTitle.trim();
       }
 
+      // Ponowny import tego samego protokołu zachowuje jego ID, żeby powiązanie z meczem nie wskazywało donikąd
+      const existingIdx = db.leagueReports.findIndex(r =>
+        r.matchTitle.toLowerCase() === newReport.matchTitle.toLowerCase() ||
+        (r.homeTeam.teamName === newReport.homeTeam.teamName && r.awayTeam.teamName === newReport.awayTeam.teamName)
+      );
+      if (existingIdx >= 0) {
+        newReport.id = db.leagueReports[existingIdx].id;
+        newReport.matchId = db.leagueReports[existingIdx].matchId;
+      }
+
       const homeTeam = newReport.homeTeam;
       const awayTeam = newReport.awayTeam;
       const isOurTeamHome = isOwnTeam(homeTeam.teamName);
+      const isOurMatch = isOurTeamHome || isOwnTeam(awayTeam.teamName);
       const opponentTeam = isOurTeamHome ? awayTeam : homeTeam;
 
       const ourSetsWon = isOurTeamHome ? (newReport.homeSetsWon ?? 0) : (newReport.awaySetsWon ?? 0);
@@ -271,7 +275,8 @@ export async function POST(request: Request) {
         ? `${newReport.mvp.name} (${newReport.mvp.teamName || 'MVP'})` 
         : undefined;
 
-      if (autoCreateMatch || linkedMatchId) {
+      // Protokół meczu innych drużyn zapisujemy, ale nie tworzy on wyniku w naszych meczach
+      if (linkedMatchId || (autoCreateMatch && isOurMatch)) {
         if (linkedMatchId) {
           const targetMatch = db.matches.find(m => m.id === linkedMatchId);
           if (targetMatch) {
@@ -283,10 +288,8 @@ export async function POST(request: Request) {
             newReport.matchId = targetMatch.id;
           }
         } else {
-          let targetMatch = db.matches.find(m => 
-            m.opponent.toLowerCase().includes(opponentTeam.teamName.toLowerCase()) || 
-            opponentTeam.teamName.toLowerCase().includes(m.opponent.toLowerCase())
-          );
+          let targetMatch =
+            db.matches.find(m => m.id === newReport.matchId) || findMatchForReport(db.matches, opponentTeam.teamName);
 
           if (!targetMatch) {
             const newMatchId = `mat_${Date.now()}_${Math.floor(Math.random() * 1000)}`;
@@ -294,7 +297,7 @@ export async function POST(request: Request) {
               id: newMatchId,
               opponent: opponentTeam.teamName,
               date: newReport.date,
-              location: isOurTeamHome ? 'Hala Luboń (Domowa)' : 'Hala Wyjazdowa',
+              location: isOurTeamHome ? 'Hala domowa' : 'Hala Wyjazdowa',
               isHome: isOurTeamHome,
               matchType: 'Mecz ligowy',
               sets: setsForMatch,
@@ -322,34 +325,21 @@ export async function POST(request: Request) {
         }
       }
 
-      const existingIdx = db.leagueReports.findIndex(r => 
-        r.matchTitle.toLowerCase() === newReport.matchTitle.toLowerCase() ||
-        (r.homeTeam.teamName === newReport.homeTeam.teamName && r.awayTeam.teamName === newReport.awayTeam.teamName)
-      );
-
       if (existingIdx >= 0) {
-        db.leagueReports[existingIdx] = { ...newReport, id: db.leagueReports[existingIdx].id };
-        savedReports.push(db.leagueReports[existingIdx]);
+        db.leagueReports[existingIdx] = newReport;
       } else {
         db.leagueReports.unshift(newReport);
-        savedReports.push(newReport);
       }
+      savedReports.push(newReport);
     });
 
-    if (!db.announcements) db.announcements = [];
     const reportTitles = savedReports.map(r => r.matchTitle).slice(0, 2).join(', ');
-    db.announcements.unshift({
-      id: `ann_rep_${Date.now()}`,
-      title: `📊 Oficjalne statystyki meczu LALS`,
+    publishAnnouncement(db, user, 'ann_rep', {
+      title: `📊 Oficjalne statystyki meczu: ${league}`,
       content: `Zaimportowano raport: ${reportTitles}. Dostępne są szczegółowe statystyki: punkty, ataki, bloki, asy i MVP!`,
       priority: 'WAZNY',
       category: 'MECZ',
-      link: '/rozgrywki?tab=liga',
-      createdById: user.id,
-      createdByName: user.name,
-      createdByRole: user.role,
-      createdAt: new Date().toISOString(),
-      readBy: [{ userId: user.id, userName: user.name, readAt: new Date().toISOString() }]
+      link: '/rozgrywki?tab=liga'
     });
 
     await writeDatabaseAsync(db);
@@ -369,10 +359,8 @@ export async function POST(request: Request) {
 
 export async function PATCH(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     const canManage = hasPermission(user, 'canManageMatches');
@@ -423,10 +411,8 @@ export async function PATCH(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     const canManage = hasPermission(user, 'canManageMatches');

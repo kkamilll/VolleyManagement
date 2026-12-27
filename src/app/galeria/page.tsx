@@ -18,9 +18,11 @@ import {
   Upload,
   Layers
 } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 import { LeaguePhoto, MatchResult, EventItem } from '@/lib/types';
 import { getOwnTeamName } from '@/lib/own-team';
 import { safeUrl } from '@/lib/safe-url';
+import { compressImageFile, fileTitle } from '@/lib/image';
 
 function GaleriaContent() {
   const { user } = useAuth();
@@ -106,55 +108,12 @@ function GaleriaContent() {
     setProcessingPhotos(true);
     setProcessingCount(files.length);
 
-    const readFileAsCompressedBase64 = (file: File): Promise<string> => {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const MAX_WIDTH = 1920;
-            const MAX_HEIGHT = 1920;
-            let width = img.width;
-            let height = img.height;
-
-            if (width > height) {
-              if (width > MAX_WIDTH) {
-                height = Math.round((height * MAX_WIDTH) / width);
-                width = MAX_WIDTH;
-              }
-            } else {
-              if (height > MAX_HEIGHT) {
-                width = Math.round((width * MAX_HEIGHT) / height);
-                height = MAX_HEIGHT;
-              }
-            }
-
-            canvas.width = width;
-            canvas.height = height;
-            const ctx = canvas.getContext('2d');
-            if (ctx) {
-              ctx.drawImage(img, 0, 0, width, height);
-              const compressed = canvas.toDataURL('image/jpeg', 0.82);
-              resolve(compressed);
-            } else {
-              resolve(e.target?.result as string);
-            }
-          };
-          img.onerror = () => resolve(e.target?.result as string);
-          img.src = e.target?.result as string;
-        };
-        reader.readAsDataURL(file);
-      });
-    };
-
     try {
       const fileArray = Array.from(files);
       const newItems: { url: string; caption?: string }[] = [];
       for (const f of fileArray) {
         if (f.type.startsWith('image/')) {
-          const b64 = await readFileAsCompressedBase64(f);
-          newItems.push({ url: b64, caption: f.name.replace(/\.[^.]+$/, '') });
+          newItems.push({ url: await compressImageFile(f, 1920), caption: fileTitle(f.name) });
         }
       }
       setPhotoSeriesList(prev => [...prev, ...newItems]);
@@ -290,18 +249,7 @@ function GaleriaContent() {
 
   return (
     <div className="w-full min-h-screen text-slate-800 pb-28 pt-5 sm:pt-8 px-3 sm:px-6 lg:px-10 xl:px-12 max-w-[2000px] mx-auto space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <span className="p-2.5 rounded-xl bg-sky-600 text-white border border-sky-600 shadow-sm">
-              <Camera className="w-5 h-5" />
-            </span>
-            <h1 className="text-xl sm:text-2xl font-black tracking-wide uppercase font-athletic text-slate-900">
-              Galeria Zdjęć & Fotorelacje
-            </h1>
-          </div>
-        </div>
-
+      <PageHeader section="gallery">
         {canManage && (
           <button
             onClick={() => setShowAddModal(true)}
@@ -311,14 +259,14 @@ function GaleriaContent() {
             <span>Dodaj Album / Zdjęcia</span>
           </button>
         )}
-      </div>
+      </PageHeader>
 
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
         <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs flex-1">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
             {[
               { id: 'ALL', label: 'Wszystkie', count: photos.length },
-              { id: 'MECZ', label: 'Liga LALS', count: photos.filter((p) => p.category === 'MECZ').length },
+              { id: 'MECZ', label: 'Liga', count: photos.filter((p) => p.category === 'MECZ').length },
               { id: 'SPARING', label: 'Sparingi', count: photos.filter((p) => p.category === 'SPARING').length },
               { id: 'TURNIEJ', label: 'Turnieje', count: photos.filter((p) => p.category === 'TURNIEJ').length },
               { id: 'INNE', label: 'Klub / Inne', count: photos.filter((p) => p.category === 'INNE').length }
@@ -409,7 +357,7 @@ function GaleriaContent() {
                 <div className="absolute top-2 left-2 flex flex-col gap-1 items-start max-w-[calc(100%-3rem)]">
                   <span className="px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-black/75 backdrop-blur-md text-amber-300 border border-white/20">
                     {photo.category === 'MECZ'
-                      ? 'Liga LALS'
+                      ? 'Liga'
                       : photo.category === 'SPARING'
                       ? 'Sparing'
                       : photo.category === 'TURNIEJ'
@@ -589,7 +537,7 @@ function GaleriaContent() {
                   <label className="block text-xs font-bold text-slate-700 mb-1.5">Kategoria wydarzenia *</label>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                     {[
-                      { id: 'MECZ', label: 'Mecz LALS' },
+                      { id: 'MECZ', label: 'Mecz ligowy' },
                       { id: 'SPARING', label: 'Sparing' },
                       { id: 'TURNIEJ', label: 'Turniej' },
                       { id: 'INNE', label: 'Klub / Inne' }

@@ -6,7 +6,6 @@ import { useAuth } from '@/context/AuthContext';
 import { useClub } from '@/context/ClubContext';
 import { useSeasonArchive } from '@/lib/season-archive-context';
 import { 
-  Users, 
   Phone, 
   Edit2, 
   Volleyball,
@@ -27,6 +26,7 @@ import {
   UserPlus,
   FileText
 } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 import { User, Role, PlayerPosition, PlayerStats } from '@/lib/types';
 
 export default function TeamPage() {
@@ -190,7 +190,7 @@ export default function TeamPage() {
       blockPoints: user.stats?.blockPoints ?? 0,
       acePoints: user.stats?.acePoints ?? 0,
       mvpCount: user.stats?.mvpCount ?? 0,
-      attendanceRate: user.stats?.attendanceRate ?? 90,
+      attendanceRate: user.stats?.attendanceRate ?? 0,
       coachNotes: user.stats?.coachNotes ?? ''
     });
   };
@@ -309,21 +309,7 @@ export default function TeamPage() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-8 pb-24 md:pb-16 space-y-6 sm:space-y-8">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-2xl bg-sky-600 border border-sky-600 flex items-center justify-center text-white shrink-0 shadow-sm">
-            <Users className="w-5 h-5" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black text-slate-900 uppercase tracking-tight font-athletic">
-              Kadra <span className="text-amber-600">Drużyny</span>
-            </h1>
-            <p className="text-xs text-slate-500 font-medium">
-              {club?.name || 'Angels ZTP'} • {club?.leagueName || 'Sezon LALS 2026/2027'}
-            </p>
-          </div>
-        </div>
-
+      <PageHeader section="team">
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href="/raport-sezonu?tab=player"
@@ -357,6 +343,7 @@ export default function TeamPage() {
               title="Skopiuj kod zaproszenia i wyślij nowym zawodnikom do rejestracji"
             >
               <KeyRound className="w-3.5 h-3.5 text-white shrink-0" />
+              <span>Kod zaproszenia:</span>
               <span className="font-mono font-black tracking-wider">{club.inviteCode}</span>
               {copiedInvite ? (
                 <span className="inline-flex items-center gap-1 text-emerald-400 font-black">
@@ -375,7 +362,7 @@ export default function TeamPage() {
             Sztab: <strong className="text-amber-600 font-mono text-sm ml-1">{staff.length}</strong>
           </span>
         </div>
-      </div>
+      </PageHeader>
 
       <div>
         <h2 className="text-sm font-black text-slate-900 mb-3 uppercase tracking-wider flex items-center gap-2">
@@ -610,7 +597,7 @@ export default function TeamPage() {
                     <div className="text-center">
                       <div className="text-[10px] text-slate-500 font-bold uppercase">Obecność</div>
                       <div className="font-mono font-black text-emerald-700 text-base">
-                        {stats.attendanceRate ? `${stats.attendanceRate}%` : '90%'}
+                        {stats.attendanceRate ? `${stats.attendanceRate}%` : '—'}
                       </div>
                     </div>
                   </div>
@@ -793,7 +780,7 @@ export default function TeamPage() {
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
                     <div className="text-[10px] font-bold text-slate-500 uppercase">Frekwencja</div>
                     <div className="text-2xl font-black font-mono text-emerald-700 mt-1">
-                      {profileUser.stats?.attendanceRate ? `${profileUser.stats.attendanceRate}%` : '90%'}
+                      {profileUser.stats?.attendanceRate ? `${profileUser.stats.attendanceRate}%` : '—'}
                     </div>
                     <span className="text-[10px] text-slate-400">treningi & mecze</span>
                   </div>
@@ -935,7 +922,7 @@ export default function TeamPage() {
                     <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Frekwencja (%)</label>
                     <input
                       type="number"
-                      value={statsForm.attendanceRate || 90}
+                      value={statsForm.attendanceRate || 0}
                       onChange={e => setStatsForm({ ...statsForm, attendanceRate: Number(e.target.value) })}
                       className="w-full bg-slate-50 border border-slate-200 rounded-xl p-2 text-slate-900 text-xs font-mono focus:bg-white"
                     />

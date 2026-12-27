@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
-import { getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
+import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser } from '@/lib/auth';
+import { rejectInArchiveMode } from '@/lib/api';
 import { AttendanceStatus } from '@/lib/types';
 
 export async function POST(
@@ -8,10 +9,8 @@ export async function POST(
   { params }: { params: { id: string } }
 ) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Głosowanie w zarchiwizowanym sezonie jest zablokowane.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request, 'Głosowanie w zarchiwizowanym sezonie jest zablokowane.');
+    if (archived) return archived;
 
     const user = await getServerUser();
     if (!user) {

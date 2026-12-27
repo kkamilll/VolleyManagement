@@ -34,6 +34,7 @@ import {
   ArrowRight,
   FileText
 } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 import {
   EventItem,
   User,
@@ -48,6 +49,7 @@ import { TeamCrestBadge } from '@/lib/team-crests';
 import { getGoogleMapsUrl } from '@/lib/maps';
 import { isOwnTeam, getOwnTeamName } from '@/lib/own-team';
 import { safeUrl } from '@/lib/safe-url';
+import { canManageEvents } from '@/lib/permissions';
 
 function EventsAttendanceContent() {
   const searchParams = useSearchParams();
@@ -163,9 +165,14 @@ function EventsAttendanceContent() {
 
   const { isArchiveMode } = useSeasonArchive();
   const canManage = Boolean(
-    !isArchiveMode && user && (user.role === 'TRENER' || user.role === 'KIEROWNIK' || user.isCaptain)
+    !isArchiveMode && canManageEvents(user)
   );
-  const isCoach = user?.role === 'TRENER' || user?.role === 'KIEROWNIK';
+
+  // Skrót z pulpitu: /events?action=new od razu otwiera formularz
+  const queryAction = searchParams.get('action');
+  useEffect(() => {
+    if (queryAction === 'new' && canManage) setShowCreateModal(true);
+  }, [queryAction, canManage]);
 
   const getPositionBadgeStyle = (position?: string) => {
     if (!position) return 'bg-slate-100 text-slate-600 border-slate-200';
@@ -589,7 +596,7 @@ function EventsAttendanceContent() {
         await fetchData();
       } else {
         const err = await res.json();
-        alert(err.error || 'Błąd tworzenia jednostki');
+        alert(err.error || 'Błąd tworzenia wydarzenia');
       }
     } catch (err) {
       console.error(err);
@@ -658,7 +665,7 @@ function EventsAttendanceContent() {
         await fetchData();
       } else {
         const err = await res.json();
-        alert(err.error || 'Błąd aktualizacji jednostki');
+        alert(err.error || 'Błąd aktualizacji wydarzenia');
       }
     } catch (e) {
       console.error(e);
@@ -782,28 +789,7 @@ function EventsAttendanceContent() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-8 pb-28 md:pb-16 space-y-6 sm:space-y-8">
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-sky-600 border border-sky-600 flex items-center justify-center text-white shrink-0 shadow-sm">
-              <Calendar className="w-5 h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg sm:text-2xl font-black text-slate-900 uppercase tracking-tight font-athletic leading-tight">
-                  <span className="sm:hidden">Terminarz</span>
-                  <span className="hidden sm:inline">Terminarz &amp; Frekwencja</span>
-                </h1>
-                {isCoach && (
-                  <span className="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 shrink-0">
-                    Trener
-                  </span>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
+      <PageHeader section="events">
         <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto shrink-0">
           <div className="grid grid-cols-2 sm:flex items-center h-10 bg-slate-100 border border-slate-200 rounded-xl p-1 shadow-2xs flex-1 sm:flex-initial gap-1">
             <button
@@ -840,11 +826,11 @@ function EventsAttendanceContent() {
             >
               <Plus className="w-4 h-4 stroke-[3] text-white shrink-0" />
               <span className="sm:hidden">Dodaj</span>
-              <span className="hidden sm:inline">Nowa Jednostka</span>
+              <span className="hidden sm:inline">Dodaj wydarzenie</span>
             </button>
           )}
         </div>
-      </div>
+      </PageHeader>
 
       <div className="space-y-6">
 
@@ -853,7 +839,7 @@ function EventsAttendanceContent() {
               <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
                 {[
                   { id: 'ALL', label: 'Wszystkie', Icon: Calendar },
-                  { id: 'MECZ_LALS', label: 'Mecze LALS', Icon: Trophy },
+                  { id: 'MECZ_LALS', label: 'Mecze ligowe', Icon: Trophy },
                   { id: 'TRENING', label: 'Treningi', Icon: Volleyball },
                   { id: 'SPARING', label: 'Sparingi', Icon: Swords },
                   { id: 'TURNIEJ', label: 'Turnieje', Icon: Crown }
@@ -921,7 +907,7 @@ function EventsAttendanceContent() {
                   type="text"
                   value={searchQuery}
                   onChange={e => setSearchQuery(e.target.value)}
-                  placeholder="Szukaj jednostki..."
+                  placeholder="Szukaj wydarzenia..."
                   className="w-full h-9 pl-9 pr-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:border-amber-500 focus:bg-white"
                 />
               </div>
@@ -1085,8 +1071,8 @@ function EventsAttendanceContent() {
                     </h3>
                     <p className="text-xs text-slate-500">
                       {selectedDayEvents.length === 0
-                        ? 'Brak zaplanowanych jednostek w tym terminie.'
-                        : `Znaleziono jednostek: ${selectedDayEvents.length}`}
+                        ? 'Brak zaplanowanych wydarzeń w tym terminie.'
+                        : `Znaleziono wydarzeń: ${selectedDayEvents.length}`}
                     </p>
                   </div>
                   {canManage && (
@@ -1106,7 +1092,7 @@ function EventsAttendanceContent() {
 
                 {selectedDayEvents.length === 0 ? (
                   <div className="py-8 text-center space-y-2">
-                    <p className="text-sm text-slate-500">W tym dniu drużyna ma wolne od oficjalnych jednostek.</p>
+                    <p className="text-sm text-slate-500">W tym dniu drużyna ma wolne od oficjalnych wydarzeń.</p>
                   </div>
                 ) : (
                   <div className="space-y-4">
@@ -1156,7 +1142,7 @@ function EventsAttendanceContent() {
                                 <Link
                                   href={`/trening?eventId=${event.id}`}
                                   className="group inline-flex items-center gap-1.5"
-                                  title="Otwórz konspekt i ćwiczenia treningu"
+                                  title="Otwórz plan i ćwiczenia treningu"
                                 >
                                   <h4 className="text-base font-black text-slate-900 group-hover:text-emerald-700 transition flex items-center gap-1.5 underline decoration-emerald-400">
                                     <Volleyball className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -1182,10 +1168,10 @@ function EventsAttendanceContent() {
                                 <Link
                                   href={`/trening?eventId=${event.id}`}
                                   className="h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-xs transition whitespace-nowrap"
-                                  title="Otwórz konspekt i ćwiczenia treningu"
+                                  title="Otwórz plan i ćwiczenia treningu"
                                 >
                                   <Volleyball className="w-3.5 h-3.5 shrink-0" />
-                                  <span>Rozpiska treningu &rarr;</span>
+                                  <span>Plan treningu &rarr;</span>
                                 </Link>
                               ) : (
                                 <>
@@ -1328,8 +1314,8 @@ function EventsAttendanceContent() {
               ) : filteredEvents.length === 0 ? (
                 <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center space-y-3 shadow-sm text-slate-800">
                   <Calendar className="w-10 h-10 text-slate-400 mx-auto" />
-                  <h3 className="text-base font-bold text-slate-800">Brak jednostek w wybranym filtrze</h3>
-                  <p className="text-xs text-slate-500">Zmień filtry powyżej lub dodaj nową jednostkę treningową.</p>
+                  <h3 className="text-base font-bold text-slate-800">Brak wydarzeń w wybranym filtrze</h3>
+                  <p className="text-xs text-slate-500">Zmień filtry powyżej lub dodaj nowy trening.</p>
                 </div>
               ) : (
                 <div className="space-y-4">
@@ -1537,7 +1523,7 @@ function EventsAttendanceContent() {
                               href={`/trening?eventId=${event.id}`}
                               onClick={e => e.stopPropagation()}
                               className="group/tlink inline-flex items-start sm:items-center gap-1.5 min-w-0 max-w-full"
-                              title="Kliknij, aby otworzyć konspekt ćwiczeń tego treningu"
+                              title="Kliknij, aby otworzyć plan tego treningu"
                             >
                               <h3 className="text-sm sm:text-lg font-black text-slate-900 group-hover/tlink:text-emerald-700 transition leading-snug line-clamp-2 sm:truncate underline decoration-emerald-400 decoration-2 underline-offset-2 flex items-start sm:items-center gap-1.5">
                                 <Volleyball className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5 sm:mt-0" />
@@ -1614,10 +1600,10 @@ function EventsAttendanceContent() {
                             href={`/trening?eventId=${event.id}`}
                             onClick={e => e.stopPropagation()}
                             className="flex-1 sm:flex-none sm:w-[122px] h-10 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 shadow-xs hover:shadow transition shrink-0 cursor-pointer active:scale-95 whitespace-nowrap"
-                            title="Otwórz konspekt i ćwiczenia treningu"
+                            title="Otwórz plan i ćwiczenia treningu"
                           >
                             <Volleyball className="w-4 h-4 shrink-0" />
-                            <span>Rozpiska</span>
+                            <span>Plan</span>
                           </Link>
                         ) : null}
 
@@ -1668,11 +1654,9 @@ function EventsAttendanceContent() {
                               type="button"
                               onClick={() => setExpandedEventId(isExpanded ? null : event.id)}
                               className="flex-1 sm:flex-none sm:w-[124px] h-10 px-2.5 sm:px-3 rounded-xl text-xs sm:text-sm font-bold bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-900 flex items-center justify-center gap-1.5 transition shadow-2xs shrink-0 cursor-pointer active:scale-95 whitespace-nowrap"
-                              title="Kliknij, aby oddać głos w ankiecie obecności"
+                              title="Kliknij, aby zgłosić obecność"
                             >
-                              <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                              <span className="sm:hidden">Głosuj</span>
-                              <span className="hidden sm:inline">Oddaj głos</span>
+                              <span>Będziesz?</span>
                             </button>
                           )
                         )}
@@ -1683,7 +1667,7 @@ function EventsAttendanceContent() {
                               type="button"
                               onClick={() => openEditModal(event)}
                               className="w-10 h-10 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-600 hover:text-slate-900 border border-slate-200 transition shadow-2xs flex items-center justify-center shrink-0 cursor-pointer active:scale-95"
-                              title="Edytuj jednostkę"
+                              title="Edytuj wydarzenie"
                             >
                               <Edit3 className="w-4 h-4" />
                             </button>
@@ -1706,7 +1690,7 @@ function EventsAttendanceContent() {
                         {canManage && (
                           <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-slate-200">
                             <div className="text-xs text-slate-500">
-                              <span className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Zarządzanie Jednostką:</span>
+                              <span className="font-bold text-slate-900 uppercase tracking-wider text-[11px]">Zarządzanie wydarzeniem:</span>
                             </div>
                             <div className="flex flex-wrap items-center gap-2">
                               <button
@@ -1720,7 +1704,7 @@ function EventsAttendanceContent() {
                               <button
                                 onClick={() => handleDeleteEvent(event.id, event.title)}
                                 className="p-2 rounded-xl bg-slate-50 hover:bg-rose-50 text-slate-500 hover:text-rose-600 border border-slate-200 transition shadow-sm"
-                                title="Usuń jednostkę"
+                                title="Usuń wydarzenie"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </button>
@@ -1736,13 +1720,10 @@ function EventsAttendanceContent() {
                               </div>
                               <div>
                                 <h4 className="text-xs font-black uppercase text-emerald-950 tracking-wider flex items-center gap-2">
-                                  <span>Konspekt Ćwiczeń</span>
-                                  <span className="px-2 py-0.2 rounded text-[9px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
-                                    Rozpiska
-                                  </span>
+                                  <span>Plan treningu</span>
                                 </h4>
                                 <p className="text-xs text-slate-600 mt-0.5">
-                                  Zobacz rozpisane ćwiczenia, rysunki na boisku, materiały PDF i wideo oraz cele tej jednostki.
+                                  Zobacz rozpisane ćwiczenia, rysunki na boisku, materiały PDF i wideo oraz cele tego wydarzenia.
                                 </p>
                               </div>
                             </div>
@@ -1750,7 +1731,7 @@ function EventsAttendanceContent() {
                               href={`/trening?eventId=${event.id}`}
                               className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm hover:shadow transition shrink-0"
                             >
-                              <span>Otwórz konspekt treningu</span>
+                              <span>Otwórz plan treningu</span>
                               <ArrowRight className="w-4 h-4" />
                             </Link>
                           </div>
@@ -2018,7 +1999,7 @@ function EventsAttendanceContent() {
                                     <span className="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[9px] font-mono font-bold uppercase">Archiwum</span>
                                   </div>
                                   <div className="text-[11px] text-slate-500">
-                                    Termin jednostki minął — ankieta została zamknięta. Poniższa lista obecności oraz statystyki są wyłącznie do wglądu.
+                                    Termin wydarzenia minął — ankieta została zamknięta. Poniższa lista obecności oraz statystyki są wyłącznie do wglądu.
                                   </div>
                                 </div>
                               </div>
@@ -2036,7 +2017,7 @@ function EventsAttendanceContent() {
                                 </div>
                               ) : (
                                 <span className="text-[11px] text-slate-400 italic px-3 py-1 rounded-lg bg-slate-200/60 shrink-0">
-                                  Brak głosu przed jednostką
+                                  Brak głosu przed wydarzeniem
                                 </span>
                               )}
                             </div>
@@ -2045,7 +2026,7 @@ function EventsAttendanceContent() {
                               {isEventPast && canManage && (
                                 <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs font-bold flex items-center gap-2">
                                   <Shield className="w-4 h-4 text-amber-600 shrink-0" />
-                                  <span>Termin jednostki minął (zawodnicy nie mogą już edytować głosów). Jako Trener/Sztab masz uprawnienia do korekty frekwencji.</span>
+                                  <span>Termin wydarzenia minął (zawodnicy nie mogą już edytować głosów). Jako Trener/Sztab masz uprawnienia do korekty frekwencji.</span>
                                 </div>
                               )}
                               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2488,7 +2469,7 @@ function EventsAttendanceContent() {
                                 return (
                                   <div className="space-y-2 pt-1 pb-2">
                                     <div className="text-[10px] font-black uppercase tracking-wider text-amber-800 flex items-center justify-between">
-                                      <span>Zapisane Zrzuty Taktyczne do tej Jednostki ({linkedTactics.length}):</span>
+                                      <span>Zapisane Zrzuty Taktyczne do tego wydarzenia ({linkedTactics.length}):</span>
                                       <Link
                                         href={`/taktyka?eventId=${event.id}&type=${isLeagueMatch ? 'MECZ_LIGOWY' : event.type}`}
                                         className="text-[11px] text-sky-600 hover:underline font-bold flex items-center gap-1"
@@ -2605,11 +2586,11 @@ function EventsAttendanceContent() {
                                             <Volleyball className="w-4 h-4" />
                                           </div>
                                           <span className="text-xs font-black uppercase tracking-wider text-sky-800">
-                                            Rozpiska Treningowa & Ćwiczenia
+                                            Plan treningu i ćwiczenia
                                           </span>
                                         </div>
                                         <p className="text-[11px] text-slate-500">
-                                          Rysunki ćwiczeń na boisku, grafiki, wideo, cele jednostki i wnioski trenera.
+                                          Rysunki ćwiczeń na boisku, grafiki, wideo, cele wydarzenia i wnioski trenera.
                                         </p>
                                       </div>
                                       <ArrowRight className="w-5 h-5 text-sky-600 group-hover:translate-x-1 transition-transform shrink-0 ml-2" />
@@ -2717,7 +2698,7 @@ function EventsAttendanceContent() {
             <div className="bg-white border border-slate-200 rounded-2xl p-4 flex flex-col md:flex-row items-center justify-between gap-3 shadow-sm text-slate-800">
               <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500">
                 <span>
-                  Wyświetlanie <strong className="text-slate-900">{(eventsPage - 1) * eventsPerPage + 1}–{Math.min(eventsPage * eventsPerPage, filteredEvents.length)}</strong> z <strong className="text-slate-900">{filteredEvents.length}</strong> jednostek
+                  Wyświetlanie <strong className="text-slate-900">{(eventsPage - 1) * eventsPerPage + 1}–{Math.min(eventsPage * eventsPerPage, filteredEvents.length)}</strong> z <strong className="text-slate-900">{filteredEvents.length}</strong> wydarzeń
                 </span>
                 <div className="flex items-center gap-1 pl-2 border-l border-slate-200">
                   <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mr-1">Na stronę:</span>
@@ -2788,7 +2769,7 @@ function EventsAttendanceContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
               <h3 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
                 <Plus className="w-5 h-5 text-sky-600" />
-                Zaplanuj Nową Jednostkę
+                Zaplanuj nowe wydarzenie
               </h3>
               <button
                 onClick={() => setShowCreateModal(false)}
@@ -2800,12 +2781,12 @@ function EventsAttendanceContent() {
 
             <form onSubmit={handleCreateEvent} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-600 font-bold mb-1">Typ jednostki</label>
+                <label className="block text-slate-600 font-bold mb-1">Typ wydarzenia</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { id: 'TRENING', label: '🏐 Trening' },
                     { id: 'SPARING', label: '⚔️ Sparing' },
-                    { id: 'MECZ', label: '🔵 Mecz LALS' },
+                    { id: 'MECZ', label: '🔵 Mecz ligowy' },
                     { id: 'TURNIEJ', label: '🏆 Turniej' }
                   ].map(t => (
                     <button
@@ -2826,7 +2807,7 @@ function EventsAttendanceContent() {
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-slate-600 font-bold">Tytuł jednostki</label>
+                  <label className="text-slate-600 font-bold">Tytuł wydarzenia</label>
                   {newEventType === 'TRENING' && (
                     <div className="flex gap-1">
                       {['Przyjęcie & blok', 'System 5-1', 'Motoryka'].map(preset => (
@@ -2975,7 +2956,7 @@ function EventsAttendanceContent() {
               </div>
 
               <div>
-                <label className="block text-slate-600 font-bold mb-1">Założenia / Opis jednostki</label>
+                <label className="block text-slate-600 font-bold mb-1">Założenia / Opis wydarzenia</label>
                 <textarea
                   rows={2}
                   placeholder="Cele treningowe, plan taktyczny lub wytyczne zbiórki..."
@@ -3012,7 +2993,7 @@ function EventsAttendanceContent() {
                   disabled={creating}
                   className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black shadow-sm"
                 >
-                  {creating ? 'Zapisywanie...' : 'Utwórz jednostkę'}
+                  {creating ? 'Zapisywanie...' : 'Utwórz wydarzenie'}
                 </button>
               </div>
             </form>
@@ -3026,7 +3007,7 @@ function EventsAttendanceContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
               <h3 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
                 <Edit3 className="w-5 h-5 text-sky-600" />
-                Edycja Jednostki
+                Edycja wydarzenia
               </h3>
               <button
                 onClick={() => setEditingEvent(null)}
@@ -3038,12 +3019,12 @@ function EventsAttendanceContent() {
 
             <form onSubmit={handleSaveEditEvent} className="space-y-4 text-xs">
               <div>
-                <label className="block text-slate-600 font-bold mb-1">Typ jednostki</label>
+                <label className="block text-slate-600 font-bold mb-1">Typ wydarzenia</label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
                     { id: 'TRENING', label: '🏐 Trening' },
                     { id: 'SPARING', label: '⚔️ Sparing' },
-                    { id: 'MECZ', label: '🔵 Mecz LALS' },
+                    { id: 'MECZ', label: '🔵 Mecz ligowy' },
                     { id: 'TURNIEJ', label: '🏆 Turniej' }
                   ].map(t => (
                     <button
@@ -3063,7 +3044,7 @@ function EventsAttendanceContent() {
               </div>
 
               <div>
-                <label className="block text-slate-600 font-bold mb-1">Tytuł jednostki</label>
+                <label className="block text-slate-600 font-bold mb-1">Tytuł wydarzenia</label>
                 <input
                   type="text"
                   required
@@ -3139,7 +3120,7 @@ function EventsAttendanceContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-slate-600 font-bold mb-1">Status jednostki</label>
+                  <label className="block text-slate-600 font-bold mb-1">Status wydarzenia</label>
                   <select
                     value={editStatus}
                     onChange={e => setEditStatus(e.target.value as EventStatus)}
@@ -3202,7 +3183,7 @@ function EventsAttendanceContent() {
               </div>
 
               <div>
-                <label className="block text-slate-600 font-bold mb-1">Założenia / Opis jednostki</label>
+                <label className="block text-slate-600 font-bold mb-1">Założenia / Opis wydarzenia</label>
                 <textarea
                   rows={2}
                   value={editDescription}

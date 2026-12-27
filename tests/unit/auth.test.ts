@@ -55,10 +55,14 @@ describe('authenticateSuperAdmin', () => {
 });
 
 describe('isPlatformSuperAdmin', () => {
-  it('recognises the super admin by flag, id or e-mail', () => {
-    expect(isPlatformSuperAdmin({ isSuperAdmin: true })).toBe(true);
+  it('recognises the super admin only by the reserved account id', () => {
     expect(isPlatformSuperAdmin({ id: SUPERADMIN_ID })).toBe(true);
-    expect(isPlatformSuperAdmin({ email: 'ROOT@test.local' })).toBe(true);
+  });
+
+  it('is not fooled by an e-mail or a flag stored in a club database', () => {
+    const impostor = { ...player, email: 'ROOT@test.local', isSuperAdmin: true };
+    expect(isPlatformSuperAdmin(impostor)).toBe(false);
+    expect(verifyToken(signToken(impostor))?.isSuperAdmin).toBe(false);
   });
 
   it('returns false for regular users and null', () => {

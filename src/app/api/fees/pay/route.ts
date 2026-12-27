@@ -1,14 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
+import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
+import { rejectInArchiveMode } from '@/lib/api';
 import { PaymentMethod } from '@/lib/types';
 
 export async function POST(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Rejestracja wpłat w zarchiwizowanym sezonie jest zablokowana.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request, 'Rejestracja wpłat w zarchiwizowanym sezonie jest zablokowana.');
+    if (archived) return archived;
 
     const user = await getServerUser();
     if (!user) {
@@ -47,7 +46,7 @@ export async function POST(request: Request) {
     let transactionId = '';
 
     if (paymentMethod === 'BLIK') {
-      if (!blikCode || blikCode.replace(/\s+/g, '').length !== 6) {
+      if (!/^\d{6}$/.test(String(blikCode ?? '').replace(/\s+/g, ''))) {
         return NextResponse.json({ error: 'Podaj poprawny 6-cyfrowy kod BLIK' }, { status: 400 });
       }
       transactionId = `BLK-${Math.floor(100000 + Math.random() * 900000)}`;
@@ -77,8 +76,12 @@ export async function POST(request: Request) {
     payment.baseAmount = originalFeeAmount;
     payment.amount = finalAmount;
     if (finalAmount > originalFeeAmount) {
-      payment.overpayment = finalAmount - originalFeeAmount;
+      payment.overpayment = Math.round((finalAmount - originalFeeAmount) * 100) / 100;
       payment.splitTarget = splitTarget || 'FUNDUSZ_DRUZYNY';
+    } else {
+      // Korekta wpłaty przez kierownika nie może zostawić starej nadpłaty w skarbcu
+      delete payment.overpayment;
+      delete payment.splitTarget;
     }
 
     payment.status = 'OPLACONE';

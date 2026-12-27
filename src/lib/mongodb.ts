@@ -49,15 +49,8 @@ async function connectMongo(): Promise<MongoClient | null> {
   }
 }
 
-export async function getMongoClient(): Promise<MongoClient | null> {
-  return connectMongo();
-}
-
 export async function getMongoDb(): Promise<Db | null> {
-  const client = await getMongoClient();
+  const client = await connectMongo();
   if (!client) return null;
   return client.db(dbName);
 }
-
-export default connectMongo;
-

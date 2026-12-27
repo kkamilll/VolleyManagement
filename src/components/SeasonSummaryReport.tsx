@@ -968,12 +968,12 @@ function SeasonSummaryReportInner() {
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] font-black uppercase text-slate-500">Treningi &amp; Konspekty</div>
+                  <div className="text-[10px] font-black uppercase text-slate-500">Plany treningów</div>
                   <div className="text-2xl font-black font-mono text-slate-950 mt-1">
                     {coachSummary.trainingsCompleted}
                   </div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
-                    {coachSummary.trainingPlansCount} rozpisanych konspektów
+                    Przygotowane plany: {coachSummary.trainingPlansCount}
                   </div>
                 </div>
 

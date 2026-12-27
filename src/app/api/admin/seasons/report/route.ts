@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { readDatabaseAsync } from '@/lib/db';
 import { getServerUser, getActiveClubIdFromCookies, isPlatformSuperAdmin } from '@/lib/auth';
 import { getClubByIdAsync, DEFAULT_CLUB_ID } from '@/lib/clubs';
+import { createOwnTeamMatcher } from '@/lib/own-team';
 
 export const dynamic = 'force-dynamic';
 
@@ -52,9 +53,8 @@ function computeSeasonMetrics(params: {
   const tournamentsCount = events.filter((e) => e.type === 'TURNIEJ').length;
   const upcomingEventsCount = events.filter((e) => new Date(e.date).getTime() >= now).length;
 
-  const standing = leagueTable.find(
-    (t) => t.teamName && clubName && t.teamName.toLowerCase().includes(clubName.toLowerCase())
-  );
+  const isOwnTeam = createOwnTeamMatcher({ name: clubName });
+  const standing = leagueTable.find((t) => isOwnTeam(t.teamName));
 
   const matchesPlayed = standing?.matchesPlayed ?? matches.length;
   const matchesWon = standing?.matchesWon ?? matches.filter((m) => (m.teamSetsWon || 0) > (m.opponentSetsWon || 0)).length;
@@ -257,8 +257,13 @@ function computeSeasonMetrics(params: {
   const totalFeesPending = payments
     .filter((p) => p.status === 'OCZEKUJE' || p.status === 'ZALEGLE')
     .reduce((acc: number, p: any) => acc + (Number(p.amount) || 0), 0);
-  const totalExpenses = treasury.reduce((acc: number, t: any) => acc + (Number(t.amount) || 0), 0);
-  const treasuryBalance = totalFeesCollected - totalExpenses;
+  // Księga zawiera zarówno wydatki, jak i przychody (brak typu = wydatek) — tak samo liczy /api/fees
+  const sumTreasury = (income: boolean) =>
+    treasury
+      .filter((t) => (t.type === 'INCOME') === income)
+      .reduce((acc: number, t) => acc + (Number(t.amount) || 0), 0);
+  const totalExpenses = sumTreasury(false);
+  const treasuryBalance = totalFeesCollected + sumTreasury(true) - totalExpenses;
 
   const coachUser = users.find((u) => u.role === 'TRENER') || users.find((u) => u.role === 'KIEROWNIK');
   const captainUser = users.find((u) => u.isCaptain) || users.find((u) => u.role === 'KIEROWNIK');
@@ -517,8 +522,8 @@ export async function GET(req: NextRequest) {
         isManager,
       },
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('Błąd generowania raportu sezonu:', error);
-    return NextResponse.json({ error: 'Błąd generowania raportu: ' + (error?.message || error) }, { status: 500 });
+    return NextResponse.json({ error: 'Błąd generowania raportu' }, { status: 500 });
   }
 }

@@ -22,13 +22,11 @@ describe('middleware: pages', () => {
     expect(res.headers.get('x-middleware-next')).toBe('1');
   });
 
-  it('keeps the portal public and sends logged-in users away from /login', () => {
-    expect(middleware(request('/portal')).headers.get('x-middleware-next')).toBe('1');
-    expect(middleware(request('/login')).headers.get('x-middleware-next')).toBe('1');
-
-    const res = middleware(request('/login', { cookie: SESSION }));
-    expect(res.status).toBe(307);
-    expect(res.headers.get('location')).toBe('http://localhost:3000/');
+  it('keeps portal, login and register reachable even with a (possibly stale) session cookie', () => {
+    for (const path of ['/portal', '/login', '/register']) {
+      expect(middleware(request(path)).headers.get('x-middleware-next')).toBe('1');
+      expect(middleware(request(path, { cookie: SESSION })).headers.get('x-middleware-next')).toBe('1');
+    }
   });
 
   it('does not touch static files', () => {
@@ -51,6 +49,13 @@ describe('middleware: API', () => {
   it('blocks cross-origin mutating requests (CSRF)', () => {
     const res = middleware(
       request('/api/auth/login', { method: 'POST', headers: { origin: 'https://evil.example.com' } })
+    );
+    expect(res.status).toBe(403);
+  });
+
+  it('does not let a file-like API path skip the checks', () => {
+    const res = middleware(
+      request('/api/events/x.png', { method: 'POST', cookie: SESSION, headers: { origin: 'https://evil.example.com' } })
     );
     expect(res.status).toBe(403);
   });

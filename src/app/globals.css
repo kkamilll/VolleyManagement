@@ -224,25 +224,6 @@ input[type="radio"] {
   z-index: 60 !important;
 }
 
-/* Kompaktowe menu górne dla ekranów 1280–1679 px: bez ikon i z mniejszymi odstępami */
-@media (min-width: 1280px) and (max-width: 1679px) {
-  .nav-compact > a,
-  .nav-compact > div > a,
-  .nav-compact > div > button {
-    padding-left: 0.5rem !important;
-    padding-right: 0.5rem !important;
-    font-size: 0.8125rem !important;
-  }
-  .nav-compact > a > svg:first-child,
-  .nav-compact > div > a > svg:first-child,
-  .nav-compact > div > button > svg:first-child {
-    display: none;
-  }
-  .nav-compact > :not([hidden]) ~ :not([hidden]) {
-    margin-left: 0.125rem !important;
-  }
-}
-
 :where(a, button, input, select, textarea, [role="button"], [tabindex]):focus-visible {
   outline: 2px solid #3d68f2;
   outline-offset: 2px;

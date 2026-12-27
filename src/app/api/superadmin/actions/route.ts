@@ -3,7 +3,8 @@ import bcrypt from 'bcryptjs';
 import { getServerUser, isPlatformSuperAdmin } from '@/lib/auth';
 import { listClubsAsync, getClubByIdAsync } from '@/lib/clubs';
 import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
-import { AnnouncementPriority, PlayerPosition, Role, User } from '@/lib/types';
+import { addMember, createUserId, isEmailTaken, resolvePosition } from '@/lib/members';
+import { AnnouncementPriority, Role, User } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
@@ -159,60 +160,31 @@ export async function POST(req: NextRequest) {
       }
 
       const normalizedEmail = String(email).trim().toLowerCase();
-      const allClubs = await listClubsAsync();
-      for (const c of allClubs) {
-        const cDb = await readDatabaseAsync(c.id);
-        if ((cDb.users || []).some((u) => u.email.toLowerCase() === normalizedEmail)) {
-          return NextResponse.json(
-            { error: 'Ten adres e-mail jest już przypisany do istniejącego konta w portalu.' },
-            { status: 400 }
-          );
-        }
+      if (await isEmailTaken(normalizedEmail)) {
+        return NextResponse.json(
+          { error: 'Ten adres e-mail jest już przypisany do istniejącego konta w portalu.' },
+          { status: 400 }
+        );
       }
 
       const assignedRole: Role = role === 'KIEROWNIK' || role === 'TRENER' ? role : 'ZAWODNIK';
-      const validPositions: PlayerPosition[] = [
-        'Przyjmujący',
-        'Atakujący',
-        'Rozgrywający',
-        'Środkowy',
-        'Libero',
-        'Sztab trenerski',
-        'Zarząd',
-      ];
-      const defaultPos: PlayerPosition =
-        assignedRole === 'KIEROWNIK' ? 'Zarząd' : assignedRole === 'TRENER' ? 'Sztab trenerski' : 'Przyjmujący';
-      const assignedPosition: PlayerPosition = validPositions.includes(position) ? position : defaultPos;
 
       const db = await readDatabaseAsync(club.id);
       const newUser: User = {
-        id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+        id: createUserId(),
         name: String(name).trim(),
         email: normalizedEmail,
         role: assignedRole,
         isCaptain: Boolean(isCaptain),
         number: number !== undefined && number !== '' ? Number(number) : undefined,
-        position: assignedPosition,
+        position: resolvePosition(position, assignedRole),
         phone: phone ? String(phone).trim() : '',
         status: 'Aktywny',
         passwordHash: bcrypt.hashSync(String(password), 10),
         createdAt: new Date().toISOString(),
       };
 
-      db.users.push(newUser);
-      if (newUser.role === 'ZAWODNIK' && Array.isArray(db.fees)) {
-        db.fees.forEach((fee) => {
-          db.payments.push({
-            id: `pay_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-            feeId: fee.id,
-            userId: newUser.id,
-            userName: newUser.name,
-            amount: fee.amount,
-            status: 'OCZEKUJE',
-          });
-        });
-      }
-
+      addMember(db, newUser);
       await writeDatabaseAsync(db, club.id);
       const { passwordHash: _, ...safeUser } = newUser;
 

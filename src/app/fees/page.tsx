@@ -34,6 +34,8 @@ import {
   Wallet,
   AlertCircle
 } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
+import { hasPermission } from '@/lib/permissions';
 import { Fee, FeePayment, User, PaymentMethod, TreasuryExpense } from '@/lib/types';
 import { getOwnTeamName } from '@/lib/own-team';
 
@@ -125,7 +127,7 @@ function FeesContent() {
 
   useEffect(() => {
     fetchFeesData();
-    if (actionParam === 'new') {
+    if (actionParam === 'new' && hasPermission(user, 'canManageFees')) {
       setShowCreateModal(true);
     }
   }, [actionParam, user]);
@@ -324,11 +326,14 @@ function FeesContent() {
   };
 
   const { isArchiveMode } = useSeasonArchive();
-  const isManager = !isArchiveMode && Boolean(user?.role === 'KIEROWNIK' || user?.isCaptain || user?.permissions?.canManageFees);
-  const canManageTreasury = !isArchiveMode && (isManager || user?.role === 'TRENER' || user?.isCaptain);
+  const isManager = !isArchiveMode && hasPermission(user, 'canManageFees');
+  const canManageTreasury = isManager;
 
   const [feesTab, setFeesTab] = useState<'fees_table' | 'expenses_revenues' | 'my_fees'>(
-    tabParam === 'my_fees' || tabParam === 'expenses_revenues' ? tabParam : 'fees_table'
+    tabParam === 'my_fees' || tabParam === 'expenses_revenues' || tabParam === 'fees_table'
+      ? tabParam
+      : // Zawodnika interesują najpierw jego własne składki, a osobę od finansów cała drużyna
+        isManager ? 'fees_table' : 'my_fees'
   );
 
   useEffect(() => {
@@ -520,7 +525,7 @@ function FeesContent() {
 
   const generateReminderMsg = () => {
     const { uniqueNames, totalDue, feeTitle } = getPendingData();
-    return `📢 *PRZYPOMNIENIE O SKŁADCE - ${getOwnTeamName().toUpperCase()}*\n\nCześć Drużyno!\nPrzypominamy o uregulowaniu płatności za: *${feeTitle}*.\n\n⚠️ Osoby z zaległością (${uniqueNames.length}):\n${uniqueNames.map(n => `• ${n}`).join('\n')}\n\n💰 Suma do wpłaty: *${totalDue} zł*\n📲 Składkę można opłacić ekspresowo w aplikacji Angels ZTP (BLIK / Przelew) lub gotówką u Kierownika.\n\nDziękujemy za terminowość! 🏐🔥`;
+    return `📢 *PRZYPOMNIENIE O SKŁADCE - ${getOwnTeamName().toUpperCase()}*\n\nCześć Drużyno!\nPrzypominamy o uregulowaniu płatności za: *${feeTitle}*.\n\n⚠️ Osoby z zaległością (${uniqueNames.length}):\n${uniqueNames.map(n => `• ${n}`).join('\n')}\n\n💰 Suma do wpłaty: *${totalDue} zł*\n📲 Składkę można opłacić ekspresowo w aplikacji (BLIK / Przelew) lub gotówką u Kierownika.\n\nDziękujemy za terminowość! 🏐🔥`;
   };
 
   const handleOpenReminderModal = () => {
@@ -584,18 +589,7 @@ function FeesContent() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-8 pb-24 md:pb-16 space-y-6 sm:space-y-8">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
-        <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-700 shrink-0 shadow-sm">
-            <CreditCard className="w-6 h-6" />
-          </div>
-          <div>
-            <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight font-athletic text-slate-900">
-              Finanse & Składki
-            </h1>
-          </div>
-        </div>
-
+      <PageHeader section="fees">
         <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 w-full sm:w-auto">
           <div className={`grid ${isManager ? 'grid-cols-3' : canManageTreasury ? 'grid-cols-2' : 'grid-cols-1'} sm:inline-flex items-center gap-1 p-1 h-10 rounded-xl bg-slate-100 border border-slate-200 shadow-2xs w-full sm:w-auto`}>
             <button
@@ -663,7 +657,7 @@ function FeesContent() {
             </div>
           )}
         </div>
-      </div>
+      </PageHeader>
 
       <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
@@ -774,7 +768,7 @@ function FeesContent() {
 
             <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-500 mb-2.5">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">Ściągalność</span>
+                <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">Opłacono</span>
                 <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center shrink-0">
                   <TrendingUp className="w-4 h-4" />
                 </div>
@@ -796,10 +790,10 @@ function FeesContent() {
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-slate-900">
-                    Masz {unpaidUserPayments.length} nieopłaconą składkę ({unpaidUserPayments.reduce((a, c) => a + c.amount, 0)} zł)
+                    Nieopłacone składki: {unpaidUserPayments.length} ({unpaidUserPayments.reduce((a, c) => a + c.amount, 0)} zł)
                   </h4>
                   <p className="text-xs text-slate-600">
-                    Możesz uregulować ją natychmiast za pomocą 6-cyfrowego kodu BLIK lub tradycyjnego przelewu.
+                    Otwórz swoje składki, aby zobaczyć kwoty, terminy i sposoby zapłaty.
                   </p>
                 </div>
               </div>

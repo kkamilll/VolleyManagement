@@ -35,7 +35,9 @@ import {
   AlertCircle,
   FileText
 } from 'lucide-react';
+import PageHeader from '@/components/PageHeader';
 import { User, Role, UserPermissions, SeasonArchive } from '@/lib/types';
+import { getRolePermissions } from '@/lib/permissions';
 
 function AdminCenterContent() {
   const { user: currentUser, loading: authLoading } = useAuth();
@@ -292,45 +294,10 @@ function AdminCenterContent() {
   const handleRoleChange = (userId: string, newRole: Role) => {
     setUsers(prev => prev.map(u => {
       if (u.id === userId) {
-        let presetPerms: UserPermissions = {};
-        if (newRole === 'KIEROWNIK') {
-          presetPerms = {
-            canManageMatches: true,
-            canManageEvents: true,
-            canManageStats: true,
-            canManageTactics: true,
-            canManageFees: true,
-            canPostAnnouncements: true,
-            canCreatePolls: true,
-            isAdmin: true
-          };
-        } else if (newRole === 'TRENER') {
-          presetPerms = {
-            canManageMatches: true,
-            canManageEvents: true,
-            canManageStats: true,
-            canManageTactics: true,
-            canManageFees: false,
-            canPostAnnouncements: true,
-            canCreatePolls: true,
-            isAdmin: false
-          };
-        } else {
-          presetPerms = {
-            canManageMatches: false,
-            canManageEvents: false,
-            canManageStats: false,
-            canManageTactics: false,
-            canManageFees: false,
-            canPostAnnouncements: false,
-            canCreatePolls: false,
-            isAdmin: false
-          };
-        }
         return {
           ...u,
           role: newRole,
-          permissions: presetPerms
+          permissions: getRolePermissions(newRole)
         };
       }
       return u;
@@ -364,16 +331,7 @@ function AdminCenterContent() {
             isAdmin: false
           };
         } else {
-          perms = {
-            canManageMatches: false,
-            canManageEvents: false,
-            canManageStats: false,
-            canManageTactics: false,
-            canManageFees: false,
-            canPostAnnouncements: false,
-            canCreatePolls: false,
-            isAdmin: false
-          };
+          perms = getRolePermissions('ZAWODNIK');
         }
         return {
           ...u,
@@ -550,16 +508,7 @@ function AdminCenterContent() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 pb-24 md:pb-12">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200 mb-6">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-center text-sky-600 shrink-0">
-            <ShieldCheck className="w-5 h-5" />
-          </div>
-          <h1 className="text-xl sm:text-2xl font-athletic text-slate-900 tracking-wider uppercase">
-            Uprawnienia i Role
-          </h1>
-        </div>
-
+      <PageHeader section="admin" className="mb-6">
         <div className="flex items-center gap-2">
           <span className="px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-500">
             Użytkownicy: <strong className="text-slate-900 font-mono">{users.length}</strong>
@@ -568,7 +517,7 @@ function AdminCenterContent() {
             Sztab: <strong className="text-sky-600 font-mono">{users.filter(u => u.role !== 'ZAWODNIK').length}</strong>
           </span>
         </div>
-      </div>
+      </PageHeader>
 
       {successMsg && (
         <div className="mb-6 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
@@ -1034,7 +983,7 @@ function AdminCenterContent() {
                           </div>
 
                           <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                            <span className="text-[10px] text-slate-500 block font-bold uppercase">Jednostki</span>
+                            <span className="text-[10px] text-slate-500 block font-bold uppercase">Wydarzenia</span>
                             <span className="text-sm font-black text-sky-600 font-mono">
                               {s.summary?.totalEvents || 0}
                             </span>
@@ -1337,7 +1286,7 @@ function AdminCenterContent() {
               {[
                 { id: 'roster', label: `Kadra (${selectedArchive.snapshot.rosterSnapshot?.length || 0})` },
                 { id: 'matches', label: `Mecze (${selectedArchive.snapshot.matches?.length || 0})` },
-                { id: 'events', label: `Jednostki (${selectedArchive.snapshot.events?.length || 0})` },
+                { id: 'events', label: `Wydarzenia (${selectedArchive.snapshot.events?.length || 0})` },
                 { id: 'fees', label: `Składki (${selectedArchive.snapshot.fees?.length || 0})` },
                 { id: 'tactics', label: `Taktyka (${selectedArchive.snapshot.tactics?.length || 0})` },
                 { id: 'photos', label: `Zdjęcia (${selectedArchive.snapshot.leaguePhotos?.length || 0})` },
@@ -1418,7 +1367,7 @@ function AdminCenterContent() {
               {archiveDetailTab === 'events' && (
                 <div className="space-y-2">
                   {(selectedArchive.snapshot.events || []).length === 0 ? (
-                    <div className="p-4 text-center text-slate-500">Brak jednostek.</div>
+                    <div className="p-4 text-center text-slate-500">Brak wydarzeń.</div>
                   ) : (
                     (selectedArchive.snapshot.events || []).map(e => (
                       <div key={e.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">

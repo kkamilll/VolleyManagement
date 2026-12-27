@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { AppDatabase } from './types';
@@ -141,22 +142,6 @@ export async function saveClubsAsync(clubs: Club[]): Promise<void> {
   }
 }
 
-export function saveClubs(clubs: Club[]): void {
-  const normalized = ensureDefaultClub(clubs);
-  clubsMemoryCache = normalized;
-  ensureClubsRegistryDir();
-  try {
-    fs.writeFileSync(CLUBS_FILE, JSON.stringify(normalized, null, 2), 'utf-8');
-  } catch {
-    // Read-only filesystem (e.g. Vercel serverless)
-  }
-  if (isMongoConfigured()) {
-    saveClubsAsync(normalized).catch((e) =>
-      console.error('[MongoDB Atlas] Sync error on saveClubs:', e)
-    );
-  }
-}
-
 export function getClubById(clubId?: string | null): Club | undefined {
   if (!clubId) return listClubs().find((c) => c.id === DEFAULT_CLUB_ID);
   return listClubs().find((c) => c.id === clubId);
@@ -173,6 +158,13 @@ export async function getClubByInviteCodeAsync(code: string): Promise<Club | und
   if (!normalized) return undefined;
   const clubs = await listClubsAsync();
   return clubs.find((c) => c.inviteCode.toUpperCase() === normalized && c.isActive);
+}
+
+/** Krótka nazwa ligi do komunikatów: skrót z nawiasu („… (LALS)”) albo pełna nazwa. */
+export function getLeagueLabel(club?: Pick<Club, 'leagueName'> | null): string {
+  const name = club?.leagueName?.trim();
+  if (!name) return 'liga';
+  return name.match(/\(([^)]{2,12})\)\s*$/)?.[1] ?? name;
 }
 
 export function generateClubSlug(name: string): string {
@@ -193,6 +185,9 @@ export function generateClubSlug(name: string): string {
   return `${base}-${suffix}`;
 }
 
+// Bez znaków łatwych do pomylenia (0/O, 1/I/L)
+const INVITE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+
 export function generateInviteCode(name: string): string {
   const prefix = name
     .normalize('NFD')
@@ -201,8 +196,8 @@ export function generateInviteCode(name: string): string {
     .replace(/[^a-zA-Z0-9]/g, '')
     .toUpperCase()
     .slice(0, 6) || 'VOLLEY';
-  const rand = Math.floor(1000 + Math.random() * 9000);
-  return `${prefix}-${rand}`;
+  const suffix = Array.from({ length: 6 }, () => INVITE_ALPHABET[crypto.randomInt(INVITE_ALPHABET.length)]).join('');
+  return `${prefix}-${suffix}`;
 }
 
 export function getClubDbFilePath(clubId: string): { dbFile: string; backupFile: string; backupsDir: string } {

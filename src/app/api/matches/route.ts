@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
-import { getServerUser, hasPermission } from '@/lib/auth';
+import { getActiveClubIdFromCookies, getServerUser, hasPermission } from '@/lib/auth';
+import { publishAnnouncement } from '@/lib/announcements';
+import { getClubByIdAsync, getLeagueLabel } from '@/lib/clubs';
+import { rejectInArchiveMode } from '@/lib/api';
+import { mergeLeagueSchedule } from '@/lib/league-matching';
 import { MatchResult, VolleyballSet, LeagueMatchReport, EventItem } from '@/lib/types';
 
 export async function GET(request: Request) {
@@ -71,10 +75,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     if (!user) {
@@ -91,12 +93,14 @@ export async function POST(request: Request) {
     if (body.action === 'BATCH_IMPORT') {
       const { matchesToImport = [], fixturesToImport = [] } = body;
       const db = await readDatabaseAsync();
+      const league = getLeagueLabel(await getClubByIdAsync(getActiveClubIdFromCookies()));
       let importedMatchesCount = 0;
       let importedFixturesCount = 0;
 
       if (Array.isArray(matchesToImport) && matchesToImport.length > 0) {
         matchesToImport.forEach((m: any) => {
-          if (!m.opponent || !m.date) return;
+          // Mecze innych drużyn trafiają tylko do terminarza ligi, nie do naszych wyników
+          if (!m.opponent || !m.date || m.isAngels === false) return;
           const teamSetsWon = m.teamSetsWon !== undefined ? Number(m.teamSetsWon) : 0;
           const opponentSetsWon = m.opponentSetsWon !== undefined ? Number(m.opponentSetsWon) : 0;
           let validatedSets: VolleyballSet[] = (m.sets || []).map((s: any, idx: number) => ({
@@ -126,7 +130,7 @@ export async function POST(request: Request) {
               id: `mat_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
               opponent: m.opponent.trim(),
               date: m.date,
-              location: m.location ? m.location.trim() : 'Hala OSiR, ul. Sportowa 5',
+              location: m.location ? m.location.trim() : 'Do ustalenia',
               isHome: m.isHome !== undefined ? Boolean(m.isHome) : true,
               matchType: m.matchType || 'Mecz ligowy',
               sets: validatedSets,
@@ -148,7 +152,7 @@ export async function POST(request: Request) {
       if (Array.isArray(fixturesToImport) && fixturesToImport.length > 0) {
         if (!db.events) db.events = [];
         fixturesToImport.forEach((f: any) => {
-          if (!f.opponent || !f.date) return;
+          if (!f.opponent || !f.date || f.isAngels === false) return;
           const exists = db.events.find(
             old => old.type === 'MECZ' &&
                    old.opponent?.toLowerCase() === f.opponent.toLowerCase() &&
@@ -158,12 +162,12 @@ export async function POST(request: Request) {
           if (!exists) {
             const newEvent: EventItem = {
               id: `evt_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`,
-              title: f.title || `Mecz LALS vs ${f.opponent}`,
+              title: f.title || `Mecz ligowy ${league} vs ${f.opponent}`,
               type: 'MECZ',
               date: f.date,
-              location: f.location || 'Hala OSiR, ul. Sportowa 5',
+              location: f.location || 'Do ustalenia',
               opponent: f.opponent.trim(),
-              description: f.description || 'Mecz Lubońskiej Amatorskiej Ligi Siatkówki (LALS)',
+              description: f.description || `Mecz ligowy: ${league}`,
               costPerPerson: 0,
               status: 'ANKIETA',
               attendees: [],
@@ -192,23 +196,8 @@ export async function POST(request: Request) {
 
       let importedScheduleCount = 0;
       if (Array.isArray(body.scheduleMatches) && body.scheduleMatches.length > 0) {
-        if (!db.leagueSchedule) db.leagueSchedule = [];
-        body.scheduleMatches.forEach((sm: any) => {
-          if (!sm.homeTeam || !sm.awayTeam) return;
-          const idx = db.leagueSchedule!.findIndex(
-            existing =>
-              (sm.matchNumber && existing.matchNumber === sm.matchNumber) ||
-              (existing.round === sm.round &&
-               existing.homeTeam.toLowerCase() === sm.homeTeam.toLowerCase() &&
-               existing.awayTeam.toLowerCase() === sm.awayTeam.toLowerCase())
-          );
-          if (idx >= 0) {
-            db.leagueSchedule![idx] = { ...db.leagueSchedule![idx], ...sm };
-          } else {
-            db.leagueSchedule!.push(sm);
-          }
-          importedScheduleCount++;
-        });
+        db.leagueSchedule = mergeLeagueSchedule(db.leagueSchedule || [], body.scheduleMatches);
+        importedScheduleCount = body.scheduleMatches.length;
       }
 
       await writeDatabaseAsync(db);
@@ -218,7 +207,7 @@ export async function POST(request: Request) {
         importedFixturesCount,
         importedTableCount,
         importedScheduleCount,
-        message: `Zaimportowano pomyślnie: ${importedMatchesCount} wyników meczów, ${importedFixturesCount} jednostek terminarza${importedScheduleCount > 0 ? `, ${importedScheduleCount} meczów z VolleyStation` : ''}${importedTableCount > 0 ? ` oraz tabelę z ${importedTableCount} drużynami` : ''}!`
+        message: `Zaimportowano pomyślnie: ${importedMatchesCount} wyników meczów, ${importedFixturesCount} wydarzeń terminarza${importedScheduleCount > 0 ? `, ${importedScheduleCount} meczów z VolleyStation` : ''}${importedTableCount > 0 ? ` oraz tabelę z ${importedTableCount} drużynami` : ''}!`
       });
     }
 
@@ -279,23 +268,17 @@ export async function POST(request: Request) {
     };
     db.matches.push(newMatch);
 
-    if (!db.announcements) db.announcements = [];
+    const club = await getClubByIdAsync(getActiveClubIdFromCookies());
     const won = newMatch.teamSetsWon > newMatch.opponentSetsWon;
     const matchScoreStr = `${newMatch.teamSetsWon}:${newMatch.opponentSetsWon}`;
     const setsDetails = newMatch.sets.map(s => `${s.teamScore}:${s.opponentScore}`).join(', ');
 
-    db.announcements.unshift({
-      id: `ann_mat_${newMatch.id}_${Date.now()}`,
-      title: `${won ? '🏆 Wygrana!' : '🏐 Wynik meczu:'} Angels ZTP ${matchScoreStr} ${newMatch.opponent}`,
+    publishAnnouncement(db, user, `ann_mat_${newMatch.id}`, {
+      title: `${won ? '🏆 Wygrana!' : '🏐 Wynik meczu:'} ${club?.name || 'Nasza drużyna'} ${matchScoreStr} ${newMatch.opponent}`,
       content: `Rozegrano mecz (${newMatch.matchType}). Końcowy rezultat: ${matchScoreStr} (${setsDetails}). ${newMatch.mvp ? `MVP meczu: ${newMatch.mvp}.` : ''} Sprawdź protokół i statystyki w zakładce Rozgrywki!`,
       priority: won ? 'WAZNY' : 'NORMALNY',
       category: 'MECZ',
-      link: '/rozgrywki?tab=liga',
-      createdById: user.id,
-      createdByName: user.name,
-      createdByRole: user.role,
-      createdAt: new Date().toISOString(),
-      readBy: [{ userId: user.id, userName: user.name, readAt: new Date().toISOString() }]
+      link: '/rozgrywki?tab=liga'
     });
 
     if (newMatch.reportId && db.leagueReports) {
@@ -320,10 +303,8 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     const canManage = hasPermission(user, 'canManageMatches');
@@ -392,10 +373,8 @@ export async function PUT(request: Request) {
 
 export async function DELETE(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const user = await getServerUser();
     const canManage = hasPermission(user, 'canManageMatches');

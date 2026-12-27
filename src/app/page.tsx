@@ -5,20 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useClub } from '@/context/ClubContext';
 import { useSeasonArchive } from '@/lib/season-archive-context';
-import { 
-  Calendar, 
-  MapPin, 
-  ChevronRight, 
-  Flame, 
-  Target, 
-  CheckCircle2, 
-  AlertCircle, 
-  HelpCircle, 
-  CreditCard,
-  Pin,
-  Clock,
-  Users
-} from 'lucide-react';
+import { ChevronRight, Pin } from 'lucide-react';
 import { 
   EventItem, 
   Fee, 
@@ -26,11 +13,15 @@ import {
   Announcement,
   AttendanceStatus 
 } from '@/lib/types';
-import { TeamCrestBadge } from '@/lib/team-crests';
-import { getGoogleMapsUrl } from '@/lib/maps';
 import { isOwnTeam } from '@/lib/own-team';
-import PlayerChecklist from '@/components/PlayerChecklist';
-import type { ScoutingReport, TacticalMaterial, TacticalPlay, TrainingPlan } from '@/lib/types';
+import PlayerChecklist, { EVENT_TYPE_LABEL } from '@/components/PlayerChecklist';
+import GettingStarted from '@/components/GettingStarted';
+import NextEventCard from '@/components/NextEventCard';
+import { APP_SECTIONS, type AppSection } from '@/lib/app-sections';
+import { getNextUp, getUpcomingEvents } from '@/lib/next-event';
+import { getOnboardingSteps } from '@/lib/onboarding';
+import { canManageEvents } from '@/lib/permissions';
+import type { ScoutingReport, TacticalMaterial, TacticalPlay, TrainingPlan, User } from '@/lib/types';
 
 function DashboardContent() {
   const { user } = useAuth();
@@ -47,19 +38,20 @@ function DashboardContent() {
   const [materials, setMaterials] = useState<TacticalMaterial[]>([]);
   const [scoutingReports, setScoutingReports] = useState<ScoutingReport[]>([]);
   const [trainingPlans, setTrainingPlans] = useState<TrainingPlan[]>([]);
-  const [, setLoading] = useState(true);
+  const [playersCount, setPlayersCount] = useState(0);
+  const [loading, setLoading] = useState(true);
   const [updatingAttendance, setUpdatingAttendance] = useState(false);
 
   const fetchData = async () => {
     try {
-      setLoading(true);
-      const [eventsRes, feesRes, annRes, leagueRes, tacticsRes, trainingsRes] = await Promise.allSettled([
+      const [eventsRes, feesRes, annRes, leagueRes, tacticsRes, trainingsRes, usersRes] = await Promise.allSettled([
         fetch('/api/events').then(r => r.ok ? r.json() : null).catch(() => null),
         fetch('/api/fees').then(r => r.ok ? r.json() : null).catch(() => null),
         fetch('/api/announcements').then(r => r.ok ? r.json() : null).catch(() => null),
         fetch('/api/league').then(r => r.ok ? r.json() : null).catch(() => null),
         fetch('/api/tactics').then(r => r.ok ? r.json() : null).catch(() => null),
-        fetch('/api/trainings').then(r => r.ok ? r.json() : null).catch(() => null)
+        fetch('/api/trainings').then(r => r.ok ? r.json() : null).catch(() => null),
+        fetch('/api/users').then(r => r.ok ? r.json() : null).catch(() => null)
       ]);
 
       if (tacticsRes.status === 'fulfilled' && tacticsRes.value) {
@@ -71,6 +63,9 @@ function DashboardContent() {
         setTrainingPlans(trainingsRes.value.plans || []);
       }
 
+      if (usersRes.status === 'fulfilled' && usersRes.value) {
+        setPlayersCount((usersRes.value.users || []).filter((u: User) => u.role === 'ZAWODNIK').length);
+      }
       if (eventsRes.status === 'fulfilled' && eventsRes.value) {
         setEvents(eventsRes.value.events || []);
       }
@@ -122,418 +117,178 @@ function DashboardContent() {
     }
   };
 
-  const now = Date.now() - 3600000 * 12;
-  const upcomingEvents = events
-    .filter(e => new Date(e.date).getTime() >= now && !e.isCompleted && e.status !== 'ZAKONCZONY')
-    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
-
-  const nextEvent = upcomingEvents[0];
-  const followingEvents = upcomingEvents.slice(1, 4);
-
-  const clubScheduleMatches = (leagueData?.leagueSchedule || []).filter(
-    (m: any) => m.homeTeam === clubName || m.awayTeam === clubName || isOwnTeam(m.homeTeam) || isOwnTeam(m.awayTeam)
+  const { event: nextEvent, fixture } = getNextUp(
+    events,
+    leagueData?.leagueSchedule || [],
+    (name) => name === clubName || isOwnTeam(name)
   );
-  const officialNextMatch = clubScheduleMatches.find(
-    (m: any) => !m.isFinished && (!m.date || new Date(m.date).getTime() >= now)
-  );
+  const upcomingEvents = getUpcomingEvents(events);
+  const followingEvents = upcomingEvents.filter((e) => e.id !== nextEvent?.id).slice(0, 4);
+  const pinnedAnnouncement = announcements.find((a) => a.isPinned || a.priority !== 'NORMALNY');
+  const unpaidTotal = userPayments
+    .filter((p) => p.status === 'OCZEKUJE' || p.status === 'ZALEGLE')
+    .reduce((sum, p) => sum + p.amount, 0);
 
-  const homeTeamName = officialNextMatch?.homeTeam || (nextEvent?.title?.includes('vs') ? nextEvent.title.split('vs')[0].replace(/^.*:\s*/, '').trim() : clubName);
-  const awayTeamName = officialNextMatch?.awayTeam || nextEvent?.opponent || (nextEvent?.title?.includes('vs') ? nextEvent.title.split('vs')[1].trim() : 'Rywal');
+  const onboardingSteps = user
+    ? getOnboardingSteps(user, {
+        players: playersCount,
+        upcomingEvents: upcomingEvents.length,
+        tactics: tactics.length,
+        fees: fees.length,
+      })
+    : [];
 
-  const myStatusRecord = nextEvent?.attendees?.find(a => a.userId === user?.id);
-  const attendingAttendees = nextEvent?.attendees?.filter(a => a.status === 'BEDE') || [];
-  const attendingCount = attendingAttendees.length;
-
-  const currentPayment = userPayments.length > 0 ? userPayments[0] : null;
-  const currentFee = currentPayment ? fees.find(f => f.id === currentPayment.feeId) : null;
-  const unpaidUserPayments = userPayments.filter(p => p.status === 'OCZEKUJE' || p.status === 'ZALEGLE');
-
-  const urgentAnnouncement = announcements.find(a => a.isPinned || a.priority === 'PILNY' || a.priority === 'WAZNY');
+  const shortcuts: { section: AppSection; detail: string }[] = [
+    { section: APP_SECTIONS.events, detail: APP_SECTIONS.events.description },
+    {
+      section: APP_SECTIONS.fees,
+      detail: `${unpaidTotal > 0 ? `Do zapłaty: ${unpaidTotal} zł` : 'Nie masz nic do zapłaty'}. W kasie drużyny: ${treasury?.balance ?? 0} zł.`,
+    },
+    { section: APP_SECTIONS.tactics, detail: APP_SECTIONS.tactics.description },
+    { section: APP_SECTIONS.help, detail: APP_SECTIONS.help.description },
+  ];
 
   return (
-    <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-4 sm:pt-6 pb-28 sm:pb-12 space-y-5 sm:space-y-6">
-      
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-            <span className="text-[11px] font-black uppercase tracking-wider text-slate-500 font-mono">
-              Centrum Drużyny • {clubName}
-            </span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight uppercase font-athletic mt-0.5">
-            Najbliższe Sprawy
-          </h1>
-        </div>
-
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          <Link
-            href="/events"
-            className="w-full sm:w-auto px-3.5 py-2.5 sm:py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-200 hover:border-amber-400 flex items-center justify-center gap-2 text-xs font-bold text-slate-800 shadow-2xs transition"
-          >
-            <Calendar className="w-4 h-4 text-amber-600" />
-            <span>Pełny Terminarz &rarr;</span>
-          </Link>
-        </div>
+    <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-8 pb-28 md:pb-12 space-y-6">
+      <div>
+        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+          Cześć{user?.name ? `, ${user.name.split(' ')[0]}` : ''}!
+        </h1>
+        <p className="text-sm text-slate-600 mt-1">Zacznij od góry: najpierw to, co jest do zrobienia, niżej plany drużyny.</p>
       </div>
 
-      {user && !isArchiveMode && (
-        <PlayerChecklist
-          userId={user.id}
-          events={events}
-          fees={fees}
-          userPayments={userPayments}
-          announcements={announcements}
-          tactics={tactics}
-          materials={materials}
-          scoutingReports={scoutingReports}
-          trainingPlans={trainingPlans}
-          onAttendance={handleQuickAttendance}
-          onRefresh={fetchData}
-          attendanceBusy={updatingAttendance}
-        />
-      )}
-
-      {(nextEvent || officialNextMatch) ? (
-        <div className="relative overflow-hidden rounded-3xl bg-white border border-slate-200/90 shadow-md hover:shadow-lg text-slate-900 transition-all duration-300">
-          <div className="relative bg-gradient-to-br from-slate-950 via-slate-900 to-[#111c36] text-white overflow-hidden">
-            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-amber-600 via-amber-400 to-amber-600" />
-            <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[520px] h-[220px] rounded-full bg-amber-400/10 blur-3xl" />
-
-            <div className="relative z-10 flex flex-wrap items-center justify-between gap-2.5 px-5 sm:px-7 pt-4 pb-3 border-b border-white/10">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-1 rounded-lg text-[11px] font-black uppercase tracking-wider bg-amber-400 text-slate-950 flex items-center gap-1.5 shadow-xs">
-                  <Flame className="w-3.5 h-3.5 text-slate-950" />
-                  Mecz Ligowy
-                </span>
-                {officialNextMatch && (
-                  <span className="text-xs font-semibold text-slate-300">
-                    Runda {officialNextMatch.round} • Mecz #{officialNextMatch.matchNumber}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex items-center gap-2 text-xs font-bold text-slate-200">
-                <Clock className="w-3.5 h-3.5 text-amber-400" />
-                <span>
-                  {officialNextMatch?.dateStr || (nextEvent ? new Date(nextEvent.date).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' }) : '')} • godz. {officialNextMatch?.timeStr || (nextEvent ? new Date(nextEvent.date).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' }) : '')}
-                </span>
-              </div>
-            </div>
-
-            <div className="relative z-10 px-5 sm:px-8 py-6 sm:py-7">
-              <div className="grid grid-cols-1 md:grid-cols-7 items-center gap-5 sm:gap-6">
-                
-                <div className="md:col-span-3 flex items-center gap-4 sm:gap-5">
-                  <TeamCrestBadge
-                    teamName={homeTeamName}
-                    crestsMap={leagueData?.teamCrests}
-                    size="xl"
-                    rounded="rounded-2xl"
-                    className="shadow-md border border-white/15 bg-white/95 p-0.5 shrink-0"
-                  />
-                  <div className="space-y-0.5 min-w-0">
-                    <h2 className="text-lg sm:text-2xl font-black tracking-tight text-white leading-tight line-clamp-2 sm:truncate font-athletic">
-                      {homeTeamName}
-                    </h2>
-                  </div>
-                </div>
-
-                <div className="md:col-span-1 flex flex-col items-center justify-center text-center space-y-2 py-1 md:py-0">
-                  <div className="w-11 h-11 rounded-full bg-amber-400/15 text-amber-400 font-black text-xs flex items-center justify-center border border-amber-400/40 shadow-sm font-athletic">
-                    VS
-                  </div>
-                  <a
-                    href={getGoogleMapsUrl(nextEvent?.location || 'Hala OSiR, Luboń', nextEvent?.locationUrl) || '#'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-300 hover:text-amber-300 transition max-w-[260px] sm:max-w-[180px] underline decoration-white/25 hover:decoration-amber-400 underline-offset-2"
-                    title="Otwórz pinezkę w Google Maps"
-                  >
-                    <MapPin className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                    <span className="line-clamp-1">{nextEvent?.location || 'Hala OSiR, Luboń'}</span>
-                  </a>
-                </div>
-
-                <div className="md:col-span-3 flex items-center md:flex-row-reverse gap-4 sm:gap-5 md:text-right">
-                  <TeamCrestBadge
-                    teamName={awayTeamName}
-                    crestsMap={leagueData?.teamCrests}
-                    size="xl"
-                    rounded="rounded-2xl"
-                    className="shadow-md border border-white/15 bg-white/95 p-0.5 shrink-0"
-                  />
-                  <div className="space-y-0.5 min-w-0">
-                    <h2 className="text-lg sm:text-2xl font-black tracking-tight text-white leading-tight line-clamp-2 sm:truncate font-athletic">
-                      {awayTeamName}
-                    </h2>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-
-          <div className="relative z-10 px-5 sm:px-8 py-3.5 bg-slate-50/60 border-t border-slate-100 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3">
-            
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 w-full lg:w-auto">
-              <span className="text-xs font-bold text-slate-700 shrink-0">
-                Twoja obecność:
-              </span>
-              {nextEvent && (
-                <div className="grid grid-cols-3 sm:inline-flex p-1 rounded-2xl bg-white border border-slate-200/80 shadow-2xs w-full sm:w-auto gap-1">
-                  <button
-                    onClick={() => handleQuickAttendance(nextEvent.id, 'BEDE')}
-                    disabled={updatingAttendance}
-                    className={`h-10 px-2.5 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap ${
-                      myStatusRecord?.status === 'BEDE'
-                        ? 'bg-emerald-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                    }`}
-                  >
-                    <CheckCircle2 className="w-4 h-4 shrink-0" />
-                    <span>Będę</span>
-                  </button>
-                  <button
-                    onClick={() => handleQuickAttendance(nextEvent.id, 'NIEPEWNE')}
-                    disabled={updatingAttendance}
-                    className={`h-10 px-2.5 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap ${
-                      myStatusRecord?.status === 'NIEPEWNE'
-                        ? 'bg-amber-500 text-slate-950 shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                    }`}
-                  >
-                    <HelpCircle className="w-4 h-4 shrink-0" />
-                    <span>Może</span>
-                  </button>
-                  <button
-                    onClick={() => handleQuickAttendance(nextEvent.id, 'NIE_BEDE')}
-                    disabled={updatingAttendance}
-                    className={`h-10 px-2.5 sm:px-3.5 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 whitespace-nowrap ${
-                      myStatusRecord?.status === 'NIE_BEDE'
-                        ? 'bg-rose-600 text-white shadow-xs'
-                        : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
-                    }`}
-                  >
-                    <AlertCircle className="w-4 h-4 shrink-0" />
-                    <span className="sm:hidden">Nie</span>
-                    <span className="hidden sm:inline">Nieobecny</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full lg:w-auto">
-              <Link 
-                href={nextEvent?.id ? `/events?eventId=${nextEvent.id}` : '/events'}
-                className="text-xs sm:text-sm text-slate-700 hover:text-amber-700 transition flex items-center justify-center gap-1.5 font-bold h-10 px-3 sm:px-3.5 rounded-xl bg-white border border-slate-200/80 hover:border-amber-400 shadow-2xs whitespace-nowrap"
-              >
-                <Users className="w-4 h-4 text-amber-600 shrink-0" />
-                <span className="truncate">Skład: <strong className="text-slate-900 font-black">{attendingCount}</strong> &rarr;</span>
-              </Link>
-
-              <Link
-                href={nextEvent?.id ? `/taktyka?eventId=${nextEvent.id}` : '/taktyka'}
-                className="h-10 px-3 sm:px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 transition shadow-xs hover:shadow active:scale-95 border border-sky-600 whitespace-nowrap"
-              >
-                <Target className="w-4 h-4 text-white shrink-0" />
-                <span className="sm:hidden">Taktyka &rarr;</span>
-                <span className="hidden sm:inline">Taktyka na mecz &rarr;</span>
-              </Link>
-            </div>
-
-          </div>
-
+      {loading ? (
+        <div className="space-y-6" role="status" aria-label="Wczytywanie pulpitu">
+          <div className="h-56 rounded-3xl bg-white border border-slate-200 animate-pulse" />
+          <div className="h-44 rounded-3xl bg-white border border-slate-200 animate-pulse" />
         </div>
       ) : (
-        <div className="p-8 rounded-3xl bg-slate-50 border border-slate-200 text-center space-y-2">
-          <Calendar className="w-8 h-8 text-slate-400 mx-auto" />
-          <h3 className="text-base font-bold text-slate-700">Brak zaplanowanych meczów w najbliższych dniach</h3>
-          <p className="text-xs text-slate-500">Sztab szkoleniowy wkrótce doda kolejne terminy w terminarzu.</p>
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        
-        <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 hover:shadow-md transition">
-          <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-sky-600 text-white flex items-center justify-center border border-sky-600 shadow-2xs">
-                <Calendar className="w-4 h-4" />
-              </div>
-              <div>
-                <h3 className="text-sm sm:text-base font-black text-slate-900 uppercase tracking-tight font-athletic">
-                  Kolejne Terminy
-                </h3>
-                <span className="text-[10px] text-slate-500 font-mono">Oficjalny kalendarz zespołu</span>
-              </div>
-            </div>
-            <Link href="/events" className="text-xs font-bold text-amber-700 hover:text-amber-900 transition flex items-center gap-1">
-              <span>Wszystkie ({events.length})</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          <div className="space-y-3">
-            {followingEvents.length > 0 ? (
-              followingEvents.map((ev) => {
-                const evDate = new Date(ev.date);
-                const isMatch = ev.type === 'MECZ';
-                const myEvStatus = ev.attendees?.find(a => a.userId === user?.id);
-                return (
-                  <Link
-                    key={ev.id}
-                    href={`/events?eventId=${ev.id}`}
-                    className="p-3.5 rounded-2xl bg-slate-50/80 hover:bg-white border border-slate-200 hover:border-amber-400 transition-all flex items-center justify-between gap-3 text-xs group hover:shadow-sm"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="w-12 h-12 rounded-xl bg-white border border-slate-200 flex flex-col items-center justify-center shrink-0 shadow-2xs group-hover:border-amber-400 transition">
-                        <span className="text-[9px] font-black uppercase text-amber-600 font-mono">
-                          {evDate.toLocaleDateString('pl-PL', { month: 'short' })}
-                        </span>
-                        <span className="text-base font-black text-slate-900 font-mono leading-none">
-                          {evDate.getDate()}
-                        </span>
-                      </div>
-
-                      <div className="space-y-0.5 min-w-0">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider font-mono ${
-                            isMatch ? 'bg-amber-100 text-amber-900 border border-amber-200' : 'bg-emerald-100 text-emerald-900 border border-emerald-200'
-                          }`}>
-                            {ev.type}
-                          </span>
-                          <h4 className="font-bold text-slate-900 group-hover:text-amber-700 transition leading-snug line-clamp-2 sm:truncate">{ev.title}</h4>
-                        </div>
-                        <div className="text-[11px] text-slate-500 font-mono flex items-center gap-1.5">
-                          <span>{evDate.toLocaleDateString('pl-PL', { weekday: 'short' })}</span>
-                          <span>•</span>
-                          <span>{evDate.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}</span>
-                          {ev.location && (
-                            <span className="hidden sm:inline-flex items-center gap-1.5 truncate max-w-[140px] text-slate-400">
-                              <span>•</span>
-                              <span className="truncate">{ev.location}</span>
-                            </span>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="shrink-0 text-right">
-                      <span className={`px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider shadow-2xs ${
-                        myEvStatus?.status === 'BEDE' ? 'bg-emerald-50 text-emerald-800 border border-emerald-300' :
-                        myEvStatus?.status === 'NIEPEWNE' ? 'bg-amber-50 text-amber-800 border border-amber-300' :
-                        myEvStatus?.status === 'NIE_BEDE' ? 'bg-rose-50 text-rose-800 border border-rose-300' :
-                        'bg-slate-100 text-slate-600 border border-slate-200'
-                      }`}>
-                        {myEvStatus?.status === 'BEDE' ? 'Będziesz ✓' :
-                         myEvStatus?.status === 'NIEPEWNE' ? 'Może ?' :
-                         myEvStatus?.status === 'NIE_BEDE' ? 'Nieobecny' : 'Brak głosu'}
-                      </span>
-                    </div>
-                  </Link>
-                );
-              })
-            ) : (
-              <p className="text-xs text-slate-500 py-4 text-center">Brak dalszych terminów w kalendarzu.</p>
-            )}
-          </div>
-
-          <Link
-            href="/events"
-            className="w-full py-2.5 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200/80 text-slate-800 font-bold text-xs flex items-center justify-center gap-1.5 transition"
-          >
-            <span>Otwórz pełny terminarz meczów i treningów</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        <div className="space-y-6">
-
-          <div className="bg-white border border-slate-200/90 rounded-3xl p-5 sm:p-6 shadow-sm space-y-4 hover:shadow-md transition">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-100">
-                  <CreditCard className="w-4 h-4" />
-                </div>
-                <div>
-                  <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-900 font-athletic">
-                    Twoje Składki Klubowe
-                  </h3>
-                  <span className="text-[10px] text-slate-500 font-mono">Finanse i rozliczenia BLIK</span>
-                </div>
-              </div>
-              <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase border font-mono ${
-                unpaidUserPayments.length === 0
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                  : 'bg-amber-50 text-amber-800 border-amber-300'
-              }`}>
-                {unpaidUserPayments.length === 0 ? 'Wszystko OK ✓' : `${unpaidUserPayments.length} do opłaty`}
-              </span>
-            </div>
-
-            {unpaidUserPayments.length === 0 ? (
-              <div className="py-2.5 px-3.5 rounded-2xl bg-emerald-50/60 border border-emerald-200 flex items-center gap-2 text-xs text-emerald-900 font-bold">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>Wszystkie składki opłacone</span>
-              </div>
-            ) : (
-              <div className="p-4 rounded-2xl bg-amber-50/60 border border-amber-300 text-xs text-amber-950 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-bold">{currentFee?.title || 'Składka klubowa'}</span>
-                  <span className="text-xl font-black font-mono text-slate-900">{currentPayment?.amount} zł</span>
-                </div>
-                <Link
-                  href="/fees?tab=my_fees"
-                  className="w-full py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 transition shadow-sm cursor-pointer"
-                >
-                  <span>Opłać teraz kodem BLIK &rarr;</span>
-                </Link>
-              </div>
-            )}
-
-            <div className="pt-2 flex items-center justify-between text-xs text-slate-500 border-t border-slate-100">
-              <span className="flex items-center gap-1.5">
-                <span>Stan skarbca:</span>
-                <strong className="text-slate-900 font-mono font-bold">{treasury?.balance !== undefined ? `${treasury.balance} zł` : '0 zł'}</strong>
-              </span>
-              <Link href="/fees" className="text-sky-600 hover:text-sky-800 font-bold flex items-center gap-1 transition">
-                <span>Szczegóły kasy</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {urgentAnnouncement && (
-            <div className="bg-white border border-slate-200 rounded-3xl p-5 shadow-xs space-y-2.5">
-              <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-                <div className="flex items-center gap-2">
-                  <Pin className="w-4 h-4 text-amber-600" />
-                  <span className="text-xs font-black uppercase tracking-wider text-slate-800">
-                    Ważny Komunikat Sztabu
-                  </span>
-                </div>
-                <span className="px-2 py-0.5 rounded-md text-[9px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-200">
-                  {urgentAnnouncement.priority}
-                </span>
-              </div>
-
-              <div className="space-y-1">
-                <h4 className="text-xs sm:text-sm font-black text-slate-900">{urgentAnnouncement.title}</h4>
-                <p className="text-xs text-slate-600 leading-relaxed font-normal text-justified-clean">{urgentAnnouncement.content}</p>
-              </div>
-
-              <div className="pt-1 text-[10px] text-slate-400 flex items-center justify-between">
-                <span>Autor: {urgentAnnouncement.createdByName}</span>
-                <span>{new Date(urgentAnnouncement.createdAt).toLocaleDateString('pl-PL')}</span>
-              </div>
-            </div>
+        <>
+          {user && !isArchiveMode && (
+            <>
+              <GettingStarted userId={user.id} steps={onboardingSteps} />
+              <PlayerChecklist
+                userId={user.id}
+                events={events}
+                fees={fees}
+                userPayments={userPayments}
+                announcements={announcements}
+                tactics={tactics}
+                materials={materials}
+                scoutingReports={scoutingReports}
+                trainingPlans={trainingPlans}
+                onAttendance={handleQuickAttendance}
+                onRefresh={fetchData}
+                attendanceBusy={updatingAttendance}
+              />
+            </>
           )}
 
-        </div>
-      </div>
+          <NextEventCard
+            event={nextEvent}
+            fixture={fixture}
+            clubName={clubName}
+            crests={leagueData?.teamCrests}
+            canPlan={!isArchiveMode && canManageEvents(user)}
+          />
 
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <section aria-labelledby="following-title" className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+              <div className="flex items-center justify-between gap-3 mb-3">
+                <h2 id="following-title" className="text-lg font-black text-slate-900">
+                  Później w planach
+                </h2>
+                <Link href="/events" className="text-sm font-bold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1">
+                  Cały terminarz
+                  <ChevronRight className="w-4 h-4" />
+                </Link>
+              </div>
+              {followingEvents.length > 0 ? (
+                <ul className="divide-y divide-slate-100">
+                  {followingEvents.map((ev) => (
+                    <FollowingEvent key={ev.id} event={ev} status={ev.attendees?.find((a) => a.userId === user?.id)?.status} />
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-slate-600 py-2">Na razie nie ma kolejnych terminów.</p>
+              )}
+            </section>
+
+            <div className="space-y-6">
+              {pinnedAnnouncement && (
+                <section aria-labelledby="pinned-title" className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                  <div className="flex items-center gap-2 text-sm font-bold text-amber-700">
+                    <Pin className="w-4 h-4" />
+                    Ważny komunikat
+                  </div>
+                  <h2 id="pinned-title" className="text-base font-black text-slate-900 mt-2">
+                    {pinnedAnnouncement.title}
+                  </h2>
+                  <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line mt-1">{pinnedAnnouncement.content}</p>
+                  <p className="text-xs text-slate-500 mt-3">
+                    {pinnedAnnouncement.createdByName}, {new Date(pinnedAnnouncement.createdAt).toLocaleDateString('pl-PL')}
+                  </p>
+                </section>
+              )}
+
+              <nav aria-labelledby="shortcuts-title" className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                <h2 id="shortcuts-title" className="text-lg font-black text-slate-900 mb-2">
+                  Gdzie co znajdziesz
+                </h2>
+                <ul className="-mx-2">
+                  {shortcuts.map(({ section, detail }) => {
+                    const Icon = section.icon;
+                    return (
+                      <li key={section.id}>
+                        <Link href={section.href} className="flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition">
+                          <span className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
+                            <Icon className="w-5 h-5" />
+                          </span>
+                          <span className="min-w-0 flex-1">
+                            <span className="block text-sm font-bold text-slate-900">{section.label}</span>
+                            <span className="block text-sm text-slate-600">{detail}</span>
+                          </span>
+                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
+                        </Link>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </nav>
+            </div>
+          </div>
+        </>
+      )}
     </div>
+  );
+}
+
+const STATUS_LABEL: Record<AttendanceStatus, { label: string; className: string }> = {
+  BEDE: { label: 'Będziesz', className: 'text-emerald-800 bg-emerald-50' },
+  NIEPEWNE: { label: 'Może', className: 'text-amber-800 bg-amber-50' },
+  NIE_BEDE: { label: 'Nie będzie Cię', className: 'text-rose-800 bg-rose-50' },
+};
+
+function FollowingEvent({ event, status }: { event: EventItem; status?: AttendanceStatus }) {
+  const date = new Date(event.date);
+  const badge = status ? STATUS_LABEL[status] : { label: 'Brak odpowiedzi', className: 'text-slate-700 bg-slate-100' };
+  return (
+    <li>
+      <Link href={`/events?eventId=${event.id}`} className="flex items-center gap-3 py-3 group">
+        <span className="w-12 text-center shrink-0">
+          <span className="block text-lg font-black text-slate-900 leading-none font-mono">{date.getDate()}</span>
+          <span className="block text-xs text-slate-500">{date.toLocaleDateString('pl-PL', { month: 'short' })}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-sm font-bold text-slate-900 group-hover:text-sky-700 line-clamp-2">{event.title}</span>
+          <span className="block text-xs text-slate-500">
+            {EVENT_TYPE_LABEL[event.type]}, {date.toLocaleDateString('pl-PL', { weekday: 'long' })}{' '}
+            {date.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}
+          </span>
+        </span>
+        <span className={`px-2 py-1 rounded-lg text-xs font-bold shrink-0 ${badge.className}`}>{badge.label}</span>
+      </Link>
+    </li>
   );
 }
 

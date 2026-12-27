@@ -3,14 +3,11 @@ import bcrypt from 'bcryptjs';
 import { readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { signToken, setSessionCookies } from '@/lib/auth';
 import { checkRateLimit, getClientIp } from '@/lib/rate-limit';
-import { User, Role, PlayerPosition } from '@/lib/types';
-import {
-  getClubByInviteCodeAsync,
-  listClubsAsync,
-} from '@/lib/clubs';
+import { addMember, createUserId, isEmailTaken, resolvePosition } from '@/lib/members';
+import { User, Role } from '@/lib/types';
+import { getClubByInviteCodeAsync } from '@/lib/clubs';
 
 const ALLOWED_ROLES: string[] = ['KIEROWNIK', 'TRENER', 'ZAWODNIK'];
-const SELF_POSITIONS: string[] = ['Przyjmujący', 'Atakujący', 'Rozgrywający', 'Środkowy', 'Libero', 'Sztab trenerski', 'Zarząd'];
 
 export async function POST(request: Request) {
   try {
@@ -62,27 +59,23 @@ export async function POST(request: Request) {
 
     const normalizedEmail = email.trim().toLowerCase();
 
-    const allClubs = await listClubsAsync();
-    for (const c of allClubs) {
-      const cDb = await readDatabaseAsync(c.id);
-      if (cDb.users.some((u) => u.email.toLowerCase() === normalizedEmail)) {
-        return NextResponse.json({ error: 'Użytkownik o takim adresie e-mail już istnieje w portalu' }, { status: 400 });
-      }
+    if (await isEmailTaken(normalizedEmail)) {
+      return NextResponse.json({ error: 'Użytkownik o takim adresie e-mail już istnieje w portalu' }, { status: 400 });
     }
 
     const db = await readDatabaseAsync(targetClub.id);
 
-    const hasUsers = Boolean(db.users && db.users.length > 0);
+    const hasUsers = db.users.length > 0;
     const assignedRole: Role = hasUsers ? 'ZAWODNIK' : (ALLOWED_ROLES.includes(role) ? (role as Role) : 'KIEROWNIK');
 
     const passwordHash = bcrypt.hashSync(password, 10);
     const newUser: User = {
-      id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: createUserId(),
       name: name.trim(),
       email: normalizedEmail,
       role: assignedRole,
       number: number ? parseInt(number, 10) : undefined,
-      position: SELF_POSITIONS.includes(position) ? (position as PlayerPosition) : (assignedRole === 'ZAWODNIK' ? 'Przyjmujący' : 'Zarząd'),
+      position: resolvePosition(position, assignedRole),
       height: height ? parseInt(height, 10) : undefined,
       phone: phone ? String(phone).trim().slice(0, 30) : undefined,
       status: 'Aktywny',
@@ -90,21 +83,7 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
-    db.users.push(newUser);
-
-    if (newUser.role === 'ZAWODNIK') {
-      db.fees.forEach((fee) => {
-        db.payments.push({
-          id: `pay_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`,
-          feeId: fee.id,
-          userId: newUser.id,
-          userName: newUser.name,
-          amount: fee.amount,
-          status: 'OCZEKUJE',
-        });
-      });
-    }
-
+    addMember(db, newUser);
     await writeDatabaseAsync(db, targetClub.id);
 
     const token = signToken(newUser, targetClub.id);

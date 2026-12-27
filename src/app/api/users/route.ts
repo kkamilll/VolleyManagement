@@ -7,18 +7,9 @@ import {
   getActiveSeasonIdFromRequest,
 } from '@/lib/db';
 import { getServerUser, isPlatformSuperAdmin } from '@/lib/auth';
-import { listClubsAsync } from '@/lib/clubs';
+import { rejectInArchiveMode } from '@/lib/api';
+import { addMember, createUserId, isEmailTaken, PLAYER_POSITIONS, resolvePosition } from '@/lib/members';
 import { User, Role, PlayerPosition } from '@/lib/types';
-
-const VALID_POSITIONS: PlayerPosition[] = [
-  'Przyjmujący',
-  'Atakujący',
-  'Rozgrywający',
-  'Środkowy',
-  'Libero',
-  'Sztab trenerski',
-  'Zarząd',
-];
 
 export async function GET(request: Request) {
   const currentUser = await getServerUser();
@@ -71,10 +62,8 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const currentUser = await getServerUser();
     if (!currentUser) {
@@ -100,32 +89,24 @@ export async function POST(request: Request) {
 
     const normalizedEmail = String(email).trim().toLowerCase();
 
-    const allClubs = await listClubsAsync();
-    for (const c of allClubs) {
-      const cDb = await readDatabaseAsync(c.id);
-      if ((cDb.users || []).some((u) => u.email.toLowerCase() === normalizedEmail)) {
-        return NextResponse.json({ error: 'Użytkownik o takim adresie e-mail już istnieje w portalu.' }, { status: 400 });
-      }
+    if (await isEmailTaken(normalizedEmail)) {
+      return NextResponse.json({ error: 'Użytkownik o takim adresie e-mail już istnieje w portalu.' }, { status: 400 });
     }
 
     const requestedRole: Role = role === 'KIEROWNIK' || role === 'TRENER' ? role : 'ZAWODNIK';
     const assignedRole: Role = isManager ? requestedRole : 'ZAWODNIK';
 
-    const defaultPos: PlayerPosition =
-      assignedRole === 'KIEROWNIK' ? 'Zarząd' : assignedRole === 'TRENER' ? 'Sztab trenerski' : 'Przyjmujący';
-    const assignedPosition: PlayerPosition = VALID_POSITIONS.includes(position) ? position : defaultPos;
-
     const db = await readDatabaseAsync();
     const passwordHash = bcrypt.hashSync(String(password), 10);
 
     const newUser: User = {
-      id: `usr_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      id: createUserId(),
       name: String(name).trim(),
       email: normalizedEmail,
       role: assignedRole,
       isCaptain: isManager ? Boolean(isCaptain) : false,
       number: number !== undefined && number !== '' ? Number(number) : undefined,
-      position: assignedPosition,
+      position: resolvePosition(position, assignedRole),
       height: height !== undefined && height !== '' ? Number(height) : undefined,
       phone: phone ? String(phone).trim() : '',
       status: 'Aktywny',
@@ -133,21 +114,7 @@ export async function POST(request: Request) {
       createdAt: new Date().toISOString(),
     };
 
-    db.users.push(newUser);
-
-    if (newUser.role === 'ZAWODNIK' && Array.isArray(db.fees)) {
-      db.fees.forEach((fee) => {
-        db.payments.push({
-          id: `pay_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          feeId: fee.id,
-          userId: newUser.id,
-          userName: newUser.name,
-          amount: fee.amount,
-          status: 'OCZEKUJE',
-        });
-      });
-    }
-
+    addMember(db, newUser);
     await writeDatabaseAsync(db);
 
     const { passwordHash: _, ...safeUser } = newUser;
@@ -164,10 +131,8 @@ export async function POST(request: Request) {
 
 export async function PUT(request: Request) {
   try {
-    const seasonId = getActiveSeasonIdFromRequest(request);
-    if (seasonId) {
-      return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-    }
+    const archived = rejectInArchiveMode(request);
+    if (archived) return archived;
 
     const currentUser = await getServerUser();
     if (!currentUser) {
@@ -205,25 +170,33 @@ export async function PUT(request: Request) {
     if (id !== currentUser.id && targetIsPrivileged && !isManager) {
       return NextResponse.json({ error: 'Tylko Kierownik może edytować profil członka zarządu' }, { status: 403 });
     }
-    if (name !== undefined) {
-      const trimmed = String(name).trim();
-      if (trimmed.length < 2 || trimmed.length > 100) {
-        return NextResponse.json({ error: 'Imię i nazwisko musi mieć od 2 do 100 znaków' }, { status: 400 });
-      }
-      targetUser.name = trimmed;
+    // Najpierw wszystkie walidacje, potem zmiany — targetUser pochodzi ze współdzielonego bufora bazy
+    const trimmedName = name !== undefined ? String(name).trim() : undefined;
+    if (trimmedName !== undefined && (trimmedName.length < 2 || trimmedName.length > 100)) {
+      return NextResponse.json({ error: 'Imię i nazwisko musi mieć od 2 do 100 znaków' }, { status: 400 });
     }
-    if (position && !VALID_POSITIONS.includes(position)) {
+    if (position && !PLAYER_POSITIONS.includes(position)) {
       return NextResponse.json({ error: 'Nieprawidłowa pozycja' }, { status: 400 });
     }
-    if ((currentUser.role === 'KIEROWNIK' || isPlatformSuperAdmin(currentUser)) && role) {
-      if (!['KIEROWNIK', 'TRENER', 'ZAWODNIK'].includes(role)) {
+    const newRole = role && (currentUser.role === 'KIEROWNIK' || isSuper) ? (role as Role) : undefined;
+    if (newRole) {
+      if (!['KIEROWNIK', 'TRENER', 'ZAWODNIK'].includes(newRole)) {
         return NextResponse.json({ error: 'Nieprawidłowa rola użytkownika' }, { status: 400 });
       }
-      targetUser.role = role as Role;
+      const losesLastManager =
+        targetUser.role === 'KIEROWNIK' &&
+        newRole !== 'KIEROWNIK' &&
+        !db.users.some((u) => u.id !== targetUser.id && u.role === 'KIEROWNIK');
+      if (losesLastManager) {
+        return NextResponse.json({ error: 'W klubie musi pozostać co najmniej jeden Kierownik.' }, { status: 400 });
+      }
+      targetUser.role = newRole;
     }
+    if (trimmedName !== undefined) targetUser.name = trimmedName;
+
     const canAssignCaptain =
       currentUser.role === 'KIEROWNIK' ||
-      isPlatformSuperAdmin(currentUser) ||
+      isSuper ||
       (currentUser.role === 'TRENER' && id !== currentUser.id);
     if (isCaptain !== undefined && canAssignCaptain) {
       targetUser.isCaptain = Boolean(isCaptain);
@@ -256,6 +229,7 @@ export async function PUT(request: Request) {
       message: 'Profil został pomyślnie zaktualizowany'
     });
   } catch (error) {
+    console.error('PUT /api/users error:', error);
     return NextResponse.json({ error: 'Błąd podczas aktualizacji profilu' }, { status: 500 });
   }
 }

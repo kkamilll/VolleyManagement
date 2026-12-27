@@ -896,7 +896,7 @@ export function TrainingPlannerContent({
                 Założenia & Plany • <span className="text-gradient-cyan">Treningi, Sparingi, Mecze</span>
               </h1>
               <span className="hidden sm:inline-block text-[11px] text-slate-500 font-medium">
-                Rozpiski ćwiczeń z rysunkami boiska • Założenia meczowe • Załączniki PDF & Wideo • Wnioski i ocena
+                Ćwiczenia z rysunkami boiska • Założenia meczowe • Załączniki PDF & Wideo • Wnioski i ocena
               </span>
             </div>
           </div>
@@ -916,7 +916,7 @@ export function TrainingPlannerContent({
                 className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs transition flex items-center gap-1.5 shadow-sm"
               >
                 <Plus className="w-4 h-4" />
-                <span>Nowa Rozpiska</span>
+                <span>Nowy plan</span>
               </button>
             )}
           </div>
@@ -950,14 +950,14 @@ export function TrainingPlannerContent({
                   </div>
                   <p className="text-[11px] text-slate-500 truncate">
                     {mode === 'TRAININGS' || fixedEventType === 'TRENING'
-                      ? 'Wybierz trening klubowy, aby edytować konspekt ćwiczeń'
+                      ? 'Wybierz trening klubowy, aby zobaczyć lub zmienić jego plan'
                       : fixedEventType === 'MECZ'
                       ? 'Wybierz mecz ligowy z terminarza'
                       : fixedEventType === 'SPARING'
                       ? 'Wybierz sparing kontrolny'
                       : fixedEventType === 'TURNIEJ'
                       ? 'Wybierz turniej siatkarski'
-                      : 'Wybierz jednostkę z terminarza'}
+                      : 'Wybierz wydarzenie z terminarza'}
                   </p>
                 </div>
               </div>
@@ -1136,7 +1136,7 @@ export function TrainingPlannerContent({
                   onClick={() => { handlePrevEvent(); setShowEventDropdown(false); }}
                   disabled={currentEventIndex <= 0}
                   className="w-10 h-10 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/90 hover:border-amber-400 disabled:opacity-30 disabled:pointer-events-none text-slate-700 flex items-center justify-center transition shrink-0 cursor-pointer active:scale-95"
-                  title="Poprzednia jednostka"
+                  title="Poprzednie wydarzenie"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -1240,14 +1240,14 @@ export function TrainingPlannerContent({
                   onClick={() => { handleNextEvent(); setShowEventDropdown(false); }}
                   disabled={currentEventIndex >= filteredEvents.length - 1}
                   className="w-10 h-10 rounded-xl bg-slate-50 hover:bg-slate-100 border border-slate-200/90 hover:border-amber-400 disabled:opacity-30 disabled:pointer-events-none text-slate-700 flex items-center justify-center transition shrink-0 cursor-pointer active:scale-95"
-                  title="Następna jednostka"
+                  title="Następne wydarzenie"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
               </div>
             ) : (
               <div className="w-full text-xs text-slate-500 bg-slate-50 px-3 py-2.5 rounded-xl border border-dashed border-slate-200">
-                Brak jednostek w wybranym filtrze.
+                Brak wydarzeń w wybranym filtrze.
               </div>
             )}
 
@@ -1361,7 +1361,7 @@ export function TrainingPlannerContent({
             {filteredEvents.length === 0 && (
               <div className="text-center py-6 px-4 bg-slate-50 rounded-2xl border border-dashed border-slate-200 space-y-2 mt-2">
                 <Volleyball className="w-8 h-8 text-emerald-500 mx-auto opacity-75" />
-                <p className="text-xs font-bold text-slate-800">Brak jednostek w wybranym filtrze.</p>
+                <p className="text-xs font-bold text-slate-800">Brak wydarzeń w wybranym filtrze.</p>
                 <p className="text-[11px] text-slate-500">Zmień filtry statusu/czasu lub przejdź do Terminarza, aby dodać nowy trening.</p>
                 <div className="flex items-center justify-center gap-2 pt-1">
                   <button
@@ -1400,7 +1400,7 @@ export function TrainingPlannerContent({
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
-                          Brak rozpisanego konspektu
+                          Brak planu
                         </span>
                         <span className="text-xs font-mono font-bold text-slate-500 flex items-center gap-1">
                           <Clock className="w-3.5 h-3.5 text-amber-600" />
@@ -1442,7 +1442,7 @@ export function TrainingPlannerContent({
                           className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs uppercase tracking-wider transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                         >
                           <Plus className="w-4 h-4 text-white" />
-                          <span>{creating ? 'Tworzenie...' : 'Rozpisz konspekt'}</span>
+                          <span>{creating ? 'Tworzenie...' : 'Przygotuj plan'}</span>
                         </button>
                       )}
 
@@ -1460,8 +1460,8 @@ export function TrainingPlannerContent({
             })() : (
               <div className="bg-white border border-slate-200 rounded-3xl p-12 text-center text-slate-500 space-y-3 shadow-sm">
                 <Volleyball className="w-12 h-12 text-slate-400 mx-auto" />
-                <h3 className="text-base font-bold text-slate-900">Wybierz jednostkę z listy po lewej</h3>
-                <p className="text-xs">Wydarzenia pobierane są z Terminarza (treningi, sparingi, mecze LALS). Kliknij jednostkę, aby przygotować taktykę, ćwiczenia i materiały.</p>
+                <h3 className="text-base font-bold text-slate-900">Wybierz trening z listy powyżej</h3>
+                <p className="text-xs">Wydarzenia pobierane są z Terminarza (treningi, sparingi, mecze LALS). Kliknij wydarzenie, aby przygotować taktykę, ćwiczenia i materiały.</p>
               </div>
             )
           ) : (
@@ -1536,7 +1536,7 @@ export function TrainingPlannerContent({
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
                   <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
                     <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
-                      🎯 Główny cel jednostki:
+                      🎯 Główny cel wydarzenia:
                     </span>
                     <p className="text-slate-900 font-bold leading-snug">
                       {activePlan.mainGoal}
@@ -1774,10 +1774,10 @@ export function TrainingPlannerContent({
                     <div>
                       <h4 className="text-xs font-black uppercase text-slate-800 tracking-wider flex items-center gap-2">
                         <FileText className="w-4 h-4 text-rose-500" />
-                        <span>Materiały Taktyczne, PDF & Scouting dla tej jednostki</span>
+                        <span>Materiały Taktyczne, PDF & Scouting do tego wydarzenia</span>
                       </h4>
                       <p className="text-xs text-slate-500 mt-0.5">
-                        Załączone pliki PDF, rozpiski taktyczne, analizy rywali oraz materiały wideo.
+                        Załączone pliki PDF, taktyki, analizy rywali oraz materiały wideo.
                       </p>
                     </div>
 
@@ -1796,7 +1796,7 @@ export function TrainingPlannerContent({
                     <div className="text-center py-12 px-4 bg-slate-50 rounded-3xl border border-dashed border-slate-200 space-y-3">
                       <FileText className="w-10 h-10 text-rose-400/40 mx-auto" />
                       <p className="text-xs font-bold text-slate-600">
-                        Brak załączonych materiałów do tej jednostki.
+                        Brak załączonych materiałów do tego wydarzenia.
                       </p>
                       <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
                         Możesz dodać plik PDF (np. raport taktyczny, scouting rywala) lub grafikę z założeniami.
@@ -2053,7 +2053,7 @@ export function TrainingPlannerContent({
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <h3 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
                 <Volleyball className="w-5 h-5 text-sky-400" />
-                <span>Rozpisz Nową Jednostkę Treningową</span>
+                <span>Zaplanuj nowy trening</span>
               </h3>
               <button
                 onClick={() => setShowCreateModal(false)}
@@ -2181,7 +2181,7 @@ export function TrainingPlannerContent({
                   disabled={creating}
                   className="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-black shadow-md shadow-sky-500/20"
                 >
-                  {creating ? 'Tworzenie...' : 'Stwórz Rozpiskę'}
+                  {creating ? 'Tworzenie...' : 'Utwórz plan'}
                 </button>
               </div>
             </form>

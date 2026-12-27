@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getEffectiveDatabaseAsync, getActiveSeasonIdFromRequest, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getServerUser, hasPermission } from '@/lib/auth';
+import { rejectInArchiveMode } from '@/lib/api';
 import { TrainingPlan, TrainingExercise, TrainingConclusion, TrainingComment } from '@/lib/types';
 
 export async function GET(req: NextRequest) {
@@ -40,10 +41,8 @@ export async function GET(req: NextRequest) {
 }
 
 export async function POST(req: NextRequest) {
-  const seasonId = getActiveSeasonIdFromRequest(req);
-  if (seasonId) {
-    return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-  }
+  const archived = rejectInArchiveMode(req);
+  if (archived) return archived;
 
   const user = await getServerUser();
   if (!user) {
@@ -82,7 +81,7 @@ export async function POST(req: NextRequest) {
     }
 
     if (!canManage) {
-      return NextResponse.json({ error: 'Brak uprawnień trenera do edycji rozpiski treningowej' }, { status: 403 });
+      return NextResponse.json({ error: 'Brak uprawnień trenera do edycji planu treningu' }, { status: 403 });
     }
 
     if (body.type === 'CREATE_PLAN') {
@@ -240,10 +239,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  const seasonId = getActiveSeasonIdFromRequest(req);
-  if (seasonId) {
-    return NextResponse.json({ error: 'Tryb archiwalny: Dane archiwalne są wyłącznie do odczytu.' }, { status: 403 });
-  }
+  const archived = rejectInArchiveMode(req);
+  if (archived) return archived;
 
   const user = await getServerUser();
   if (!user || !hasPermission(user, 'canManageTactics')) {
