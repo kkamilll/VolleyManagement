@@ -11,7 +11,7 @@ export default function ArchiveModeBanner() {
   if (!isArchiveMode) return null;
 
   return (
-    <div className="sticky top-0 z-50 w-full bg-amber-50 border-b border-amber-300 shadow-sm backdrop-blur-md animate-fadeIn">
+    <div className="print:hidden w-full bg-amber-50 border-b border-amber-300 animate-fadeIn">
       <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         
         <div className="flex items-center gap-2.5 min-w-0">
@@ -20,11 +20,11 @@ export default function ArchiveModeBanner() {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black text-[10px] uppercase tracking-wider">
-                TRYB ARCHIWUM
+              <span className="px-2 py-0.5 rounded-md bg-amber-500 text-slate-950 font-black text-[11px]">
+                Tryb archiwum
               </span>
               <h2 className="text-sm font-black text-slate-900 truncate font-athletic tracking-wide">
-                {activeSeason?.name || 'Zarchiwizowany Sezon'}
+                {activeSeason?.name || 'Zarchiwizowany sezon'}
               </h2>
               {activeSeason?.archivedAt && (
                 <span className="text-[11px] text-amber-800 hidden md:inline">
@@ -65,12 +65,12 @@ export default function ArchiveModeBanner() {
             href="/admin?tab=seasons"
             className="px-2.5 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 border border-amber-300 text-amber-900 text-xs font-bold transition hidden lg:inline-flex items-center gap-1"
           >
-            <span>Centrum Archiwum</span>
+            <span>Centrum archiwum</span>
           </Link>
 
           <button
             onClick={exitArchiveMode}
-            className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider shadow-sm transition flex items-center gap-1.5 cursor-pointer font-athletic"
+            className="px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-sm transition flex items-center gap-1.5 cursor-pointer font-athletic"
             title="Wyłącz tryb archiwum i wróć do bieżącego sezonu 2026/2027"
           >
             <X className="w-3.5 h-3.5 stroke-[3]" />

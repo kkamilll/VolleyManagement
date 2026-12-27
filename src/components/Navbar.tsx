@@ -260,10 +260,10 @@ export default function Navbar() {
               <Crown className="w-5 h-5" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="font-black text-base sm:text-lg tracking-wider uppercase font-athletic text-slate-900">
+              <span className="font-black text-base sm:text-lg font-athletic text-slate-900">
                 SUPERADMIN
               </span>
-              <span className="text-[9px] sm:text-[10px] font-extrabold text-sky-600 tracking-widest uppercase">
+              <span className="text-[10px] sm:text-[11px] font-extrabold text-sky-600">
                 PORTAL DRUŻYN
               </span>
             </div>
@@ -292,7 +292,7 @@ export default function Navbar() {
               }`}
             >
               <Volleyball className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Strona Portalu</span>
+              <span className="hidden sm:inline">Strona portalu</span>
               
             </Link>
             <button
@@ -321,10 +321,10 @@ export default function Navbar() {
               <Volleyball className="w-5 h-5" />
             </div>
             <div className="flex flex-col leading-tight">
-              <span className="whitespace-nowrap font-black text-base sm:text-lg tracking-wider uppercase font-athletic text-slate-900">
+              <span className="whitespace-nowrap font-black text-base sm:text-lg font-athletic text-slate-900">
                 PORTAL DRUŻYN
               </span>
-              <span className="text-[9px] sm:text-[10px] font-extrabold text-amber-600 tracking-widest uppercase">
+              <span className="text-[10px] sm:text-[11px] font-extrabold text-amber-600">
                 SIATKÓWKA
               </span>
             </div>
@@ -340,7 +340,7 @@ export default function Navbar() {
             </Link>
             <Link
               href="/login"
-              className="h-10 px-3.5 sm:px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs uppercase tracking-wider whitespace-nowrap inline-flex items-center gap-1.5 shadow-sm transition"
+              className="h-10 px-3.5 sm:px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs whitespace-nowrap inline-flex items-center gap-1.5 shadow-sm transition"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Zaloguj się</span>
@@ -370,10 +370,10 @@ export default function Navbar() {
                 )}
               </div>
               <div className="flex flex-col shrink-0 leading-tight">
-                <span className="font-black text-base sm:text-lg tracking-wider uppercase font-athletic text-slate-900 group-hover:text-amber-600 transition whitespace-nowrap max-w-[160px] sm:max-w-[220px] truncate">
+                <span className="font-black text-base sm:text-lg font-athletic text-slate-900 group-hover:text-amber-600 transition whitespace-nowrap max-w-[160px] sm:max-w-[220px] truncate">
                   {club?.shortName || 'ANGELS ZTP'}
                 </span>
-                <span className="hidden sm:inline-block text-[9px] sm:text-[10px] font-extrabold text-amber-600 tracking-widest uppercase whitespace-nowrap">
+                <span className="hidden sm:inline-block text-[10px] sm:text-[11px] font-extrabold text-amber-600 whitespace-nowrap">
                   {club?.subtitle || 'VOLLEYBALL TEAM'}
                 </span>
               </div>
@@ -384,7 +384,7 @@ export default function Navbar() {
                 <button
                   type="button"
                   onClick={() => setShowClubSwitcher((v) => !v)}
-                  className="h-9 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-black uppercase tracking-wider inline-flex items-center gap-1.5 transition cursor-pointer"
+                  className="h-9 px-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 text-[11px] font-black inline-flex items-center gap-1.5 transition cursor-pointer"
                   title="Przełącz aktywny klub klienta (SuperAdmin)"
                 >
                   <Building2 className="w-3.5 h-3.5 text-amber-600" />
@@ -394,8 +394,8 @@ export default function Navbar() {
 
                 {showClubSwitcher && (
                   <div className="absolute left-0 top-full mt-2 w-72 bg-white border border-slate-200 rounded-2xl shadow-2xl p-2 z-50 space-y-1">
-                    <div className="px-2.5 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                      Przełącz Klub Klienta
+                    <div className="px-2.5 py-1.5 text-[11px] font-black text-slate-400">
+                      Przełącz klub klienta
                     </div>
                     <div className="max-h-60 overflow-y-auto space-y-1">
                       {allClubs.map((c) => (
@@ -415,7 +415,7 @@ export default function Navbar() {
                           <div className="min-w-0">
                             <div className="truncate">{c.name}</div>
                             {c.city && (
-                              <div className="text-[10px] truncate text-slate-400">
+                              <div className="text-[11px] truncate text-slate-400">
                                 {c.city}
                               </div>
                             )}
@@ -484,7 +484,7 @@ export default function Navbar() {
               >
                 <Bell className="w-4 h-4 text-slate-600" />
                 {unreadCount > 0 && (
-                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-amber-500 text-slate-950 rounded-full text-[10px] font-black flex items-center justify-center shadow-md ring-2 ring-white animate-pulse">
+                  <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 bg-amber-500 text-slate-950 rounded-full text-[11px] font-black flex items-center justify-center shadow-md ring-2 ring-white animate-pulse">
                     {unreadCount}
                   </span>
                 )}
@@ -498,10 +498,10 @@ export default function Navbar() {
                         <Bell className="w-4 h-4" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-black uppercase text-slate-900 tracking-wider">
+                        <h4 className="text-xs font-black text-slate-900">
                           Powiadomienia
                         </h4>
-                        <span className="text-[10px] text-slate-500 font-medium">
+                        <span className="text-[11px] text-slate-500 font-medium">
                           {unreadCount > 0 ? `${unreadCount} nieprzeczytanych` : 'Wszystko odczytane'}
                         </span>
                       </div>
@@ -511,7 +511,7 @@ export default function Navbar() {
                       {user && unreadCount > 0 && (
                         <button
                           onClick={handleMarkAllAsRead}
-                          className="text-[10px] text-sky-600 hover:text-sky-800 font-bold underline transition"
+                          className="text-[11px] text-sky-600 hover:text-sky-800 font-bold underline transition"
                         >
                           Odczytaj wszystkie
                         </button>
@@ -533,7 +533,7 @@ export default function Navbar() {
                       </div>
                       <button
                         onClick={requestBrowserNotifications}
-                        className="px-2.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-[10px] uppercase shrink-0 transition shadow-sm"
+                        className="px-2.5 py-1 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-[11px] shrink-0 transition shadow-sm"
                       >
                         Włącz
                       </button>
@@ -577,23 +577,23 @@ export default function Navbar() {
                             <div className="flex items-center justify-between gap-2">
                               <div className="flex items-center gap-1.5">
                                 {isUrgent ? (
-                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-rose-500 text-white flex items-center gap-1 shadow-sm">
+                                  <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-rose-500 text-white flex items-center gap-1 shadow-sm">
                                     <AlertTriangle className="w-3 h-3 text-white" />
-                                    PILNY
+                                    Pilny
                                   </span>
                                 ) : isImportant ? (
-                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-amber-500 text-slate-950 flex items-center gap-1 shadow-sm">
+                                  <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-amber-500 text-slate-950 flex items-center gap-1 shadow-sm">
                                     <Megaphone className="w-3 h-3 text-slate-950" />
-                                    WAŻNY
+                                    Ważny
                                   </span>
                                 ) : (
-                                  <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
+                                  <span className="px-2 py-0.5 rounded-md text-[11px] font-black bg-sky-50 text-sky-700 border border-sky-200 flex items-center gap-1">
                                     <Bell className="w-3 h-3 text-sky-600" />
-                                    INFORMACJA
+                                    Informacja
                                   </span>
                                 )}
 
-                                <span className="text-[10px] font-mono text-slate-500 flex items-center gap-1">
+                                <span className="text-[11px] font-mono text-slate-500 flex items-center gap-1">
                                   <Clock className="w-3 h-3 text-slate-400" />
                                   {new Date(ann.createdAt).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' })}
                                 </span>
@@ -601,12 +601,12 @@ export default function Navbar() {
 
                               <div>
                                 {!isRead ? (
-                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-sky-600 text-white shadow-sm flex items-center gap-1 animate-pulse">
+                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-600 text-white shadow-sm flex items-center gap-1 animate-pulse">
                                     <span className="w-1.5 h-1.5 rounded-full bg-white" />
-                                    NOWE
+                                    Nowe
                                   </span>
                                 ) : (
-                                  <span className="text-[10px] text-emerald-600 font-bold flex items-center gap-1">
+                                  <span className="text-[11px] text-emerald-600 font-bold flex items-center gap-1">
                                     <CheckCircle2 className="w-3 h-3" /> Odczytano
                                   </span>
                                 )}
@@ -631,7 +631,7 @@ export default function Navbar() {
                                 {user && !isRead && (
                                   <button
                                     onClick={(e) => handleMarkAsRead(ann.id, e)}
-                                    className="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-[10px] font-bold transition flex items-center gap-1"
+                                    className="px-2 py-0.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-300 text-[11px] font-bold transition flex items-center gap-1"
                                   >
                                     <CheckCircle2 className="w-3 h-3" /> Potwierdź
                                   </button>
@@ -691,36 +691,36 @@ export default function Navbar() {
                         {user.name}
                       </span>
                       {user.number && (
-                        <span className="text-[10px] font-mono font-black text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">
+                        <span className="text-[11px] font-mono font-black text-sky-700 bg-sky-50 px-1.5 py-0.5 rounded border border-sky-200">
                           #{user.number}
                         </span>
                       )}
                     </div>
                     <div className="flex items-center gap-1 mt-1 leading-none">
                       {user.isCaptain ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700">
                           <Crown className="w-3 h-3 text-amber-500 shrink-0" />
                           Kapitan
                         </span>
                       ) : user.role === 'TRENER' ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-700 uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700">
                           <Flame className="w-3 h-3 text-sky-500 shrink-0" />
                           Trener
                         </span>
                       ) : user.role === 'KIEROWNIK' ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-700 uppercase tracking-wider">
+                        <span className="inline-flex items-center gap-1 text-[11px] font-bold text-amber-700">
                           <Crown className="w-3 h-3 text-amber-500 shrink-0" />
                           Kierownik
                         </span>
                       ) : (
-                        <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider">
+                        <span className="text-[11px] font-bold text-slate-500">
                           {user.position || 'Zawodnik'}
                         </span>
                       )}
                       {user.position && (user.isCaptain || user.role === 'TRENER' || user.role === 'KIEROWNIK') && (
                         <>
-                          <span className="text-slate-300 text-[9px]">•</span>
-                          <span className="text-[10px] font-medium text-slate-500">
+                          <span className="text-slate-300 text-[10px]">•</span>
+                          <span className="text-[11px] font-medium text-slate-500">
                             {user.position}
                           </span>
                         </>

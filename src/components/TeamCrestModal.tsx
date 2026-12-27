@@ -171,8 +171,8 @@ export default function TeamCrestModal({
               <Shield className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-black tracking-tight text-slate-900 font-athletic uppercase">
-                Herby Drużyn i Rywali
+              <h3 className="text-lg font-black tracking-tight text-slate-900 font-athletic">
+                Herby drużyn i rywali
               </h3>
               <p className="text-xs text-slate-500 font-medium">
                 Dodawaj i edytuj oficjalne herby przeciwników w terminarzu, lidze i tabelach
@@ -205,9 +205,9 @@ export default function TeamCrestModal({
 
           <form onSubmit={handleSave} className="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-800 font-athletic flex items-center gap-1.5">
+              <span className="text-xs font-black text-slate-800 font-athletic flex items-center gap-1.5">
                 <Plus className="w-4 h-4 text-sky-600" />
-                Dodaj lub Zmień Herb
+                Dodaj lub zmień herb
               </span>
               <span className="text-[11px] font-bold text-slate-400">
                 Format: PNG, JPG, SVG
@@ -319,7 +319,7 @@ export default function TeamCrestModal({
                     <span className="text-xs font-black text-slate-900 block font-athletic">
                       {effectiveTeamName}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-medium">
+                    <span className="text-[11px] text-slate-500 font-medium">
                       {(logoMode === 'upload' && logoPreview) || (logoMode === 'url' && logoUrl)
                         ? 'Własny herb aktywny'
                         : 'Domyślna tarcza z inicjałami'}
@@ -333,14 +333,14 @@ export default function TeamCrestModal({
               <button
                 type="submit"
                 disabled={saving || !effectiveTeamName}
-                className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 disabled:opacity-50 text-white text-xs font-black uppercase tracking-wider font-athletic shadow-md transition flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 disabled:opacity-50 text-white text-xs font-black font-athletic shadow-md transition flex items-center gap-2"
               >
                 {saving ? (
                   <span>Zapisywanie...</span>
                 ) : (
                   <>
                     <Check className="w-4 h-4" />
-                    <span>Zapisz Herb Drużyny</span>
+                    <span>Zapisz herb drużyny</span>
                   </>
                 )}
               </button>
@@ -348,8 +348,8 @@ export default function TeamCrestModal({
           </form>
 
           <div className="space-y-3">
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 font-athletic">
-              Zapisane Herby w Bazie ({Object.keys(teamCrests).length})
+            <h4 className="text-xs font-black text-slate-700 font-athletic">
+              Zapisane herby w bazie ({Object.keys(teamCrests).length})
             </h4>
 
             {Object.keys(teamCrests).length === 0 ? (
@@ -371,7 +371,7 @@ export default function TeamCrestModal({
                         <h5 className="text-xs font-black text-slate-900 truncate font-athletic">
                           {name}
                         </h5>
-                        <span className="text-[10px] font-bold text-emerald-600 flex items-center gap-1">
+                        <span className="text-[11px] font-bold text-emerald-600 flex items-center gap-1">
                           <Check className="w-3 h-3" /> Herb przypisany
                         </span>
                       </div>

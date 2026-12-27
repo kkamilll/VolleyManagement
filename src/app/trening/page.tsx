@@ -1,32 +1,13 @@
 'use client';
 
 import React, { Suspense } from 'react';
-import Link from 'next/link';
 import { TrainingPlannerContent } from '@/components/TrainingPlanner';
-import { Compass, Calendar } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 
 function TreningPageInner() {
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-8 pb-24 md:pb-16 space-y-6 sm:space-y-8">
-      <PageHeader section="trainings">
-        <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
-          <Link
-            href="/taktyka"
-            className="h-10 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 hover:text-slate-900 border border-slate-200 hover:border-amber-400 transition shadow-2xs font-bold text-xs flex items-center justify-center gap-1.5 whitespace-nowrap"
-          >
-            <Compass className="w-4 h-4 text-amber-600 shrink-0" />
-            <span>Tablica Taktyczna</span>
-          </Link>
-          <Link
-            href="/events"
-            className="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-bold text-xs flex items-center justify-center gap-1.5 transition shadow-sm whitespace-nowrap"
-          >
-            <Calendar className="w-4 h-4 text-white shrink-0" />
-            <span>Terminarz Klubu</span>
-          </Link>
-        </div>
-      </PageHeader>
+      <PageHeader section="trainings" />
 
       <TrainingPlannerContent mode="TRAININGS" hideHeader={true} />
     </div>

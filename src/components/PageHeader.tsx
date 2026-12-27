@@ -25,7 +25,7 @@ export default function PageHeader({ section, title, description, badge, childre
         </div>
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight font-athletic text-slate-900 leading-tight">
+            <h1 className="text-xl sm:text-2xl font-black tracking-tight font-athletic text-slate-900 leading-tight">
               {title || label}
             </h1>
             {badge}

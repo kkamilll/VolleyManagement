@@ -240,8 +240,8 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             <User className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base sm:text-lg font-black text-slate-950 tracking-tight font-athletic uppercase">
-              Mój Profil Zawodnika
+            <h3 className="text-base sm:text-lg font-black text-slate-950 tracking-tight font-athletic">
+              Mój profil zawodnika
             </h3>
             <p className="text-xs text-slate-500">
               Edycja danych, pozycji na boisku i zdjęcia profilowego
@@ -295,24 +295,24 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
 
             <div className="flex items-center justify-center sm:justify-start gap-1.5 flex-wrap">
               {user.isCaptain && (
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 shadow-2xs">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 shadow-2xs">
                   <Crown className="w-3 h-3 text-amber-700" />
                   Kapitan
                 </span>
               )}
               {user.role === 'KIEROWNIK' && !user.isCaptain && (
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 shadow-2xs">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 shadow-2xs">
                   <Crown className="w-3 h-3 text-amber-700" />
                   Kierownik
                 </span>
               )}
               {user.role === 'TRENER' && (
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-100 text-sky-900 border border-sky-300 flex items-center gap-1 shadow-2xs">
+                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-sky-100 text-sky-900 border border-sky-300 flex items-center gap-1 shadow-2xs">
                   <Flame className="w-3 h-3 text-sky-600" />
                   Trener
                 </span>
               )}
-              <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-700 border border-slate-200">
+              <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-white text-slate-700 border border-slate-200">
                 {position}
               </span>
             </div>
@@ -371,7 +371,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
         <form onSubmit={handleSave} className="space-y-4 text-xs">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Imię i nazwisko *
               </label>
               <div className="relative">
@@ -387,7 +387,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Numer na koszulce (#)
               </label>
               <div className="relative">
@@ -407,7 +407,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Pozycja na boisku
               </label>
               <div className="relative">
@@ -429,7 +429,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Numer telefonu
               </label>
               <div className="relative">
@@ -447,7 +447,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Wzrost (cm)
               </label>
               <div className="relative">
@@ -465,7 +465,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+              <label className="block text-[11px] font-bold text-slate-600 mb-1">
                 Adres e-mail (Login)
               </label>
               <input
@@ -534,7 +534,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
                     type="button"
                     disabled={changingPassword}
                     onClick={handleChangePassword}
-                    className="w-full h-9 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black uppercase tracking-wider text-[11px] transition cursor-pointer disabled:opacity-50"
+                    className="w-full h-9 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-[11px] transition cursor-pointer disabled:opacity-50"
                   >
                     {changingPassword ? 'Zmienianie hasła...' : 'Zapisz nowe hasło'}
                   </button>
@@ -581,7 +581,7 @@ export default function UserProfileModal({ isOpen, onClose }: UserProfileModalPr
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black uppercase tracking-wider text-xs shadow-md transition flex items-center gap-1.5 disabled:opacity-50"
+                className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow-md transition flex items-center gap-1.5 disabled:opacity-50"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>{saving ? 'Zapisywanie...' : 'Zapisz Zmiany'}</span>

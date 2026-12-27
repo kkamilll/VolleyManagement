@@ -10,11 +10,11 @@ export default function NotFound() {
           <Volleyball className="w-10 h-10 animate-bounce" />
         </div>
         
-        <span className="text-[11px] font-mono uppercase tracking-widest text-sky-400 font-bold px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20">
+        <span className="text-[11px] font-mono text-sky-400 font-bold px-3 py-1 rounded-full bg-sky-500/10 border border-sky-500/20">
           Aut! Błąd 404
         </span>
 
-        <h1 className="text-2xl font-black text-white mt-3 uppercase tracking-wider">
+        <h1 className="text-2xl font-black text-white mt-3">
           Piłka w aucie
         </h1>
 
@@ -28,7 +28,7 @@ export default function NotFound() {
             className="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-gradient-to-r from-sky-500 to-sky-600 hover:from-sky-400 hover:to-sky-500 text-slate-950 font-black text-xs flex items-center justify-center gap-2 transition shadow-lg shadow-sky-500/20"
           >
             <Home className="w-4 h-4" />
-            <span>Strona Główna</span>
+            <span>Strona główna</span>
           </Link>
           <Link
             href="/rozgrywki?tab=liga"

@@ -376,13 +376,13 @@ export default function SuperAdminPage() {
     return (
       <div className="min-h-[65vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
         <ShieldAlert className="w-12 h-12 text-rose-500" />
-        <h1 className="text-xl font-black uppercase text-slate-900">Brak dostępu SuperAdmina</h1>
+        <h1 className="text-xl font-black text-slate-900">Brak dostępu SuperAdmina</h1>
         <p className="text-sm text-slate-600 max-w-md">
           Ten panel służy do zarządzania wszystkimi klubami klientów na platformie i jest dostępny wyłącznie dla właściciela portalu.
         </p>
         <Link
           href="/"
-          className="h-10 px-5 rounded-xl bg-sky-600 text-white font-bold text-xs uppercase inline-flex items-center gap-2"
+          className="h-10 px-5 rounded-xl bg-sky-600 text-white font-bold text-xs inline-flex items-center gap-2"
         >
           Wróć do swojego klubu
         </Link>
@@ -420,11 +420,11 @@ export default function SuperAdminPage() {
               </div>
               <div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-xl sm:text-2xl font-black uppercase tracking-tight font-athletic text-slate-900">
-                    Zarządzanie Klubami
+                  <h1 className="text-xl sm:text-2xl font-black tracking-tight font-athletic text-slate-900">
+                    Zarządzanie klubami
                   </h1>
                   {storageInfo && (
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[10px] font-mono font-bold">
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono font-bold">
                       <Database className="w-3 h-3 text-emerald-600" />
                       <span>{storageInfo.mode}: {storageInfo.dbName}</span>
                     </span>
@@ -457,10 +457,10 @@ export default function SuperAdminPage() {
               <button
                 type="button"
                 onClick={() => setShowCreateModal(true)}
-                className="col-span-2 sm:col-span-1 h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap active:scale-95"
+                className="col-span-2 sm:col-span-1 h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs inline-flex items-center justify-center gap-1.5 shadow-sm transition cursor-pointer whitespace-nowrap active:scale-95"
               >
                 <Plus className="w-4 h-4 stroke-[3]" />
-                <span>Nowy Klub</span>
+                <span>Nowy klub</span>
               </button>
             </div>
           </div>
@@ -468,9 +468,9 @@ export default function SuperAdminPage() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-4 border-t border-slate-100">
             <div className="rounded-2xl bg-sky-50/70 border border-sky-200/80 p-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-black uppercase tracking-wider text-sky-700">Kluby</div>
+                <div className="text-[11px] font-black text-sky-700">Kluby</div>
                 <div className="text-2xl font-black font-mono text-slate-900 mt-0.5">{clubs.length}</div>
-                <div className="text-[10px] font-semibold text-sky-700/80 mt-0.5">
+                <div className="text-[11px] font-semibold text-sky-700/80 mt-0.5">
                   {activeCount} aktywnych • {suspendedCount} zaw.
                 </div>
               </div>
@@ -481,9 +481,9 @@ export default function SuperAdminPage() {
 
             <div className="rounded-2xl bg-sky-50/70 border border-sky-200/80 p-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-black uppercase tracking-wider text-sky-700">Użytkownicy</div>
+                <div className="text-[11px] font-black text-sky-700">Użytkownicy</div>
                 <div className="text-2xl font-black font-mono text-slate-900 mt-0.5">{totalUsers}</div>
-                <div className="text-[10px] font-semibold text-sky-700/80 mt-0.5">
+                <div className="text-[11px] font-semibold text-sky-700/80 mt-0.5">
                   {totalPlayers} zaw. • {totalStaff} sztabu
                 </div>
               </div>
@@ -494,9 +494,9 @@ export default function SuperAdminPage() {
 
             <div className="rounded-2xl bg-emerald-50/70 border border-emerald-200/80 p-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-black uppercase tracking-wider text-emerald-700">Mecze &amp; Wydarzenia</div>
+                <div className="text-[11px] font-black text-emerald-700">Mecze i wydarzenia</div>
                 <div className="text-2xl font-black font-mono text-slate-900 mt-0.5">{totalMatches + totalEvents}</div>
-                <div className="text-[10px] font-semibold text-emerald-700/80 mt-0.5">
+                <div className="text-[11px] font-semibold text-emerald-700/80 mt-0.5">
                   {totalMatches} meczów • {totalEvents} wyd.
                 </div>
               </div>
@@ -507,9 +507,9 @@ export default function SuperAdminPage() {
 
             <div className="rounded-2xl bg-amber-50/70 border border-amber-200/80 p-3.5 flex items-center justify-between">
               <div>
-                <div className="text-[11px] font-black uppercase tracking-wider text-amber-800">Baza &amp; Zawartość</div>
+                <div className="text-[11px] font-black text-amber-800">Baza i zawartość</div>
                 <div className="text-2xl font-black font-mono text-slate-900 mt-0.5">{totalDbKb} <span className="text-xs font-bold text-slate-500">KB</span></div>
-                <div className="text-[10px] font-semibold text-amber-800/80 mt-0.5">
+                <div className="text-[11px] font-semibold text-amber-800/80 mt-0.5">
                   {totalTactics} taktyk • {totalTrainings} tren.
                 </div>
               </div>
@@ -542,8 +542,8 @@ export default function SuperAdminPage() {
               type="button"
               onClick={() => setStatusFilter(tab.id as any)}
               className={`h-full px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${statusFilter === tab.id
-                ? 'bg-sky-600 text-white font-black shadow-xs'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'tab-on'
+                : 'tab-off'
                 }`}
             >
               {tab.label}
@@ -577,10 +577,10 @@ export default function SuperAdminPage() {
           <div className="hidden xl:block bg-white border border-slate-200 rounded-3xl shadow-xs overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-50/90 border-b border-slate-200 text-[10px] font-black uppercase tracking-wider text-slate-500 whitespace-nowrap">
+                <tr className="bg-slate-50/90 border-b border-slate-200 text-[11px] font-black text-slate-500 whitespace-nowrap">
                   <th className="py-3 px-3.5">Klub</th>
-                  <th className="py-3 px-2.5">Zarząd Klubu</th>
-                  <th className="py-3 px-2.5">Kod Zaproszenia</th>
+                  <th className="py-3 px-2.5">Zarząd klubu</th>
+                  <th className="py-3 px-2.5">Kod zaproszenia</th>
                   <th className="py-3 px-2.5 text-center">Statystyki</th>
                   <th className="py-3 px-2.5">Status</th>
                   <th className="py-3 px-3.5 text-right">Akcje</th>
@@ -607,13 +607,13 @@ export default function SuperAdminPage() {
                             )}
                           </div>
                           <div className="min-w-0">
-                            <div className="font-black text-sm uppercase tracking-tight font-athletic text-slate-900 truncate max-w-[180px]">
+                            <div className="font-black text-sm tracking-tight font-athletic text-slate-900 truncate max-w-[180px]">
                               {c.name}
                             </div>
                             <div className="text-[11px] text-slate-500 truncate max-w-[180px] mt-0.5">
                               {c.city ? `${c.city} • ` : ''}{c.leagueName}
                             </div>
-                            <div className="text-[10px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">
+                            <div className="text-[11px] font-mono text-slate-400 mt-0.5 whitespace-nowrap">
                               ID: {c.id} • {formatShortDate(c.createdAt)}
                             </div>
                           </div>
@@ -625,7 +625,7 @@ export default function SuperAdminPage() {
                           {managersList.map((m, idx) => (
                             <div key={idx} className="leading-tight">
                               <div className="font-bold text-slate-900 truncate max-w-[165px]">{m.name}</div>
-                              <div className="text-[10px] text-slate-500 font-mono truncate max-w-[165px]" title={m.email}>{m.email}</div>
+                              <div className="text-[11px] text-slate-500 font-mono truncate max-w-[165px]" title={m.email}>{m.email}</div>
                             </div>
                           ))}
                         </div>
@@ -673,7 +673,7 @@ export default function SuperAdminPage() {
                               <span>{c.matchesCount}</span>
                             </span>
                           </div>
-                          <div className="text-[10px] font-mono text-slate-400">
+                          <div className="text-[11px] font-mono text-slate-400">
                             {c.dbSizeKb ?? 0} KB • {formatShortDate(c.lastActivityAt)}
                           </div>
                         </div>
@@ -681,7 +681,7 @@ export default function SuperAdminPage() {
 
                       <td className="py-3 px-2.5 whitespace-nowrap">
                         <span
-                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black uppercase ${c.isActive
+                          className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-black ${c.isActive
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-rose-50 text-rose-700 border border-rose-200'
                             }`}
@@ -776,7 +776,7 @@ export default function SuperAdminPage() {
                         )}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-sm font-black uppercase font-athletic text-slate-900 truncate">
+                        <h3 className="text-sm font-black font-athletic text-slate-900 truncate">
                           {c.name}
                         </h3>
                         <p className="text-[11px] text-slate-500 truncate">
@@ -786,7 +786,7 @@ export default function SuperAdminPage() {
                     </div>
 
                     <span
-                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-black uppercase shrink-0 ${c.isActive
+                      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-black shrink-0 ${c.isActive
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : 'bg-rose-50 text-rose-700 border border-rose-200'
                         }`}
@@ -875,8 +875,8 @@ export default function SuperAdminPage() {
                 <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center">
                   <Building2 className="w-4 h-4" />
                 </div>
-                <h2 className="text-base font-black uppercase tracking-tight font-athletic">
-                  Nowy Klub Klienta
+                <h2 className="text-base font-black tracking-tight font-athletic">
+                  Nowy klub klienta
                 </h2>
               </div>
               <button
@@ -947,8 +947,8 @@ export default function SuperAdminPage() {
               </div>
 
               <div className="pt-3 border-t border-slate-100 space-y-3">
-                <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">
-                  Konto Kierownika Klubu
+                <div className="text-[11px] font-black text-slate-400">
+                  Konto kierownika klubu
                 </div>
                 <input
                   type="text"
@@ -1001,7 +1001,7 @@ export default function SuperAdminPage() {
                 <button
                   type="submit"
                   disabled={creating}
-                  className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
+                  className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs cursor-pointer disabled:opacity-50 transition"
                 >
                   {creating ? 'Tworzenie...' : 'Utwórz Klub'}
                 </button>
@@ -1019,7 +1019,7 @@ export default function SuperAdminPage() {
                 <div className="w-8 h-8 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center">
                   <Megaphone className="w-4 h-4" />
                 </div>
-                <h2 className="text-base font-black uppercase tracking-tight font-athletic">
+                <h2 className="text-base font-black tracking-tight font-athletic">
                   Komunikat do wszystkich klubów
                 </h2>
               </div>
@@ -1091,7 +1091,7 @@ export default function SuperAdminPage() {
                 <button
                   type="submit"
                   disabled={sendingBroadcast}
-                  className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50"
+                  className="h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs cursor-pointer disabled:opacity-50"
                 >
                   {sendingBroadcast ? 'Wysyłanie...' : `Wyślij (${activeCount})`}
                 </button>
@@ -1109,7 +1109,7 @@ export default function SuperAdminPage() {
                 <div className="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center">
                   <Edit3 className="w-4 h-4" />
                 </div>
-                <h2 className="text-base font-black uppercase tracking-tight font-athletic">
+                <h2 className="text-base font-black tracking-tight font-athletic">
                   Zarządzaj: {editingClub.name}
                 </h2>
               </div>
@@ -1124,8 +1124,8 @@ export default function SuperAdminPage() {
 
             <div className="p-6 space-y-6">
               <form onSubmit={handleSaveClubEdit} className="space-y-3.5">
-                <div className="text-[11px] font-black uppercase tracking-wider text-slate-400">
-                  Dane &amp; Wygląd Klubu
+                <div className="text-[11px] font-black text-slate-400">
+                  Dane i wygląd klubu
                 </div>
 
                 <div>
@@ -1176,7 +1176,7 @@ export default function SuperAdminPage() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Herb / Logo (plik lub URL)</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Herb / logo (plik lub URL)</label>
                   <div className="flex gap-2">
                     <label className="h-10 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer shrink-0">
                       <Upload className="w-3.5 h-3.5" />
@@ -1209,14 +1209,14 @@ export default function SuperAdminPage() {
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="w-full h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
+                  className="w-full h-10 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs cursor-pointer disabled:opacity-50 transition"
                 >
                   {savingEdit ? 'Zapisywanie...' : 'Zapisz zmiany klubu'}
                 </button>
               </form>
 
               <div className="pt-5 border-t border-slate-200 space-y-2.5">
-                <div className="text-[11px] font-black uppercase tracking-wider text-rose-600 flex items-center gap-1.5">
+                <div className="text-[11px] font-black text-rose-600 flex items-center gap-1.5">
                   <KeyRound className="w-3.5 h-3.5" />
                   <span>Awaryjny reset hasła kierownika / użytkownika</span>
                 </div>
@@ -1265,7 +1265,7 @@ export default function SuperAdminPage() {
           <div className="bg-white border border-slate-200 rounded-3xl max-w-2xl w-full shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
+                <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
                   <Building2 className="w-4 h-4 text-sky-600" />
                   <span>{detailsClub.name}</span>
                 </h2>
@@ -1285,42 +1285,42 @@ export default function SuperAdminPage() {
             <div className="p-6 space-y-5 max-h-[80vh] overflow-y-auto">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] font-black uppercase text-slate-500">Kadra</div>
+                  <div className="text-[11px] font-black text-slate-500">Kadra</div>
                   <div className="text-lg font-black font-mono text-slate-900">{detailsClub.totalUsers}</div>
-                  <div className="text-[10px] text-slate-500">{detailsClub.playersCount} zaw. / {detailsClub.staffCount} sztab</div>
+                  <div className="text-[11px] text-slate-500">{detailsClub.playersCount} zaw. / {detailsClub.staffCount} sztab</div>
                 </div>
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] font-black uppercase text-slate-500">Aktywność</div>
+                  <div className="text-[11px] font-black text-slate-500">Aktywność</div>
                   <div className="text-lg font-black font-mono text-slate-900">{detailsClub.matchesCount + detailsClub.eventsCount}</div>
-                  <div className="text-[10px] text-slate-500">{detailsClub.matchesCount} mecz. / {detailsClub.eventsCount} wyd.</div>
+                  <div className="text-[11px] text-slate-500">{detailsClub.matchesCount} mecz. / {detailsClub.eventsCount} wyd.</div>
                 </div>
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] font-black uppercase text-slate-500">Taktyki &amp; Treningi</div>
+                  <div className="text-[11px] font-black text-slate-500">Taktyki i treningi</div>
                   <div className="text-lg font-black font-mono text-slate-900">{(detailsClub.tacticsCount || 0) + (detailsClub.trainingsCount || 0)}</div>
-                  <div className="text-[10px] text-slate-500">{detailsClub.tacticsCount || 0} takt. / {detailsClub.trainingsCount || 0} tren.</div>
+                  <div className="text-[11px] text-slate-500">{detailsClub.tacticsCount || 0} takt. / {detailsClub.trainingsCount || 0} tren.</div>
                 </div>
                 <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] font-black uppercase text-slate-500">Rozmiar w bazie</div>
+                  <div className="text-[11px] font-black text-slate-500">Rozmiar w bazie</div>
                   <div className="text-lg font-black font-mono text-slate-900">{detailsClub.dbSizeKb ?? 0} KB</div>
-                  <div className="text-[10px] text-slate-500">limit 16 384 KB</div>
+                  <div className="text-[11px] text-slate-500">limit 16 384 KB</div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
                 <div className="p-3 rounded-xl bg-emerald-50/70 border border-emerald-200">
-                  <div className="text-[10px] font-black uppercase text-emerald-700">Składki opłacone</div>
+                  <div className="text-[11px] font-black text-emerald-700">Składki opłacone</div>
                   <div className="font-mono font-black text-emerald-900 text-sm mt-0.5">
                     {detailsClub.collectedAmount ?? 0} zł
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200">
-                  <div className="text-[10px] font-black uppercase text-amber-800">Składki oczekujące</div>
+                  <div className="text-[11px] font-black text-amber-800">Składki oczekujące</div>
                   <div className="font-mono font-black text-amber-950 text-sm mt-0.5">
                     {detailsClub.pendingAmount ?? 0} zł ({detailsClub.feesCount ?? 0} składek)
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-                  <div className="text-[10px] font-black uppercase text-slate-500">Daty</div>
+                  <div className="text-[11px] font-black text-slate-500">Daty</div>
                   <div className="font-mono text-[11px] text-slate-700 mt-0.5">
                     Utw: {formatShortDate(detailsClub.createdAt)} • Akt: {formatShortDate(detailsClub.lastActivityAt)}
                   </div>
@@ -1329,7 +1329,7 @@ export default function SuperAdminPage() {
 
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-slate-700">
+                  <h3 className="text-xs font-black text-slate-700">
                     Użytkownicy w klubie ({detailsClub.members?.length || 0})
                   </h3>
                   <div className="flex items-center gap-1.5">
@@ -1446,7 +1446,7 @@ export default function SuperAdminPage() {
                       <button
                         type="submit"
                         disabled={addingUser}
-                        className="h-9 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black uppercase tracking-wider cursor-pointer disabled:opacity-50 transition"
+                        className="h-9 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black cursor-pointer disabled:opacity-50 transition"
                       >
                         {addingUser ? 'Dodawanie...' : 'Utwórz konto w klubie'}
                       </button>
@@ -1463,8 +1463,8 @@ export default function SuperAdminPage() {
                         <div className="min-w-0">
                           <div className="font-bold text-slate-900 truncate">
                             {m.number ? `#${m.number} ` : ''}{m.name}
-                            <span className="ml-2 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px] font-mono uppercase">
-                              {m.role}
+                            <span className="ml-2 px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px] font-mono">
+                              {m.role.charAt(0) + m.role.slice(1).toLowerCase()}
                             </span>
                             {m.position && (
                               <span className="ml-1.5 text-[11px] text-slate-500 font-normal">· {m.position}</span>
@@ -1480,7 +1480,7 @@ export default function SuperAdminPage() {
                             openEditModal(target);
                             setResetEmail(m.email);
                           }}
-                          className="h-7 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[10px] font-bold shrink-0 cursor-pointer transition"
+                          className="h-7 px-2.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-[11px] font-bold shrink-0 cursor-pointer transition"
                         >
                           Reset hasła
                         </button>

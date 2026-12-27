@@ -42,6 +42,18 @@ import type {
 const HORIZON_DAYS = 14;
 const MAX_EVENTS = 6;
 
+/** Wydarzenia, które mają swoje miejsce na liście „Do zrobienia”. */
+export function getChecklistEvents(events: EventItem[], now = Date.now()): EventItem[] {
+  const horizon = now + HORIZON_DAYS * 86_400_000;
+  return events
+    .filter((e) => {
+      const t = Date.parse(e.date);
+      return t >= now - 2 * 3_600_000 && t <= horizon && !e.isCompleted && e.status !== 'ZAKONCZONY';
+    })
+    .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
+    .slice(0, MAX_EVENTS);
+}
+
 type TaskKind = 'attendance' | 'tactic' | 'material' | 'plan' | 'scouting' | 'fee' | 'announcement';
 
 interface Task {
@@ -184,7 +196,6 @@ export default function PlayerChecklist({
 
   const { readNow, eventGroups, feeTasks } = useMemo(() => {
     const now = Date.now();
-    const horizon = now + HORIZON_DAYS * 86_400_000;
 
     // 1. Komunikaty, których zawodnik jeszcze nie przeczytał
     const priorityRank = { PILNY: 0, WAZNY: 1, NORMALNY: 2 } as const;
@@ -203,13 +214,7 @@ export default function PlayerChecklist({
       }));
 
     // 2. Nadchodzące wydarzenia i wszystko, co trzeba zrobić przed każdym z nich
-    const upcoming = events
-      .filter((e) => {
-        const t = Date.parse(e.date);
-        return t >= now - 2 * 3_600_000 && t <= horizon && !e.isCompleted && e.status !== 'ZAKONCZONY';
-      })
-      .sort((a, b) => Date.parse(a.date) - Date.parse(b.date))
-      .slice(0, MAX_EVENTS);
+    const upcoming = getChecklistEvents(events, now);
 
     const eventGroups: EventGroup[] = upcoming.map((ev) => {
       const tasks: Task[] = [];
@@ -399,7 +404,7 @@ export default function PlayerChecklist({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           {a.priority !== 'NORMALNY' && (
-                            <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black uppercase ${a.priority === 'PILNY' ? 'bg-rose-600 text-white' : 'bg-amber-100 text-amber-900'}`}>
+                            <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-black ${a.priority === 'PILNY' ? 'bg-rose-600 text-white' : 'bg-amber-100 text-amber-900'}`}>
                               {a.priority === 'PILNY' ? 'Pilne' : 'Ważne'}
                             </span>
                           )}
@@ -446,20 +451,20 @@ export default function PlayerChecklist({
             <div key={event.id} className="px-5 sm:px-6 py-4 space-y-3">
               <div className="flex items-start gap-3">
                 <div className={`w-14 shrink-0 rounded-2xl border text-center py-1.5 ${isSoon ? 'bg-sky-600 border-sky-600 text-white' : 'bg-white border-slate-200 text-slate-900'}`}>
-                  <div className={`text-[10px] font-black uppercase ${isSoon ? 'text-sky-100' : 'text-amber-600'}`}>
+                  <div className={`text-[11px] font-black ${isSoon ? 'text-sky-100' : 'text-amber-600'}`}>
                     {d.toLocaleDateString('pl-PL', { weekday: 'short' })}
                   </div>
                   <div className="text-lg font-black leading-none font-mono">{d.getDate()}</div>
-                  <div className={`text-[10px] font-bold ${isSoon ? 'text-sky-100' : 'text-slate-500'}`}>
+                  <div className={`text-[11px] font-bold ${isSoon ? 'text-sky-100' : 'text-slate-500'}`}>
                     {d.toLocaleDateString('pl-PL', { month: 'short' })}
                   </div>
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className={`text-xs font-black uppercase ${isSoon ? 'text-sky-700' : 'text-slate-500'}`}>
+                    <span className={`text-xs font-black ${isSoon ? 'text-sky-700' : 'text-slate-500'}`}>
                       {rel}, godz. {d.toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}
                     </span>
-                    <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-black uppercase border ${EVENT_TYPE_STYLE[event.type]}`}>
+                    <span className={`px-1.5 py-0.5 rounded-md text-[11px] font-black border ${EVENT_TYPE_STYLE[event.type]}`}>
                       {EVENT_TYPE_LABEL[event.type]}
                     </span>
                   </div>
@@ -479,7 +484,7 @@ export default function PlayerChecklist({
               <ul className="space-y-2 sm:pl-[4.25rem]">
                 {list.map((task) =>
                   task.kind === 'attendance' ? (
-                    <li key={task.id} className={`rounded-2xl border p-3 ${task.done ? 'border-emerald-200 bg-emerald-50/50' : task.urgent ? 'border-rose-200 bg-rose-50/50' : 'border-slate-200 bg-slate-50/60'}`}>
+                    <li key={task.id} className="py-1">
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
                         <div className="flex items-center gap-3 flex-1 min-w-0">
                           {task.done ? (

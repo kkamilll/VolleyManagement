@@ -78,7 +78,7 @@ function LoginFormInner() {
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black font-athletic tracking-tight uppercase text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-black font-athletic tracking-tight text-slate-900">
               {activeClub ? activeClub.name : 'Zaloguj się'}
             </h1>
           </div>
@@ -91,7 +91,7 @@ function LoginFormInner() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-[11px] font-black text-slate-600 mb-1.5">
                 E-mail lub login
               </label>
               <div className="relative">
@@ -108,7 +108,7 @@ function LoginFormInner() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-[11px] font-black text-slate-600 mb-1.5">
                 Hasło
               </label>
               <div className="relative">
@@ -127,7 +127,7 @@ function LoginFormInner() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-sky-600 hover:bg-sky-700 text-white font-black shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98] uppercase"
+              className="w-full h-11 rounded-xl font-athletic text-xs sm:text-sm bg-sky-600 hover:bg-sky-700 text-white font-black shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98] "
             >
               {loading ? (
                 <span className="flex items-center gap-2">

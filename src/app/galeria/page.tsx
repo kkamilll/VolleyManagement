@@ -253,16 +253,16 @@ function GaleriaContent() {
         {canManage && (
           <button
             onClick={() => setShowAddModal(true)}
-            className="w-full sm:w-auto h-10 flex items-center justify-center gap-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs uppercase tracking-wider transition shadow-sm shrink-0 cursor-pointer active:scale-95"
+            className="w-full sm:w-auto h-10 flex items-center justify-center gap-2 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-black text-xs transition shadow-sm shrink-0 cursor-pointer active:scale-95"
           >
             <Plus className="w-4 h-4 stroke-[2.5] shrink-0" />
-            <span>Dodaj Album / Zdjęcia</span>
+            <span>Dodaj album / zdjęcia</span>
           </button>
         )}
       </PageHeader>
 
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs flex-1">
+        <div className="p-1 rounded-2xl bg-slate-200/60 flex-1">
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
             {[
               { id: 'ALL', label: 'Wszystkie', count: photos.length },
@@ -278,13 +278,13 @@ function GaleriaContent() {
                 }}
                 className={`${idx === 0 ? 'col-span-2 sm:col-span-1' : ''} h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 border cursor-pointer active:scale-95 whitespace-nowrap ${
                   categoryFilter === cat.id
-                    ? 'bg-sky-600 text-white border-sky-600 font-black shadow-xs'
-                    : 'bg-white/90 hover:bg-white text-slate-700 hover:text-slate-900 border-slate-200/90'
+                    ? 'tab-on'
+                    : 'tab-off'
                 }`}
               >
                 <span className="truncate">{cat.label}</span>
                 <span
-                  className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono shrink-0 ${
+                  className={`text-[11px] px-1.5 py-0.5 rounded-full font-mono shrink-0 ${
                     categoryFilter === cat.id ? 'bg-amber-400/20 text-amber-300 font-black' : 'bg-slate-100 text-slate-600'
                   }`}
                 >
@@ -324,15 +324,6 @@ function GaleriaContent() {
               ? 'Nie znaleziono zdjęć pasujących do wpisanej frazy.'
               : 'Sztab trenerski i zawodnicy mogą dodawać całe serie zdjęć z meczów.'}
           </p>
-          {canManage && (
-            <button
-              onClick={() => setShowAddModal(true)}
-              className="mt-2 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs shadow-md"
-            >
-              <Plus className="w-4 h-4 stroke-[2.5]" />
-              Dodaj pierwszy album / zdjęcia
-            </button>
-          )}
         </div>
       ) : (
         /* Photos Grid (2 kolumny na telefonie, 3–4 na desktopie) */
@@ -355,7 +346,7 @@ function GaleriaContent() {
                 />
 
                 <div className="absolute top-2 left-2 flex flex-col gap-1 items-start max-w-[calc(100%-3rem)]">
-                  <span className="px-2 py-0.5 rounded-lg text-[9px] sm:text-[10px] font-black uppercase tracking-wider bg-black/75 backdrop-blur-md text-amber-300 border border-white/20">
+                  <span className="px-2 py-0.5 rounded-lg text-[10px] sm:text-[11px] font-black bg-black/75 backdrop-blur-md text-amber-300 border border-white/20">
                     {photo.category === 'MECZ'
                       ? 'Liga'
                       : photo.category === 'SPARING'
@@ -365,7 +356,7 @@ function GaleriaContent() {
                       : 'Klub'}
                   </span>
                   {photo.seriesTitle && (
-                    <span className="hidden sm:flex px-2 py-0.5 rounded-md text-[9px] font-bold bg-slate-950/80 backdrop-blur-md text-white border border-white/15 max-w-[150px] truncate items-center gap-1">
+                    <span className="hidden sm:flex px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-950/80 backdrop-blur-md text-white border border-white/15 max-w-[150px] truncate items-center gap-1">
                       <Layers className="w-2.5 h-2.5 text-amber-400 shrink-0" />
                       <span className="truncate">{photo.seriesTitle}</span>
                     </span>
@@ -394,7 +385,7 @@ function GaleriaContent() {
                 {photo.caption && (
                   <p className="text-[11px] text-slate-500 line-clamp-2">{photo.caption}</p>
                 )}
-                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-400">
                   <span>{photo.date}</span>
                   {photo.uploadedBy && <span className="truncate max-w-[130px] font-medium">{photo.uploadedBy}</span>}
                 </div>
@@ -419,7 +410,7 @@ function GaleriaContent() {
                   {currentPhoto.title}
                 </h3>
                 {currentPhoto.seriesTitle && (
-                  <p className="text-[10px] text-amber-300 truncate">Album: {currentPhoto.seriesTitle}</p>
+                  <p className="text-[11px] text-amber-300 truncate">Album: {currentPhoto.seriesTitle}</p>
                 )}
               </div>
             </div>
@@ -494,7 +485,7 @@ function GaleriaContent() {
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
               <div className="flex items-center gap-2">
                 <Camera className="w-5 h-5 text-amber-500" />
-                <h3 className="text-base font-black text-slate-900 uppercase">Dodaj Album / Fotorelację z Meczu</h3>
+                <h3 className="text-base font-black text-slate-900">Dodaj album / fotorelację z meczu</h3>
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -546,7 +537,7 @@ function GaleriaContent() {
                         key={cat.id}
                         type="button"
                         onClick={() => setPhotoCategory(cat.id as any)}
-                        className={`h-10 px-2 rounded-xl text-xs font-black uppercase transition border cursor-pointer ${
+                        className={`h-10 px-2 rounded-xl text-xs font-black transition border cursor-pointer ${
                           photoCategory === cat.id
                             ? 'bg-sky-600 text-white border-sky-600 shadow-xs'
                             : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-slate-300'
@@ -584,7 +575,7 @@ function GaleriaContent() {
                   >
                     <option value="">-- Wybierz z kalendarza lub wpisz własną nazwę poniżej --</option>
                     {matches.length > 0 && (
-                      <optgroup label="🏐 Mecze z terminarza">
+                      <optgroup label="Mecze z terminarza">
                         {matches.map(m => (
                           <option key={m.id} value={m.id}>
                             {m.date.slice(0, 10)} — {m.matchType || 'Mecz'}: {getOwnTeamName()} vs {m.opponent}
@@ -593,7 +584,7 @@ function GaleriaContent() {
                       </optgroup>
                     )}
                     {events.length > 0 && (
-                      <optgroup label="📅 Wydarzenia z kalendarza">
+                      <optgroup label="Wydarzenia z kalendarza">
                         {events.map(ev => (
                           <option key={ev.id} value={ev.id}>
                             {ev.date.slice(0, 10)} — [{ev.type}] {ev.title}
@@ -672,11 +663,11 @@ function GaleriaContent() {
                       lub kliknij, aby zaznaczyć serię zdjęć z telefonu / komputera (JPG, PNG, WebP)
                     </span>
                     <div className="flex items-center gap-1.5 mt-2 flex-wrap justify-center">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                        ⚡ Wgrywanie wielu zdjęć naraz
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                        Wgrywanie wielu zdjęć naraz
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-900 border border-sky-300">
-                        🔍 Automatyczna optymalizacja wagi
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-300">
+                        Automatyczna optymalizacja wagi
                       </span>
                     </div>
                   </label>
@@ -687,7 +678,7 @@ function GaleriaContent() {
                       <span className="text-xs font-black text-slate-900 font-mono">
                         Wczytywanie i optymalizacja {processingCount} zdjęć...
                       </span>
-                      <span className="text-[10px] text-slate-500">Kompresujemy zdjęcia w locie, aby nie obciążały pamięci telefonu</span>
+                      <span className="text-[11px] text-slate-500">Kompresujemy zdjęcia w locie, aby nie obciążały pamięci telefonu</span>
                     </div>
                   )}
                 </div>
@@ -713,12 +704,12 @@ function GaleriaContent() {
                           <button
                             type="button"
                             onClick={() => handleRemoveFromSeries(idx)}
-                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center opacity-85 hover:opacity-100 transition shadow"
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center opacity-85 hover:opacity-100 transition shadow"
                             title="Usuń z albumu"
                           >
                             ✕
                           </button>
-                          <span className="absolute bottom-1 left-1 text-[9px] font-mono font-bold text-white bg-slate-950/75 px-1 py-0.2 rounded">
+                          <span className="absolute bottom-1 left-1 text-[10px] font-mono font-bold text-white bg-slate-950/75 px-1 py-0.2 rounded">
                             #{idx + 1}
                           </span>
                         </div>
@@ -774,7 +765,7 @@ function GaleriaContent() {
                 <button
                   type="submit"
                   disabled={isSubmitting || (photoSeriesList.length === 0 && !photoSingleUrl.trim())}
-                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider disabled:opacity-50 transition shadow-md shadow-amber-500/20"
+                  className="px-5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black disabled:opacity-50 transition shadow-md shadow-amber-500/20"
                 >
                   {isSubmitting
                     ? 'Zapisywanie...'

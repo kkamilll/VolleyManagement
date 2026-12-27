@@ -90,12 +90,12 @@ export default function CreateClubPage() {
     return (
       <div className="min-h-[65vh] flex flex-col items-center justify-center px-4 text-center space-y-4">
         <Building2 className="w-12 h-12 text-amber-600" />
-        <h1 className="text-xl font-black uppercase text-slate-900">Tylko dla Administratora Portalu</h1>
+        <h1 className="text-xl font-black text-slate-900">Tylko dla administratora portalu</h1>
         <p className="text-sm text-slate-600 max-w-md">
           Nowe kluby i drużyny w portalu może zakładać wyłącznie Administrator. Jeśli chcesz dołączyć do swojej drużyny, użyj kodu zaproszenia od trenera.
         </p>
         <div className="flex items-center gap-2">
-          <Link href="/register" className="h-10 px-4 rounded-xl bg-sky-600 text-white font-bold text-xs uppercase inline-flex items-center">
+          <Link href="/register" className="h-10 px-4 rounded-xl bg-sky-600 text-white font-bold text-xs inline-flex items-center">
             Dołącz kodem
           </Link>
           <Link href="/portal" className="h-10 px-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold text-xs inline-flex items-center">
@@ -130,11 +130,11 @@ export default function CreateClubPage() {
           className="lg:col-span-7 bg-white border border-slate-200 rounded-3xl p-5 sm:p-7 shadow-sm space-y-6"
         >
           <div className="space-y-1.5 border-b border-slate-100 pb-4">
-            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold uppercase tracking-wider">
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200 text-amber-800 text-[11px] font-bold">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Nowa Drużyna w Portalu</span>
+              <span>Nowa drużyna w portalu</span>
             </div>
-            <h1 className="text-2xl font-black uppercase tracking-tight font-athletic text-slate-900">
+            <h1 className="text-2xl font-black tracking-tight font-athletic text-slate-900">
               Załóż własny panel klubu
             </h1>
             <p className="text-xs text-slate-500">
@@ -149,9 +149,9 @@ export default function CreateClubPage() {
           )}
 
           <div className="space-y-3.5">
-            <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <h2 className="text-xs font-black text-slate-500 flex items-center gap-1.5">
               <Building2 className="w-4 h-4 text-amber-600" />
-              <span>1. Dane Drużyny / Klubu</span>
+              <span>1. Dane drużyny / klubu</span>
             </h2>
 
             <div>
@@ -182,7 +182,7 @@ export default function CreateClubPage() {
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Rozgrywki / Liga</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Rozgrywki / liga</label>
                 <div className="relative">
                   <Trophy className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
@@ -217,14 +217,14 @@ export default function CreateClubPage() {
                       <span className="w-4 h-4 rounded-full border border-black/10" style={{ backgroundColor: t.primaryHex }} />
                       <span className="w-4 h-4 rounded-full border border-black/10" style={{ backgroundColor: t.accentHex }} />
                     </div>
-                    <div className="text-[10px] font-bold text-slate-700 truncate">{t.label.split(' ')[0]}</div>
+                    <div className="text-[11px] font-bold text-slate-700 truncate">{t.label.split(' ')[0]}</div>
                   </button>
                 ))}
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Herb / Logo drużyny (opcjonalnie)</label>
+              <label className="block text-xs font-bold text-slate-700 mb-1">Herb / logo drużyny (opcjonalnie)</label>
               <div className="flex flex-col sm:flex-row gap-2">
                 <label className="h-10 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer shrink-0 transition">
                   <Upload className="w-3.5 h-3.5" />
@@ -243,9 +243,9 @@ export default function CreateClubPage() {
           </div>
 
           <div className="space-y-3.5 pt-4 border-t border-slate-100">
-            <h2 className="text-xs font-black uppercase tracking-wider text-slate-500 flex items-center gap-1.5">
+            <h2 className="text-xs font-black text-slate-500 flex items-center gap-1.5">
               <User className="w-4 h-4 text-amber-600" />
-              <span>2. Konto Administratora / Kierownika Drużyny</span>
+              <span>2. Konto administratora / kierownika drużyny</span>
             </h2>
 
             <div>
@@ -296,7 +296,7 @@ export default function CreateClubPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full h-12 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-sm uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition disabled:opacity-50 cursor-pointer active:scale-[0.99]"
+            className="w-full h-12 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-sm flex items-center justify-center gap-2 shadow-md transition disabled:opacity-50 cursor-pointer active:scale-[0.99]"
           >
             <CheckCircle2 className="w-4 h-4" />
             <span>{submitting ? 'Tworzenie klubu...' : 'Utwórz Klub i Wejdź do Panelu'}</span>
@@ -307,8 +307,8 @@ export default function CreateClubPage() {
           <div className="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
             <div className={`h-2 w-full bg-gradient-to-r ${selectedTheme.ribbonClass}`} />
             <div className="p-6 space-y-4">
-              <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">
-                Podgląd Twojego Klubu
+              <div className="text-[11px] font-black text-slate-400">
+                Podgląd Twojego klubu
               </div>
 
               <div className="flex items-center gap-3.5">
@@ -320,7 +320,7 @@ export default function CreateClubPage() {
                   )}
                 </div>
                 <div className="min-w-0">
-                  <div className="text-lg font-black uppercase tracking-tight font-athletic text-slate-900 truncate">
+                  <div className="text-lg font-black tracking-tight font-athletic text-slate-900 truncate">
                     {name.trim() || 'Nazwa Twojej Drużyny'}
                   </div>
                   <div className="text-xs font-semibold text-slate-500 truncate">
@@ -330,7 +330,7 @@ export default function CreateClubPage() {
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2 text-xs text-slate-600">
-                <div className="font-black text-slate-800 uppercase text-[11px]">Co otrzymujesz od razu:</div>
+                <div className="font-black text-slate-800 text-[11px]">Co otrzymujesz od razu:</div>
                 <ul className="space-y-1.5">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />

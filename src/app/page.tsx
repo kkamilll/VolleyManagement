@@ -14,10 +14,9 @@ import {
   AttendanceStatus 
 } from '@/lib/types';
 import { isOwnTeam } from '@/lib/own-team';
-import PlayerChecklist, { EVENT_TYPE_LABEL } from '@/components/PlayerChecklist';
+import PlayerChecklist, { EVENT_TYPE_LABEL, getChecklistEvents } from '@/components/PlayerChecklist';
 import GettingStarted from '@/components/GettingStarted';
 import NextEventCard from '@/components/NextEventCard';
-import { APP_SECTIONS, type AppSection } from '@/lib/app-sections';
 import { getNextUp, getUpcomingEvents } from '@/lib/next-event';
 import { getOnboardingSteps } from '@/lib/onboarding';
 import { canManageEvents } from '@/lib/permissions';
@@ -31,7 +30,6 @@ function DashboardContent() {
   const [events, setEvents] = useState<EventItem[]>([]);
   const [fees, setFees] = useState<Fee[]>([]);
   const [userPayments, setUserPayments] = useState<FeePayment[]>([]);
-  const [treasury, setTreasury] = useState<any>(null);
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
   const [leagueData, setLeagueData] = useState<any>(null);
   const [tactics, setTactics] = useState<TacticalPlay[]>([]);
@@ -72,7 +70,6 @@ function DashboardContent() {
       if (feesRes.status === 'fulfilled' && feesRes.value) {
         setFees(feesRes.value.fees || []);
         setUserPayments(feesRes.value.userPayments || []);
-        setTreasury(feesRes.value.treasury);
       }
       if (annRes.status === 'fulfilled' && annRes.value) {
         setAnnouncements(annRes.value.announcements || []);
@@ -123,12 +120,23 @@ function DashboardContent() {
     (name) => name === clubName || isOwnTeam(name)
   );
   const upcomingEvents = getUpcomingEvents(events);
-  const followingEvents = upcomingEvents.filter((e) => e.id !== nextEvent?.id).slice(0, 4);
-  const pinnedAnnouncement = announcements.find((a) => a.isPinned || a.priority !== 'NORMALNY');
-  const unpaidTotal = userPayments
-    .filter((p) => p.status === 'OCZEKUJE' || p.status === 'ZALEGLE')
-    .reduce((sum, p) => sum + p.amount, 0);
-
+  // Nieprzeczytany komunikat jest już na liście „Do zrobienia”
+  const pinnedAnnouncement = announcements.find((a) => a.isPinned && a.readBy.some((r) => r.userId === user?.id));
+  const showChecklist = Boolean(user) && !isArchiveMode;
+  // Wydarzenia czekające na odpowiedź są już na liście „Do zrobienia”
+  const awaitingAnswer = new Set(
+    showChecklist
+      ? getChecklistEvents(events)
+          .filter((e) => {
+            const status = e.attendees?.find((a) => a.userId === user?.id)?.status;
+            return !status || status === 'NIEPEWNE';
+          })
+          .map((e) => e.id)
+      : []
+  );
+  const followingEvents = upcomingEvents
+    .filter((e) => e.id !== nextEvent?.id && !awaitingAnswer.has(e.id))
+    .slice(0, 3);
   const onboardingSteps = user
     ? getOnboardingSteps(user, {
         players: playersCount,
@@ -138,23 +146,18 @@ function DashboardContent() {
       })
     : [];
 
-  const shortcuts: { section: AppSection; detail: string }[] = [
-    { section: APP_SECTIONS.events, detail: APP_SECTIONS.events.description },
-    {
-      section: APP_SECTIONS.fees,
-      detail: `${unpaidTotal > 0 ? `Do zapłaty: ${unpaidTotal} zł` : 'Nie masz nic do zapłaty'}. W kasie drużyny: ${treasury?.balance ?? 0} zł.`,
-    },
-    { section: APP_SECTIONS.tactics, detail: APP_SECTIONS.tactics.description },
-    { section: APP_SECTIONS.help, detail: APP_SECTIONS.help.description },
-  ];
-
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-8 pb-28 md:pb-12 space-y-6">
       <div>
         <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
           Cześć{user?.name ? `, ${user.name.split(' ')[0]}` : ''}!
         </h1>
-        <p className="text-sm text-slate-600 mt-1">Zacznij od góry: najpierw to, co jest do zrobienia, niżej plany drużyny.</p>
+        <p className="text-sm text-slate-600 mt-1">
+          Nie wiesz, od czego zacząć?{' '}
+          <Link href="/pomoc" className="font-bold text-sky-700 hover:text-sky-900 underline underline-offset-2">
+            Zajrzyj do Pomocy
+          </Link>
+        </p>
       </div>
 
       {loading ? (
@@ -164,9 +167,10 @@ function DashboardContent() {
         </div>
       ) : (
         <>
-          {user && !isArchiveMode && (
-            <>
-              <GettingStarted userId={user.id} steps={onboardingSteps} />
+          {user && !isArchiveMode && <GettingStarted userId={user.id} steps={onboardingSteps} />}
+
+          <div className={`grid grid-cols-1 gap-6 items-start ${showChecklist ? 'lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]' : ''}`}>
+            {showChecklist && user && (
               <PlayerChecklist
                 userId={user.id}
                 events={events}
@@ -181,45 +185,41 @@ function DashboardContent() {
                 onRefresh={fetchData}
                 attendanceBusy={updatingAttendance}
               />
-            </>
-          )}
-
-          <NextEventCard
-            event={nextEvent}
-            fixture={fixture}
-            clubName={clubName}
-            crests={leagueData?.teamCrests}
-            canPlan={!isArchiveMode && canManageEvents(user)}
-          />
-
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-            <section aria-labelledby="following-title" className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
-              <div className="flex items-center justify-between gap-3 mb-3">
-                <h2 id="following-title" className="text-lg font-black text-slate-900">
-                  Później w planach
-                </h2>
-                <Link href="/events" className="text-sm font-bold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1">
-                  Cały terminarz
-                  <ChevronRight className="w-4 h-4" />
-                </Link>
-              </div>
-              {followingEvents.length > 0 ? (
-                <ul className="divide-y divide-slate-100">
-                  {followingEvents.map((ev) => (
-                    <FollowingEvent key={ev.id} event={ev} status={ev.attendees?.find((a) => a.userId === user?.id)?.status} />
-                  ))}
-                </ul>
-              ) : (
-                <p className="text-sm text-slate-600 py-2">Na razie nie ma kolejnych terminów.</p>
-              )}
-            </section>
+            )}
 
             <div className="space-y-6">
+              <NextEventCard
+                event={nextEvent}
+                fixture={fixture}
+                clubName={clubName}
+                crests={leagueData?.teamCrests}
+                canPlan={!isArchiveMode && canManageEvents(user)}
+              />
+
+              {followingEvents.length > 0 && (
+                <section aria-labelledby="following-title" className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
+                  <div className="flex items-center justify-between gap-3 mb-1">
+                    <h2 id="following-title" className="text-lg font-black text-slate-900">
+                      Później w planach
+                    </h2>
+                    <Link href="/events" className="text-sm font-bold text-sky-700 hover:text-sky-900 inline-flex items-center gap-1">
+                      Terminarz
+                      <ChevronRight className="w-4 h-4" />
+                    </Link>
+                  </div>
+                  <ul className="divide-y divide-slate-100">
+                    {followingEvents.map((ev) => (
+                      <FollowingEvent key={ev.id} event={ev} status={ev.attendees?.find((a) => a.userId === user?.id)?.status} />
+                    ))}
+                  </ul>
+                </section>
+              )}
+
               {pinnedAnnouncement && (
                 <section aria-labelledby="pinned-title" className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
                   <div className="flex items-center gap-2 text-sm font-bold text-amber-700">
                     <Pin className="w-4 h-4" />
-                    Ważny komunikat
+                    Przypięty komunikat
                   </div>
                   <h2 id="pinned-title" className="text-base font-black text-slate-900 mt-2">
                     {pinnedAnnouncement.title}
@@ -230,31 +230,6 @@ function DashboardContent() {
                   </p>
                 </section>
               )}
-
-              <nav aria-labelledby="shortcuts-title" className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm">
-                <h2 id="shortcuts-title" className="text-lg font-black text-slate-900 mb-2">
-                  Gdzie co znajdziesz
-                </h2>
-                <ul className="-mx-2">
-                  {shortcuts.map(({ section, detail }) => {
-                    const Icon = section.icon;
-                    return (
-                      <li key={section.id}>
-                        <Link href={section.href} className="flex items-center gap-3 p-2 rounded-2xl hover:bg-slate-50 transition">
-                          <span className="w-10 h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0">
-                            <Icon className="w-5 h-5" />
-                          </span>
-                          <span className="min-w-0 flex-1">
-                            <span className="block text-sm font-bold text-slate-900">{section.label}</span>
-                            <span className="block text-sm text-slate-600">{detail}</span>
-                          </span>
-                          <ChevronRight className="w-4 h-4 text-slate-400 shrink-0" />
-                        </Link>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </nav>
             </div>
           </div>
         </>

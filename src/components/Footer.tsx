@@ -28,7 +28,7 @@ export default function Footer() {
               <Volleyball className="w-3.5 h-3.5" />
             </div>
           )}
-          <span className="font-black text-slate-900 tracking-wider uppercase font-athletic">
+          <span className="font-black text-slate-900 font-athletic">
             {isPortalView ? 'PORTAL DRUŻYN' : club?.shortName || 'ANGELS ZTP'}
           </span>
           <span className="text-slate-300 text-xs hidden sm:inline">•</span>

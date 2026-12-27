@@ -60,12 +60,12 @@ export default function RegisterPage() {
               <Volleyball className="w-8 h-8" />
             </div>
 
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-athletic font-bold tracking-widest uppercase">
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-50 border border-sky-200 text-sky-700 text-[11px] font-athletic font-bold">
               <Volleyball className="w-3 h-3 text-sky-600" />
-              <span>Rejestracja Zawodnika</span>
+              <span>Rejestracja zawodnika</span>
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black font-athletic tracking-tight uppercase text-slate-900">
+            <h1 className="text-2xl sm:text-3xl font-black font-athletic tracking-tight text-slate-900">
               Dołącz do drużyny
             </h1>
             <p className="text-xs text-slate-500">
@@ -81,7 +81,7 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-[11px] font-black text-slate-600 mb-1.5">
                 Kod zaproszenia klubu *
               </label>
               <div className="relative">
@@ -106,8 +106,8 @@ export default function RegisterPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
-                  Imię i Nazwisko *
+                <label className="block text-[11px] font-black text-slate-600 mb-1.5">
+                  Imię i nazwisko *
                 </label>
                 <div className="relative">
                   <User className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -123,7 +123,7 @@ export default function RegisterPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
+                <label className="block text-[11px] font-black text-slate-600 mb-1.5">
                   Adres e-mail *
                 </label>
                 <div className="relative">
@@ -141,7 +141,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1.5">
+              <label className="block text-[11px] font-black text-slate-600 mb-1.5">
                 Hasło *
               </label>
               <div className="relative">
@@ -158,8 +158,8 @@ export default function RegisterPage() {
             </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-3">
-                <span className="text-[10px] font-black font-athletic text-sky-600 uppercase tracking-widest block">
-                  Parametry Boiskowe
+                <span className="text-[11px] font-black font-athletic text-sky-600 block">
+                  Parametry boiskowe
                 </span>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
@@ -218,7 +218,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full h-11 rounded-xl font-athletic tracking-wider text-xs sm:text-sm bg-sky-600 hover:bg-sky-700 text-white font-black uppercase shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98]"
+              className="w-full h-11 rounded-xl font-athletic text-xs sm:text-sm bg-sky-600 hover:bg-sky-700 text-white font-black shadow-md shadow-sky-600/20 transition-all flex items-center justify-center gap-2 disabled:opacity-50 mt-2 cursor-pointer active:scale-[0.98]"
             >
               {loading ? 'Rejestrowanie profilu...' : 'Utwórz konto i dołącz'}
               <ArrowRight className="w-4 h-4" />

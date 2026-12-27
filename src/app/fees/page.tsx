@@ -39,6 +39,29 @@ import { hasPermission } from '@/lib/permissions';
 import { Fee, FeePayment, User, PaymentMethod, TreasuryExpense } from '@/lib/types';
 import { getOwnTeamName } from '@/lib/own-team';
 
+const FEE_TYPE_LABEL: Record<string, string> = {
+  MIESIECZNA: 'Składka miesięczna',
+  TURNIEJ: 'Turniej',
+  SPRZET: 'Sprzęt',
+  INNA: 'Inna opłata',
+};
+
+const formatDate = (value?: string) => (value ? new Date(value).toLocaleDateString('pl-PL') : '-');
+
+const PAYMENT_STATUS_LABEL: Record<FeePayment['status'], string> = {
+  OPLACONE: 'Opłacone',
+  OCZEKUJE: 'Do zapłaty',
+  ZALEGLE: 'Po terminie',
+};
+
+const PAYMENT_METHOD_LABEL: Record<string, string> = {
+  BLIK: 'BLIK',
+  PRZELEW: 'Przelew',
+  KARTA: 'Karta',
+  GOTOWKA: 'Gotówka',
+  'GOTÓWKA': 'Gotówka',
+};
+
 function FeesContent() {
   const { user } = useAuth();
   const searchParams = useSearchParams();
@@ -409,7 +432,7 @@ function FeesContent() {
       case 'SPRZET':
         return { label: 'Sprzęt & Piłki', icon: '🏐', color: 'bg-amber-50 text-amber-900 border-amber-200' };
       case 'TURNIEJ':
-        return { label: 'Wpisowe Turniej', icon: '🏆', color: 'bg-sky-50 text-sky-800 border-sky-200' };
+        return { label: 'Wpisowe na turniej', icon: '🏆', color: 'bg-sky-50 text-sky-800 border-sky-200' };
       case 'WODA_ODZYWKI':
         return { label: 'Woda & Napoje', icon: '💧', color: 'bg-cyan-50 text-cyan-800 border-cyan-200' };
       case 'SPONSOR':
@@ -417,15 +440,15 @@ function FeesContent() {
       case 'DAROWIZNA':
         return { label: 'Darowizna / Zbiórka', icon: '🎁', color: 'bg-teal-50 text-teal-800 border-teal-200' };
       case 'NAGRODA':
-        return { label: 'Nagroda Pieniężna', icon: '🥇', color: 'bg-amber-50 text-amber-900 border-amber-200' };
+        return { label: 'Nagroda pieniężna', icon: '🥇', color: 'bg-amber-50 text-amber-900 border-amber-200' };
       case 'SKLADKI':
-        return { label: 'Wpływy ze Składek', icon: '💳', color: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
+        return { label: 'Wpływy ze składek', icon: '💳', color: 'bg-emerald-50 text-emerald-800 border-emerald-200' };
       case 'ZWROT':
         return { label: 'Zwrot / Refundacja', icon: '🔄', color: 'bg-sky-50 text-sky-800 border-sky-200' };
       default:
         return type === 'INCOME'
-          ? { label: 'Inny Przychód', icon: '💵', color: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
-          : { label: 'Inne Wydatki', icon: '📦', color: 'bg-slate-100 text-slate-700 border-slate-200' };
+          ? { label: 'Inny przychód', icon: '💵', color: 'bg-emerald-50 text-emerald-800 border-emerald-200' }
+          : { label: 'Inne wydatki', icon: '📦', color: 'bg-slate-100 text-slate-700 border-slate-200' };
     }
   };
 
@@ -622,7 +645,7 @@ function FeesContent() {
               >
                 <Settings className="w-3.5 h-3.5 text-slate-500 shrink-0" />
                 <span className="sm:hidden">Składki</span>
-                <span className="hidden sm:inline">Składki ({fees.length})</span>
+                <span className="hidden sm:inline">Lista składek</span>
               </button>
             )}
           </div>
@@ -640,18 +663,18 @@ function FeesContent() {
                   title="Zarejestruj wydatek lub przychód kasy drużyny"
                 >
                   <Coins className="w-4 h-4 text-amber-600 shrink-0" />
-                  <span className="sm:hidden">+ Wydatek</span>
-                  <span className="hidden sm:inline">+ Wydatek / Przychód</span>
+                  <span className="sm:hidden">Wydatek</span>
+                  <span className="hidden sm:inline">Wydatek / przychód</span>
                 </button>
               )}
 
               {isManager && (
                 <button
                   onClick={() => setShowCreateModal(true)}
-                  className="h-10 flex items-center justify-center gap-1.5 px-3 sm:px-4 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm hover:shadow whitespace-nowrap cursor-pointer active:scale-95"
+                  className="h-10 flex items-center justify-center gap-1.5 px-3 sm:px-4 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm hover:shadow whitespace-nowrap cursor-pointer active:scale-95"
                 >
                   <Plus className="w-4 h-4 shrink-0" />
-                  <span>Nowa Składka</span>
+                  <span>Nowa składka</span>
                 </button>
               )}
             </div>
@@ -659,19 +682,19 @@ function FeesContent() {
         </div>
       </PageHeader>
 
-      <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
+      <div className="p-1 rounded-2xl bg-slate-200/60">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5">
           <button
             onClick={() => setFeesTab('fees_table')}
             className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
               feesTab === 'fees_table'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <FileSpreadsheet className={`w-4 h-4 shrink-0 ${feesTab === 'fees_table' ? 'text-white' : 'text-slate-400'}`} />
-            <span className="truncate">Tabela Składek</span>
-            <span className={`px-2 py-0.2 rounded-full text-[10px] font-mono font-black ${
+            <span className="truncate">Składki drużyny</span>
+            <span className={`px-2 py-0.2 rounded-full text-[11px] font-mono font-black ${
               feesTab === 'fees_table' ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-100 text-slate-600'
             }`}>
               {filteredPayments.length}
@@ -682,13 +705,13 @@ function FeesContent() {
             onClick={() => setFeesTab('expenses_revenues')}
             className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
               feesTab === 'expenses_revenues'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <Coins className={`w-4 h-4 shrink-0 ${feesTab === 'expenses_revenues' ? 'text-white' : 'text-slate-400'}`} />
-            <span className="truncate">Wydatki i Przychody</span>
-            <span className={`px-2 py-0.2 rounded-full text-[10px] font-mono font-black ${
+            <span className="truncate">Wydatki i przychody</span>
+            <span className={`px-2 py-0.2 rounded-full text-[11px] font-mono font-black ${
               feesTab === 'expenses_revenues' ? 'bg-amber-400/20 text-amber-300' : 'bg-slate-100 text-slate-600'
             }`}>
               {filteredTransactions.length}
@@ -699,13 +722,13 @@ function FeesContent() {
             onClick={() => setFeesTab('my_fees')}
             className={`h-10 px-3.5 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-2 cursor-pointer active:scale-95 ${
               feesTab === 'my_fees'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <CreditCard className={`w-4 h-4 shrink-0 ${feesTab === 'my_fees' ? 'text-white' : 'text-slate-400'}`} />
-            <span className="truncate">Moje Składki (BLIK)</span>
-            <span className={`px-2 py-0.2 rounded-full text-[10px] font-mono font-black ${
+            <span className="truncate">Moje składki</span>
+            <span className={`px-2 py-0.2 rounded-full text-[11px] font-mono font-black ${
               feesTab === 'my_fees'
                 ? 'bg-amber-400/20 text-amber-300'
                 : unpaidUserPayments.length > 0
@@ -723,7 +746,7 @@ function FeesContent() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-500 mb-2.5">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">Zebrano</span>
+                <span className="text-[11px] font-black text-slate-600">Zebrano</span>
                 <div className="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center shrink-0">
                   <CheckCircle className="w-4 h-4" />
                 </div>
@@ -738,7 +761,7 @@ function FeesContent() {
 
             <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-500 mb-2.5">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">Oczekujące</span>
+                <span className="text-[11px] font-black text-slate-600">Oczekujące</span>
                 <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center shrink-0">
                   <Clock className="w-4 h-4" />
                 </div>
@@ -747,13 +770,13 @@ function FeesContent() {
                 {summary?.totalPending || 0} zł
               </div>
               <span className="text-[11px] text-slate-500 font-medium block mt-1">
-                Przed upływem terminu
+                Jeszcze niewpłacone
               </span>
             </div>
 
             <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-500 mb-2.5">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">Zaległe</span>
+                <span className="text-[11px] font-black text-slate-600">Zaległe</span>
                 <div className="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center shrink-0">
                   <AlertCircle className="w-4 h-4" />
                 </div>
@@ -762,13 +785,13 @@ function FeesContent() {
                 {summary?.totalOverdue || 0} zł
               </div>
               <span className="text-[11px] text-slate-500 font-medium block mt-1">
-                Po wyznaczonym terminie
+                Po terminie
               </span>
             </div>
 
             <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/90 shadow-2xs hover:shadow-md transition relative overflow-hidden">
               <div className="flex items-center justify-between text-slate-500 mb-2.5">
-                <span className="text-[11px] font-black uppercase tracking-wider text-slate-600">Opłacono</span>
+                <span className="text-[11px] font-black text-slate-600">Opłacono</span>
                 <div className="w-8 h-8 rounded-xl bg-sky-50 text-sky-600 border border-sky-200 flex items-center justify-center shrink-0">
                   <TrendingUp className="w-4 h-4" />
                 </div>
@@ -801,7 +824,7 @@ function FeesContent() {
               <div className="flex items-center gap-2 shrink-0">
                 <button
                   onClick={() => handleOpenPaymentModal(unpaidUserPayments[0])}
-                  className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition shadow-sm flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5"
                 >
                   <Smartphone className="w-3.5 h-3.5" />
                   <span>Zapłać teraz (BLIK)</span>
@@ -819,16 +842,9 @@ function FeesContent() {
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 text-slate-800">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
               <div>
-                <div className="inline-flex items-center gap-2 text-sky-600 text-xs font-black uppercase tracking-wider mb-1">
-                  <FileSpreadsheet className="w-4 h-4" />
-                  Rejestr Składek Zawodników
-                </div>
-                <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">
-                  Tabela Składek
+                <h2 className="text-xl font-black text-slate-900 tracking-tight">
+                  Kto zapłacił
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  Szczegółowy rejestr wpłat każdego zawodnika, nadpłat oraz statusu księgowania.
-                </p>
               </div>
 
               <div className="flex flex-wrap items-center gap-2">
@@ -843,7 +859,7 @@ function FeesContent() {
                   <Filter className="w-3.5 h-3.5 text-sky-600" />
                   <span>Filtry</span>
                   {activeFiltersCount > 0 && (
-                    <span className="px-1.5 py-0.2 rounded-full bg-sky-600 text-white font-black text-[10px]">
+                    <span className="px-1.5 py-0.2 rounded-full bg-sky-600 text-white font-black text-[11px]">
                       {activeFiltersCount}
                     </span>
                   )}
@@ -907,9 +923,9 @@ function FeesContent() {
                   className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-sky-500 shadow-2xs font-bold"
                 >
                   <option value="ALL">Wszystkie statusy</option>
-                  <option value="OPLACONE">Tylko Opłacone</option>
-                  <option value="OCZEKUJE">Tylko Oczekujące</option>
-                  <option value="ZALEGLE">Tylko Zaległe</option>
+                  <option value="OPLACONE">Tylko opłacone</option>
+                  <option value="OCZEKUJE">Tylko oczekujące</option>
+                  <option value="ZALEGLE">Tylko zaległe</option>
                 </select>
               </div>
             )}
@@ -917,21 +933,20 @@ function FeesContent() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 font-black uppercase text-[10px] tracking-wider bg-slate-50/50">
+                  <tr className="border-b border-slate-200 text-slate-500 font-black text-[11px] bg-slate-50/50">
                     <th className="py-3 px-2.5 sm:px-3">Zawodnik</th>
-                    <th className="hidden sm:table-cell py-3 px-3">Tytuł Składki</th>
+                    <th className="hidden sm:table-cell py-3 px-3">Składka</th>
                     <th className="hidden md:table-cell py-3 px-3">Termin</th>
                     <th className="py-3 px-2 sm:px-3 text-right">Kwota</th>
-                    <th className="hidden lg:table-cell py-3 px-3 text-right">Nadpłata</th>
-                    <th className="py-3 px-2 sm:px-3 text-center">Status</th>
-                    <th className="hidden md:table-cell py-3 px-3">Metoda / Transakcja</th>
+                    <th className="hidden sm:table-cell py-3 px-3 text-center">Status</th>
+                    <th className="hidden md:table-cell py-3 px-3">Sposób zapłaty</th>
                     <th className="py-3 px-2.5 sm:px-3 text-right">Akcja</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100">
                   {paginatedPayments.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-8 text-center text-slate-500 font-bold">
+                      <td colSpan={7} className="py-8 text-center text-slate-500 font-bold">
                         Brak składek spełniających wybrane kryteria.
                       </td>
                     </tr>
@@ -940,16 +955,27 @@ function FeesContent() {
                       const fee = fees.find(f => f.id === pay.feeId);
                       const isPaid = pay.status === 'OPLACONE';
                       const isOverdue = pay.status === 'ZALEGLE';
+                      const statusBadge = (
+                        <span className={`inline-block whitespace-nowrap px-2 sm:px-2.5 py-0.5 rounded-full text-[10px] sm:text-[11px] font-black ${
+                          isPaid
+                            ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
+                            : isOverdue
+                            ? 'bg-rose-50 text-rose-800 border border-rose-300'
+                            : 'bg-amber-50 text-amber-800 border border-amber-300'
+                        }`}>
+                          {PAYMENT_STATUS_LABEL[pay.status]}
+                        </span>
+                      );
                       return (
                         <tr key={pay.id} className="hover:bg-slate-50/70 transition">
                           <td className="py-3 px-2.5 sm:px-3 font-bold text-slate-900">
                             <div className="flex items-center gap-2 min-w-0">
-                              <div className="hidden sm:flex w-7 h-7 rounded-xl bg-sky-600 text-white border border-sky-600 items-center justify-center text-[10px] font-mono font-bold shrink-0">
+                              <div className="hidden sm:flex w-7 h-7 rounded-xl bg-sky-600 text-white border border-sky-600 items-center justify-center text-[11px] font-mono font-bold shrink-0">
                                 {pay.userName.charAt(0)}
                               </div>
                               <div className="min-w-0">
                                 <div className="font-bold text-slate-900 leading-tight">{pay.userName}</div>
-                                <div className="sm:hidden text-[10px] text-slate-500 font-medium truncate max-w-[130px]">
+                                <div className="sm:hidden text-[11px] text-slate-500 font-medium truncate max-w-[130px]">
                                   {fee?.title || 'Składka'}
                                 </div>
                               </div>
@@ -959,27 +985,20 @@ function FeesContent() {
                             {fee?.title || 'Składka'}
                           </td>
                           <td className="hidden md:table-cell py-3 px-3 text-slate-500 font-mono">
-                            {fee?.dueDate || '-'}
+                            {formatDate(fee?.dueDate)}
                           </td>
                           <td className="py-3 px-2 sm:px-3 text-right font-mono font-black text-slate-900 whitespace-nowrap">
                             {pay.amount} zł
+                            {Boolean(pay.overpayment) && (
+                              <span className="block text-[11px] font-semibold text-amber-700">w tym nadpłata {pay.overpayment} zł</span>
+                            )}
+                            <span className="sm:hidden block mt-1 font-sans">{statusBadge}</span>
                           </td>
-                          <td className="hidden lg:table-cell py-3 px-3 text-right font-mono font-bold text-amber-700">
-                            {pay.overpayment ? `+${pay.overpayment} zł` : '-'}
-                          </td>
-                          <td className="py-3 px-2 sm:px-3 text-center">
-                            <span className={`inline-block px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-black uppercase ${
-                              isPaid
-                                ? 'bg-emerald-50 text-emerald-800 border border-emerald-300'
-                                : isOverdue
-                                ? 'bg-rose-50 text-rose-800 border border-rose-300'
-                                : 'bg-amber-50 text-amber-800 border border-amber-300'
-                            }`}>
-                              {isPaid ? 'OK' : pay.status}
-                            </span>
+                          <td className="hidden sm:table-cell py-3 px-3 text-center">
+                            {statusBadge}
                           </td>
                           <td className="hidden md:table-cell py-3 px-3 text-slate-500 font-mono text-[11px]">
-                            {pay.paymentMethod ? `${pay.paymentMethod} • ${pay.transactionId || ''}` : '-'}
+                            {pay.paymentMethod ? <span title={pay.transactionId}>{PAYMENT_METHOD_LABEL[pay.paymentMethod] || pay.paymentMethod}</span> : '-'}
                           </td>
                           <td className="py-3 px-3 text-right">
                             {isPaid ? (
@@ -988,7 +1007,8 @@ function FeesContent() {
                                   onClick={() => openReceipt(pay, fee)}
                                   className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-700 hover:text-sky-900"
                                 >
-                                  <Receipt className="w-3.5 h-3.5" /> Druk
+                                  <Receipt className="w-3.5 h-3.5" />
+                                  <span className="sr-only sm:not-sr-only">Potwierdzenie</span>
                                 </button>
                                 {canManageTreasury && (
                                   <button
@@ -1005,10 +1025,11 @@ function FeesContent() {
                               <div className="flex items-center justify-end gap-1.5">
                                 <button
                                   onClick={() => handleQuickCashPayment(pay)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[10px] font-black uppercase bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition shadow-2xs"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-black bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 transition shadow-2xs"
                                   title="Oznacz wpłatę gotówki do ręki"
                                 >
-                                  <Check className="w-3 h-3 text-emerald-700" /> Gotówka
+                                  <Check className="w-3.5 h-3.5 text-emerald-700" />
+                                  <span className="sr-only sm:not-sr-only">Przyjmij gotówkę</span>
                                 </button>
                               </div>
                             ) : null}
@@ -1070,33 +1091,33 @@ function FeesContent() {
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm relative overflow-hidden text-slate-800">
               <div className="flex items-center justify-between text-slate-500 mb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider">Suma Przychodów</span>
+                <span className="text-[11px] font-black">Suma przychodów</span>
                 <ArrowUpRight className="w-4 h-4 text-emerald-600" />
               </div>
               <div className="text-xl sm:text-2xl font-black text-emerald-700 font-mono">
                 +{summary?.totalRevenues ?? summary?.totalCollected ?? 0} zł
               </div>
-              <span className="text-[10px] text-slate-500 font-medium truncate block">
+              <span className="text-[11px] text-slate-500 font-medium truncate block">
                 Składki: {summary?.totalCollected || 0} zł • Inne: {summary?.totalIncomes || 0} zł
               </span>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm relative overflow-hidden text-slate-800">
               <div className="flex items-center justify-between text-slate-500 mb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider">Suma Wydatków</span>
+                <span className="text-[11px] font-black">Suma wydatków</span>
                 <ArrowDownRight className="w-4 h-4 text-rose-600" />
               </div>
               <div className="text-xl sm:text-2xl font-black text-rose-600 font-mono">
                 -{summary?.totalExpenses || 0} zł
               </div>
-              <span className="text-[10px] text-slate-500 font-medium truncate block">
+              <span className="text-[11px] text-slate-500 font-medium truncate block">
                 Hala, sprzęt, sędziowie, wpisowe
               </span>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm relative overflow-hidden text-slate-800">
               <div className="flex items-center justify-between text-slate-500 mb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider">Saldo Kasy Zespołu</span>
+                <span className="text-[11px] font-black">Saldo kasy zespołu</span>
                 <Wallet className="w-4 h-4 text-amber-600" />
               </div>
               <div className={`text-xl sm:text-2xl font-black font-mono ${
@@ -1106,20 +1127,20 @@ function FeesContent() {
               }`}>
                 {((summary?.totalRevenues || 0) - (summary?.totalExpenses || 0))} zł
               </div>
-              <span className="text-[10px] text-slate-500 font-medium truncate block">
+              <span className="text-[11px] text-slate-500 font-medium truncate block">
                 Przychody minus wydatki
               </span>
             </div>
 
             <div className="bg-white border border-slate-200 rounded-3xl p-4 sm:p-5 shadow-sm relative overflow-hidden text-slate-800">
               <div className="flex items-center justify-between text-slate-500 mb-2">
-                <span className="text-[11px] font-black uppercase tracking-wider">Skarbiec (Nadpłaty)</span>
+                <span className="text-[11px] font-black">Skarbiec (Nadpłaty)</span>
                 <Coins className="w-4 h-4 text-sky-600" />
               </div>
               <div className="text-xl sm:text-2xl font-black text-sky-700 font-mono">
                 {treasury?.balance || 0} zł
               </div>
-              <span className="text-[10px] text-slate-500 font-medium truncate block">
+              <span className="text-[11px] text-slate-500 font-medium truncate block">
                 Fundusz celowy z nadpłat graczy
               </span>
             </div>
@@ -1128,12 +1149,12 @@ function FeesContent() {
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm space-y-5 text-slate-800">
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-slate-200">
               <div>
-                <div className="inline-flex items-center gap-2 text-amber-600 text-xs font-black uppercase tracking-wider mb-1">
+                <div className="inline-flex items-center gap-2 text-amber-600 text-xs font-black mb-1">
                   <Coins className="w-4 h-4" />
-                  Księga Finansowa & Przepływy
+                  Księga finansowa i przepływy
                 </div>
-                <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">
-                  Tabela Wydatków i Przychodów
+                <h2 className="text-xl font-black text-slate-900 tracking-tight">
+                  Tabela wydatków i przychodów
                 </h2>
                 <p className="text-xs text-slate-500 mt-0.5">
                   Ewidencja wszystkich kosztów (hala, sędziowie, sprzęt) oraz wpływów (sponsorzy, nagrody, darowizny).
@@ -1147,10 +1168,10 @@ function FeesContent() {
                     setExpenseCategory('SPRZET');
                     setShowExpenseModal(true);
                   }}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20 shrink-0"
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20 shrink-0"
                 >
                   <Plus className="w-4 h-4" />
-                  Dodaj Wpis (Wydatek / Przychód)
+                  Dodaj wpis (Wydatek / przychód)
                 </button>
               )}
             </div>
@@ -1173,8 +1194,8 @@ function FeesContent() {
                 className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-amber-500 font-bold shadow-2xs"
               >
                 <option value="ALL">Wszystkie operacje</option>
-                <option value="EXPENSE">🔴 Tylko Wydatki</option>
-                <option value="INCOME">🟢 Tylko Przychody</option>
+                <option value="EXPENSE">Tylko wydatki</option>
+                <option value="INCOME">Tylko przychody</option>
               </select>
 
               <select
@@ -1183,17 +1204,17 @@ function FeesContent() {
                 className="bg-white border border-slate-200 rounded-xl px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-amber-500 shadow-2xs"
               >
                 <option value="ALL">Wszystkie kategorie</option>
-                <option value="HALA">🏢 Hala sportowa</option>
-                <option value="SEDZIOWIE">⚖️ Sędziowie</option>
-                <option value="SPRZET">🏐 Sprzęt & Piłki</option>
-                <option value="TURNIEJ">🏆 Wpisowe turnieje</option>
-                <option value="WODA_ODZYWKI">💧 Woda & Napoje</option>
-                <option value="SPONSOR">🤝 Sponsor</option>
-                <option value="DAROWIZNA">🎁 Darowizna / Zbiórka</option>
-                <option value="NAGRODA">🥇 Nagroda turniejowa</option>
-                <option value="SKLADKI">💳 Wpływy ze składek</option>
-                <option value="ZWROT">🔄 Zwrot / Refundacja</option>
-                <option value="INNE">📦 Inne</option>
+                <option value="HALA">Hala sportowa</option>
+                <option value="SEDZIOWIE">Sędziowie</option>
+                <option value="SPRZET">Sprzęt i piłki</option>
+                <option value="TURNIEJ">Wpisowe turnieje</option>
+                <option value="WODA_ODZYWKI">Woda i napoje</option>
+                <option value="SPONSOR">Sponsor</option>
+                <option value="DAROWIZNA">Darowizna / zbiórka</option>
+                <option value="NAGRODA">Nagroda turniejowa</option>
+                <option value="SKLADKI">Wpływy ze składek</option>
+                <option value="ZWROT">Zwrot / refundacja</option>
+                <option value="INNE">Inne</option>
               </select>
 
               {(filterTransType !== 'ALL' || filterTransCategory !== 'ALL' || searchTransaction.trim()) && (
@@ -1213,11 +1234,11 @@ function FeesContent() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-slate-200 text-slate-500 font-black uppercase text-[10px] tracking-wider bg-slate-50/50">
+                  <tr className="border-b border-slate-200 text-slate-500 font-black text-[11px] bg-slate-50/50">
                     <th className="py-3 px-3">Data</th>
                     <th className="py-3 px-3">Typ</th>
                     <th className="py-3 px-3">Kategoria</th>
-                    <th className="py-3 px-3">Tytuł & Opis</th>
+                    <th className="py-3 px-3">Tytuł i opis</th>
                     <th className="py-3 px-3">Zarejestrował</th>
                     <th className="py-3 px-3 text-right">Kwota</th>
                     {canManageTreasury && <th className="py-3 px-3 text-right">Akcja</th>}
@@ -1241,7 +1262,7 @@ function FeesContent() {
                             {trans.date}
                           </td>
                           <td className="py-3 px-3">
-                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase border ${
+                            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-black border ${
                               isIncome
                                 ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                                 : 'bg-rose-50 text-rose-800 border-rose-300'
@@ -1260,7 +1281,7 @@ function FeesContent() {
                             </span>
                           </td>
                           <td className="py-3 px-3">
-                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold border ${badge.color}`}>
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold border ${badge.color}`}>
                               <span>{badge.icon}</span>
                               <span>{badge.label}</span>
                             </span>
@@ -1347,8 +1368,8 @@ function FeesContent() {
           <div className="flex items-center justify-between pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
               <CreditCard className="w-5 h-5 text-emerald-600" />
-              <h2 className="text-base sm:text-lg font-black text-slate-900 uppercase tracking-wider">
-                Moje Składki ({user?.name})
+              <h2 className="text-base sm:text-lg font-black text-slate-900">
+                {user?.name}
               </h2>
             </div>
             {treasury?.userOverpayments > 0 && (
@@ -1374,13 +1395,13 @@ function FeesContent() {
                 >
                   <div>
                     <div className="flex items-center justify-between gap-2 mb-2">
-                      <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase bg-slate-100 text-slate-700 border border-slate-200">
-                        {fee?.type || 'SKŁADKA'}
+                      <span className="px-2.5 py-0.5 rounded text-[11px] font-black bg-slate-100 text-slate-700 border border-slate-200">
+                        {FEE_TYPE_LABEL[fee?.type || ''] || 'Składka'}
                       </span>
                       <span className={`px-2.5 py-0.5 rounded-full text-xs font-black ${
                         isPaid ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : isOverdue ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-amber-50 text-amber-800 border border-amber-200'
                       }`}>
-                        {pay.status}
+                        {PAYMENT_STATUS_LABEL[pay.status]}
                       </span>
                     </div>
 
@@ -1388,11 +1409,11 @@ function FeesContent() {
                     {fee?.description && <p className="text-xs text-slate-500 mt-1 line-clamp-2">{fee.description}</p>}
 
                     <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs">
-                      <span className="text-slate-500">Termin: {fee?.dueDate}</span>
+                      <span className="text-slate-500">Termin: {formatDate(fee?.dueDate)}</span>
                       <div className="text-right">
                         <span className="text-xl font-black text-slate-900 font-mono">{pay.amount} zł</span>
                         {pay.overpayment && pay.overpayment > 0 && (
-                          <span className="block text-[10px] text-sky-700 font-bold">
+                          <span className="block text-[11px] text-sky-700 font-bold">
                             (w tym +{pay.overpayment} zł do skarbca)
                           </span>
                         )}
@@ -1414,10 +1435,10 @@ function FeesContent() {
                     ) : (
                       <button
                         onClick={() => handleOpenPaymentModal(pay)}
-                        className="w-full py-2.5 px-4 rounded-xl font-black text-xs uppercase tracking-wider bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition flex items-center justify-center gap-2"
+                        className="w-full py-2.5 px-4 rounded-xl font-black text-xs bg-sky-600 hover:bg-sky-500 text-white shadow-sm transition flex items-center justify-center gap-2"
                       >
                         <Smartphone className="w-4 h-4" />
-                        Opłać składkę (BLIK / Przelew)
+                        Opłać składkę (BLIK / przelew)
                       </button>
                     )}
                   </div>
@@ -1445,13 +1466,13 @@ function FeesContent() {
                     <Smartphone className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-white uppercase">Wpłata Składki</h3>
+                    <h3 className="text-base font-black text-white">Wpłata składki</h3>
                     <p className="text-xs text-slate-400">{selectedPayment.userName}</p>
                   </div>
                 </div>
 
                 <div className="space-y-3 mb-5">
-                  <label className="block text-xs font-black uppercase text-slate-300">
+                  <label className="block text-xs font-black text-slate-300">
                     Kwota wpłaty (zł):
                   </label>
                   <div className="relative">
@@ -1528,7 +1549,7 @@ function FeesContent() {
                 <button
                   onClick={executePayment}
                   disabled={processing}
-                  className="w-full py-3 rounded-xl font-black text-xs uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
+                  className="w-full py-3 rounded-xl font-black text-xs bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 shadow-lg transition flex items-center justify-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
                   {processing ? 'Przetwarzanie w banku...' : `Zapłać ${currentPayNum} zł`}
                 </button>
@@ -1538,14 +1559,14 @@ function FeesContent() {
                 <div className="w-14 h-14 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto mb-3 border border-emerald-200">
                   <CheckCircle className="w-8 h-8" />
                 </div>
-                <h3 className="text-lg font-black text-slate-900 uppercase">Płatność Zakończona!</h3>
+                <h3 className="text-lg font-black text-slate-900">Płatność zakończona!</h3>
                 <p className="text-xs text-slate-600 mt-1">
                   Wpłata na kwotę <strong className="text-emerald-700 font-mono">{currentPayNum} zł</strong> została zaksięgowana na koncie drużyny.
                 </p>
 
                 {overpayDiff > 0 && (
                   <p className="text-xs text-sky-800 mt-2 p-2 bg-sky-50 rounded-xl border border-sky-200">
-                    🎉 Nadpłata <strong>+{overpayDiff} zł</strong> zasiliła wspólny skarbiec drużyny!
+                    Nadpłata <strong>+{overpayDiff} zł</strong> zasiliła wspólny skarbiec drużyny!
                   </p>
                 )}
 
@@ -1561,7 +1582,7 @@ function FeesContent() {
                   className="w-full py-2.5 rounded-xl font-bold text-xs bg-sky-600 hover:bg-sky-700 text-white transition flex items-center justify-center gap-2"
                 >
                   <Receipt className="w-4 h-4 text-sky-400" />
-                  Potwierdzenie Wpłaty
+                  Potwierdzenie wpłaty
                 </button>
               </div>
             )}
@@ -1573,16 +1594,16 @@ function FeesContent() {
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 sm:p-7 shadow-2xl relative text-slate-800">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <h3 className="text-base font-black text-slate-900 uppercase flex items-center gap-2">
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                 <Coins className="w-5 h-5 text-amber-600" />
-                <span>Nowa Operacja Finansowa</span>
+                <span>Nowa operacja finansowa</span>
               </h3>
               <button onClick={() => setShowExpenseModal(false)} className="text-slate-400 hover:text-slate-700">✕</button>
             </div>
 
             <form onSubmit={handleCreateTransaction} className="space-y-4">
               <div>
-                <label className="block text-xs font-black uppercase text-slate-600 mb-1.5">
+                <label className="block text-xs font-black text-slate-600 mb-1.5">
                   Typ operacji *
                 </label>
                 <div className="flex rounded-2xl bg-slate-100 p-1 border border-slate-200">
@@ -1592,7 +1613,7 @@ function FeesContent() {
                       setTransactionType('EXPENSE');
                       setExpenseCategory('SPRZET');
                     }}
-                    className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 ${
+                    className={`flex-1 py-2.5 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
                       transactionType === 'EXPENSE'
                         ? 'bg-rose-600 text-white shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
@@ -1607,7 +1628,7 @@ function FeesContent() {
                       setTransactionType('INCOME');
                       setExpenseCategory('SPONSOR');
                     }}
-                    className={`flex-1 py-2.5 rounded-xl text-xs font-black uppercase transition flex items-center justify-center gap-1.5 ${
+                    className={`flex-1 py-2.5 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 ${
                       transactionType === 'INCOME'
                         ? 'bg-emerald-600 text-white shadow-sm'
                         : 'text-slate-600 hover:text-slate-900'
@@ -1620,7 +1641,7 @@ function FeesContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-600 mb-1">
+                <label className="block text-xs font-black text-slate-600 mb-1">
                   {transactionType === 'EXPENSE' ? 'Cel / Tytuł wydatku *' : 'Źródło / Tytuł przychodu *'}
                 </label>
                 <input
@@ -1635,7 +1656,7 @@ function FeesContent() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-black uppercase text-slate-600 mb-1">Kwota (zł) *</label>
+                  <label className="block text-xs font-black text-slate-600 mb-1">Kwota (zł) *</label>
                   <input
                     type="number"
                     required
@@ -1647,7 +1668,7 @@ function FeesContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-black uppercase text-slate-600 mb-1">Data *</label>
+                  <label className="block text-xs font-black text-slate-600 mb-1">Data *</label>
                   <input
                     type="date"
                     required
@@ -1669,7 +1690,7 @@ function FeesContent() {
                 <button
                   type="submit"
                   disabled={submittingExpense}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm"
                 >
                   {submittingExpense ? 'Zapisywanie...' : 'Zapisz operację'}
                 </button>
@@ -1683,7 +1704,7 @@ function FeesContent() {
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-lg p-6 shadow-2xl relative text-slate-800">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
-              <h3 className="text-base font-black text-slate-900 uppercase">Nowa Składka Klubowa</h3>
+              <h3 className="text-base font-black text-slate-900">Nowa składka klubowa</h3>
               <button onClick={() => setShowCreateModal(false)} className="text-slate-400 hover:text-slate-700">✕</button>
             </div>
 
@@ -1734,7 +1755,7 @@ function FeesContent() {
                 <button
                   type="submit"
                   disabled={submittingFee}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm"
                 >
                   Utwórz składkę
                 </button>
@@ -1749,7 +1770,7 @@ function FeesContent() {
           <div className="bg-white border border-slate-200 rounded-3xl w-full max-w-xl p-6 shadow-2xl relative text-slate-800 max-h-[85vh] flex flex-col">
             <div className="flex items-center justify-between pb-4 border-b border-slate-100 mb-4 shrink-0">
               <div>
-                <h3 className="text-base font-black text-slate-900 uppercase">Zarządzanie Składkami Klubowymi</h3>
+                <h3 className="text-base font-black text-slate-900">Zarządzanie składkami klubowymi</h3>
                 <p className="text-xs text-slate-500 mt-0.5">Lista zdefiniowanych składek. Możesz usunąć błędnie wprowadzone pozycje.</p>
               </div>
               <button onClick={() => setShowManageFeesModal(false)} className="text-slate-400 hover:text-slate-700 p-1">✕</button>
@@ -1769,11 +1790,11 @@ function FeesContent() {
                       <div className="min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-black text-slate-900 text-xs truncate">{f.title}</span>
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-white text-sky-800 border border-sky-200">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-white text-sky-800 border border-sky-200">
                             {f.amount} zł
                           </span>
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono text-slate-600 bg-white border border-slate-200">
-                            Termin: {f.dueDate}
+                          <span className="px-1.5 py-0.5 rounded text-[11px] font-mono text-slate-600 bg-white border border-slate-200">
+                            Termin: {formatDate(f.dueDate)}
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-500 mt-1 flex items-center gap-2">
@@ -1844,8 +1865,8 @@ function FeesContent() {
 
             <div className="text-center pb-4 border-b border-slate-100">
               <span className="text-3xl">🏐</span>
-              <h2 className="text-lg font-black text-slate-900 uppercase tracking-wider mt-1">{getOwnTeamName()}</h2>
-              <p className="text-[10px] text-sky-700 uppercase tracking-widest font-bold">Oficjalne Potwierdzenie Wpłaty</p>
+              <h2 className="text-lg font-black text-slate-900 mt-1">{getOwnTeamName()}</h2>
+              <p className="text-[11px] text-sky-700 font-bold">Oficjalne potwierdzenie wpłaty</p>
             </div>
 
             <div className="py-4 space-y-3 text-xs">
@@ -1910,14 +1931,14 @@ function FeesContent() {
                 <BellRing className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-base font-black text-slate-900 uppercase">Przypomnij o Składkach</h3>
+                <h3 className="text-base font-black text-slate-900">Przypomnij o Składkach</h3>
                 <p className="text-xs text-slate-500">Wyślij gotowy komunikat do zalegających graczy</p>
               </div>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                <label className="block text-[11px] font-black text-slate-500 mb-1">
                   Wybierz składkę do przypomnienia
                 </label>
                 <select
@@ -1933,7 +1954,7 @@ function FeesContent() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-500 mb-1">
+                <label className="block text-[11px] font-black text-slate-500 mb-1">
                   Treść komunikatu (możesz edytować)
                 </label>
                 <textarea
@@ -1977,7 +1998,7 @@ function FeesContent() {
 
 export default function FeesPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">Ładowanie Skarbca...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-slate-400">Ładowanie skarbca...</div>}>
       <FeesContent />
     </Suspense>
   );

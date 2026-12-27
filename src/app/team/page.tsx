@@ -1,7 +1,6 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useClub } from '@/context/ClubContext';
 import { useSeasonArchive } from '@/lib/season-archive-context';
@@ -23,8 +22,7 @@ import {
   Copy,
   Check,
   KeyRound,
-  UserPlus,
-  FileText
+  UserPlus
 } from 'lucide-react';
 import PageHeader from '@/components/PageHeader';
 import { User, Role, PlayerPosition, PlayerStats } from '@/lib/types';
@@ -311,13 +309,6 @@ export default function TeamPage() {
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 sm:pt-8 pb-24 md:pb-16 space-y-6 sm:space-y-8">
       <PageHeader section="team">
         <div className="flex flex-wrap items-center gap-2">
-          <Link
-            href="/raport-sezonu?tab=player"
-            className="h-10 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 hover:border-amber-400 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm transition whitespace-nowrap"
-          >
-            <FileText className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-            <span>Karta sezonu (PDF)</span>
-          </Link>
           {(isSuperAdmin || currentUser?.role === 'KIEROWNIK' || currentUser?.role === 'TRENER' || currentUser?.isCaptain) && (
             <button
               type="button"
@@ -325,7 +316,7 @@ export default function TeamPage() {
                 setAddError('');
                 setShowAddModal(true);
               }}
-              className="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black uppercase tracking-wider inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer active:scale-95 whitespace-nowrap"
+              className="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black inline-flex items-center gap-1.5 shadow-sm transition cursor-pointer active:scale-95 whitespace-nowrap"
             >
               <UserPlus className="w-4 h-4 shrink-0" />
               <span>Dodaj członka</span>
@@ -339,14 +330,14 @@ export default function TeamPage() {
                 setCopiedInvite(true);
                 setTimeout(() => setCopiedInvite(false), 1800);
               }}
-              className="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 text-xs font-bold inline-flex items-center gap-2 shadow-sm transition cursor-pointer active:scale-95 whitespace-nowrap"
+              className="h-10 px-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-bold inline-flex items-center gap-2 shadow-sm transition cursor-pointer active:scale-95 whitespace-nowrap"
               title="Skopiuj kod zaproszenia i wyślij nowym zawodnikom do rejestracji"
             >
-              <KeyRound className="w-3.5 h-3.5 text-white shrink-0" />
+              <KeyRound className="w-3.5 h-3.5 text-slate-500 shrink-0" />
               <span>Kod zaproszenia:</span>
               <span className="font-mono font-black tracking-wider">{club.inviteCode}</span>
               {copiedInvite ? (
-                <span className="inline-flex items-center gap-1 text-emerald-400 font-black">
+                <span className="inline-flex items-center gap-1 text-emerald-700 font-black">
                   <Check className="w-3.5 h-3.5" />
                   <span>Skopiowano</span>
                 </span>
@@ -355,19 +346,13 @@ export default function TeamPage() {
               )}
             </button>
           )}
-          <span className="h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm inline-flex items-center">
-            Zawodnicy: <strong className="text-slate-900 font-mono text-sm ml-1">{players.length}</strong>
-          </span>
-          <span className="h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm inline-flex items-center">
-            Sztab: <strong className="text-amber-600 font-mono text-sm ml-1">{staff.length}</strong>
-          </span>
         </div>
       </PageHeader>
 
       <div>
-        <h2 className="text-sm font-black text-slate-900 mb-3 uppercase tracking-wider flex items-center gap-2">
+        <h2 className="text-sm font-black text-slate-900 mb-3 flex items-center gap-2">
           <Crown className="w-4 h-4 text-amber-500" />
-          Sztab Trenerski i Zarząd
+          Sztab trenerski i zarząd
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {staff.map(member => (
@@ -392,10 +377,10 @@ export default function TeamPage() {
                 <div className="space-y-0.5">
                   <h3 className="text-base font-black text-slate-900 tracking-tight">{member.name}</h3>
                   <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className={`px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider border font-mono ${
+                    <span className={`px-2.5 py-0.5 rounded-lg text-[11px] font-black border font-mono ${
                       member.role === 'KIEROWNIK' ? 'bg-amber-50 text-amber-800 border-amber-200' : 'bg-sky-50 text-sky-700 border-sky-200'
                     }`}>
-                      {member.role === 'KIEROWNIK' ? (member.isCaptain ? '👑 Kapitan & Kierownik' : '👔 Zarząd / Kierownik') : 'Trener'}
+                      {member.role === 'KIEROWNIK' ? (member.isCaptain ? 'Kapitan i kierownik' : 'Kierownik') : 'Trener'}
                     </span>
                     {member.position && member.position !== 'Zarząd' && member.position !== 'Sztab trenerski' && (
                       <span className="text-xs text-slate-500 font-medium">· {member.position}</span>
@@ -430,7 +415,7 @@ export default function TeamPage() {
 
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-sm font-black text-slate-900 uppercase tracking-wider flex items-center gap-2">
+          <h2 className="text-sm font-black text-slate-900 flex items-center gap-2">
             <Volleyball className="w-4 h-4 text-sky-600" />
             Zawodnicy ({players.length})
           </h2>
@@ -453,7 +438,7 @@ export default function TeamPage() {
                 <Filter className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>Filtry pozycji</span>
                 {activeFiltersCount > 0 && (
-                  <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white font-black text-[10px]">
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-white font-black text-[11px]">
                     {activeFiltersCount}
                   </span>
                 )}
@@ -538,7 +523,7 @@ export default function TeamPage() {
                             className="w-full h-full object-cover"
                           />
                           {player.number && (
-                            <span className="absolute bottom-0 right-0 bg-slate-950/90 text-white font-mono font-black text-[10px] px-1.5 py-0.5 rounded-tl-lg shadow">
+                            <span className="absolute bottom-0 right-0 bg-slate-950/90 text-white font-mono font-black text-[11px] px-1.5 py-0.5 rounded-tl-lg shadow">
                               #{player.number}
                             </span>
                           )}
@@ -558,13 +543,13 @@ export default function TeamPage() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <h3 className="text-base font-black text-slate-900 tracking-tight">{player.name}</h3>
                           {player.isCaptain && (
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-300 shadow-2xs font-mono">
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-50 text-amber-800 border border-amber-300 shadow-2xs font-mono">
                               <Crown className="w-3 h-3 text-amber-600" />
                               {player.role === 'KIEROWNIK' ? 'Kapitan & Kierownik' : 'Kapitan'}
                             </span>
                           )}
                         </div>
-                        <span className={`inline-block px-2.5 py-0.5 rounded-lg text-[10px] font-black border mt-1 shadow-2xs ${getPositionColor(player.position)}`}>
+                        <span className={`inline-block px-2.5 py-0.5 rounded-lg text-[11px] font-black border mt-1 shadow-2xs ${getPositionColor(player.position)}`}>
                           {player.position || 'Zawodnik'}
                         </span>
                       </div>
@@ -583,19 +568,19 @@ export default function TeamPage() {
 
                   <div className="grid grid-cols-3 gap-2 my-3.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
                     <div className="text-center">
-                      <div className="text-[10px] text-slate-500 font-bold uppercase">Punkty</div>
+                      <div className="text-[11px] text-slate-500 font-bold">Punkty</div>
                       <div className="font-mono font-black text-slate-900 text-base">
                         {stats.totalPoints ?? 0}
                       </div>
                     </div>
                     <div className="text-center border-x border-slate-200">
-                      <div className="text-[10px] text-slate-500 font-bold uppercase">Mecze</div>
+                      <div className="text-[11px] text-slate-500 font-bold">Mecze</div>
                       <div className="font-mono font-black text-sky-600 text-base">
                         {totalMatches}
                       </div>
                     </div>
                     <div className="text-center">
-                      <div className="text-[10px] text-slate-500 font-bold uppercase">Obecność</div>
+                      <div className="text-[11px] text-slate-500 font-bold">Obecność</div>
                       <div className="font-mono font-black text-emerald-700 text-base">
                         {stats.attendanceRate ? `${stats.attendanceRate}%` : '—'}
                       </div>
@@ -645,14 +630,14 @@ export default function TeamPage() {
 
                 <button
                   onClick={() => openProfile(player)}
-                  className={`mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl text-xs font-black uppercase tracking-wider transition-all duration-200 shadow-sm ${
+                  className={`mt-4 w-full flex items-center justify-center gap-2 py-2.5 rounded-2xl text-xs font-black transition-all duration-200 shadow-sm ${
                     isPlayerCaptain
                       ? 'bg-amber-100 hover:bg-amber-500 text-amber-900 hover:text-white border border-amber-300'
                       : 'bg-slate-50 hover:bg-sky-600 text-slate-700 hover:text-white border border-slate-200 hover:border-sky-600'
                   }`}
                 >
                   <BarChart3 className="w-3.5 h-3.5" />
-                  Szczegóły & Statystyki
+                  Szczegóły i statystyki
                 </button>
               </div>
             );
@@ -718,11 +703,11 @@ export default function TeamPage() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2">
-                    <h2 className="text-lg sm:text-2xl font-black text-slate-900 uppercase tracking-tight">
+                    <h2 className="text-lg sm:text-2xl font-black text-slate-900 tracking-tight">
                       {profileUser.name}
                     </h2>
                     {profileUser.isCaptain && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-black uppercase bg-amber-50 text-amber-800 border border-amber-300">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-50 text-amber-800 border border-amber-300">
                         <Crown className="w-3.5 h-3.5 text-amber-600" />
                         Kapitan
                       </span>
@@ -747,7 +732,7 @@ export default function TeamPage() {
               {isManagerOrCoach && (
                 <button
                   onClick={() => setIsEditingStats(!isEditingStats)}
-                  className="px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition self-start sm:self-auto shadow-sm cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 transition self-start sm:self-auto shadow-sm cursor-pointer"
                 >
                   {isEditingStats ? 'Podgląd' : 'Edytuj statystyki'}
                 </button>
@@ -760,61 +745,61 @@ export default function TeamPage() {
               <div className="space-y-5">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Mecze Łącznie</div>
+                    <div className="text-[11px] font-bold text-slate-500">Mecze łącznie</div>
                     <div className="text-2xl font-black font-mono text-sky-700 mt-1">
                       {(profileUser.stats?.matchesPlayed || 0) + (profileUser.stats?.sparringsPlayed || 0)}
                     </div>
-                    <span className="text-[10px] text-slate-400 font-mono">
+                    <span className="text-[11px] text-slate-400 font-mono">
                       liga: {profileUser.stats?.matchesPlayed || 0} • sparingi: {profileUser.stats?.sparringsPlayed || 0}
                     </span>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Zdobyte Punkty</div>
+                    <div className="text-[11px] font-bold text-slate-500">Zdobyte punkty</div>
                     <div className="text-2xl font-black font-mono text-slate-900 mt-1">
                       {profileUser.stats?.totalPoints ?? 0}
                     </div>
-                    <span className="text-[10px] text-slate-400">w całym sezonie</span>
+                    <span className="text-[11px] text-slate-400">w całym sezonie</span>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Frekwencja</div>
+                    <div className="text-[11px] font-bold text-slate-500">Frekwencja</div>
                     <div className="text-2xl font-black font-mono text-emerald-700 mt-1">
                       {profileUser.stats?.attendanceRate ? `${profileUser.stats.attendanceRate}%` : '—'}
                     </div>
-                    <span className="text-[10px] text-slate-400">treningi & mecze</span>
+                    <span className="text-[11px] text-slate-400">treningi i mecze</span>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
-                    <div className="text-[10px] font-bold text-slate-500 uppercase">Tytuły MVP</div>
+                    <div className="text-[11px] font-bold text-slate-500">Tytuły MVP</div>
                     <div className="text-2xl font-black font-mono text-amber-700 mt-1 flex items-center justify-center gap-1">
                       <Trophy className="w-5 h-5 text-amber-600" />
                       {profileUser.stats?.mvpCount ?? 0}
                     </div>
-                    <span className="text-[10px] text-slate-400">statuetki</span>
+                    <span className="text-[11px] text-slate-400">statuetki</span>
                   </div>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                  <h4 className="text-xs font-black uppercase text-slate-800 tracking-wider flex items-center gap-2">
+                  <h4 className="text-xs font-black text-slate-800 flex items-center gap-2">
                     <Volleyball className="w-4 h-4 text-sky-600" />
-                    Rozbicie Punktów na Elementy Gry
+                    Rozbicie punktów na elementy gry
                   </h4>
                   <div className="grid grid-cols-3 gap-3 text-center">
                     <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
-                      <span className="text-[11px] text-rose-600 font-bold uppercase">Atak</span>
+                      <span className="text-[11px] text-rose-600 font-bold">Atak</span>
                       <p className="text-lg font-black font-mono text-slate-900 mt-0.5">
                         {profileUser.stats?.attackPoints ?? 0} <span className="text-xs font-normal text-slate-400">pkt</span>
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
-                      <span className="text-[11px] text-purple-600 font-bold uppercase">Blok</span>
+                      <span className="text-[11px] text-purple-600 font-bold">Blok</span>
                       <p className="text-lg font-black font-mono text-slate-900 mt-0.5">
                         {profileUser.stats?.blockPoints ?? 0} <span className="text-xs font-normal text-slate-400">pkt</span>
                       </p>
                     </div>
                     <div className="p-3 rounded-xl bg-white border border-slate-200 shadow-sm">
-                      <span className="text-[11px] text-amber-600 font-bold uppercase">Asy Serwisowe</span>
+                      <span className="text-[11px] text-amber-600 font-bold">Asy serwisowe</span>
                       <p className="text-lg font-black font-mono text-slate-900 mt-0.5">
                         {profileUser.stats?.acePoints ?? 0} <span className="text-xs font-normal text-slate-400">pkt</span>
                       </p>
@@ -823,8 +808,8 @@ export default function TeamPage() {
                 </div>
 
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
-                  <h4 className="text-xs font-black uppercase text-slate-800 tracking-wider mb-2">
-                    Informacje o Zawodniku
+                  <h4 className="text-xs font-black text-slate-800 mb-2">
+                    Informacje o zawodniku
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-slate-600">
                     <div className="flex justify-between py-1 border-b border-slate-200">
@@ -856,9 +841,9 @@ export default function TeamPage() {
 
                 {profileUser.stats?.coachNotes && (
                   <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs">
-                    <h4 className="font-black uppercase text-amber-800 tracking-wider flex items-center gap-1.5 mb-1">
+                    <h4 className="font-black text-amber-800 flex items-center gap-1.5 mb-1">
                       <Target className="w-3.5 h-3.5 text-amber-600" />
-                      Notatka Trenerska
+                      Notatka trenerska
                     </h4>
                     <p className="text-slate-700 leading-relaxed text-justified-clean">
                       {profileUser.stats.coachNotes}
@@ -871,7 +856,7 @@ export default function TeamPage() {
               <form onSubmit={handleSaveStats} className="space-y-4">
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Punkty łączne</label>
+                    <label className="block text-[11px] font-black text-slate-700 mb-1">Punkty łączne</label>
                     <input
                       type="number"
                       value={statsForm.totalPoints || 0}
@@ -880,7 +865,7 @@ export default function TeamPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Punkty z ataku</label>
+                    <label className="block text-[11px] font-black text-slate-700 mb-1">Punkty z ataku</label>
                     <input
                       type="number"
                       value={statsForm.attackPoints || 0}
@@ -889,7 +874,7 @@ export default function TeamPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Punkty z bloku</label>
+                    <label className="block text-[11px] font-black text-slate-700 mb-1">Punkty z bloku</label>
                     <input
                       type="number"
                       value={statsForm.blockPoints || 0}
@@ -898,7 +883,7 @@ export default function TeamPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Asy serwisowe</label>
+                    <label className="block text-[11px] font-black text-slate-700 mb-1">Asy serwisowe</label>
                     <input
                       type="number"
                       value={statsForm.acePoints || 0}
@@ -910,7 +895,7 @@ export default function TeamPage() {
 
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Liczba MVP</label>
+                    <label className="block text-[11px] font-black text-slate-700 mb-1">Liczba MVP</label>
                     <input
                       type="number"
                       value={statsForm.mvpCount || 0}
@@ -919,7 +904,7 @@ export default function TeamPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Frekwencja (%)</label>
+                    <label className="block text-[11px] font-black text-slate-700 mb-1">Frekwencja (%)</label>
                     <input
                       type="number"
                       value={statsForm.attendanceRate || 0}
@@ -928,7 +913,7 @@ export default function TeamPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Mecze ligowe</label>
+                    <label className="block text-[11px] font-black text-slate-700 mb-1">Mecze ligowe</label>
                     <input
                       type="number"
                       value={statsForm.matchesPlayed || 0}
@@ -937,7 +922,7 @@ export default function TeamPage() {
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">Sparingi</label>
+                    <label className="block text-[11px] font-black text-slate-700 mb-1">Sparingi</label>
                     <input
                       type="number"
                       value={statsForm.sparringsPlayed || 0}
@@ -948,7 +933,7 @@ export default function TeamPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-black uppercase text-slate-700 mb-1">
+                  <label className="block text-[11px] font-black text-slate-700 mb-1">
                     Notatka trenerska i wskazówki
                   </label>
                   <textarea
@@ -971,7 +956,7 @@ export default function TeamPage() {
                   <button
                     type="submit"
                     disabled={saving}
-                    className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm"
+                    className="px-5 py-2 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm"
                   >
                     {saving ? 'Zapisywanie...' : 'Zapisz Statystyki'}
                   </button>
@@ -986,8 +971,8 @@ export default function TeamPage() {
       {editingUser && (
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 w-full max-w-md shadow-2xl text-slate-800 max-h-[90vh] overflow-y-auto">
-            <h3 className="text-base font-black uppercase text-slate-900 mb-4">
-              Edytuj Profil: {editingUser.name}
+            <h3 className="text-base font-black text-slate-900 mb-4">
+              Edytuj profil: {editingUser.name}
             </h3>
 
             <form onSubmit={handleSaveEdit} className="space-y-4">
@@ -1039,7 +1024,7 @@ export default function TeamPage() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Imię i Nazwisko</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Imię i nazwisko</label>
                 <input
                   type="text"
                   value={editName}
@@ -1105,7 +1090,7 @@ export default function TeamPage() {
                     onChange={e => setEditIsCaptain(e.target.checked)}
                     className="rounded bg-slate-50 border-slate-300 text-amber-500 focus:ring-0"
                   />
-                  <span>👑 Oznacz jako Kapitana Drużyny</span>
+                  <span>👑 Oznacz jako kapitana drużyny</span>
                 </label>
               </div>
 
@@ -1150,7 +1135,7 @@ export default function TeamPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm"
                 >
                   {saving ? 'Zapisywanie...' : 'Zapisz'}
                 </button>
@@ -1164,7 +1149,7 @@ export default function TeamPage() {
         <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl max-w-md w-full shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
-              <h2 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
+              <h2 className="text-base font-black text-slate-900 flex items-center gap-2">
                 <UserPlus className="w-4 h-4 text-amber-500" />
                 <span>Dodaj członka drużyny</span>
               </h2>
@@ -1185,7 +1170,7 @@ export default function TeamPage() {
               )}
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-black text-slate-500 mb-1">
                   Imię i nazwisko *
                 </label>
                 <input
@@ -1199,7 +1184,7 @@ export default function TeamPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-black text-slate-500 mb-1">
                   E-mail (login) *
                 </label>
                 <input
@@ -1213,7 +1198,7 @@ export default function TeamPage() {
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-black text-slate-500 mb-1">
                   Hasło startowe (min. 6 znaków) *
                 </label>
                 <input
@@ -1229,7 +1214,7 @@ export default function TeamPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-black text-slate-500 mb-1">
                     Rola
                   </label>
                   <select
@@ -1256,7 +1241,7 @@ export default function TeamPage() {
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-black text-slate-500 mb-1">
                     Pozycja
                   </label>
                   <select
@@ -1277,7 +1262,7 @@ export default function TeamPage() {
 
               <div className="grid grid-cols-3 gap-2.5">
                 <div>
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-black text-slate-500 mb-1">
                     Numer
                   </label>
                   <input
@@ -1291,7 +1276,7 @@ export default function TeamPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-black text-slate-500 mb-1">
                     Wzrost (cm)
                   </label>
                   <input
@@ -1305,7 +1290,7 @@ export default function TeamPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-black uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-black text-slate-500 mb-1">
                     Telefon
                   </label>
                   <input
@@ -1326,7 +1311,7 @@ export default function TeamPage() {
                     onChange={(e) => setAddIsCaptain(e.target.checked)}
                     className="rounded bg-slate-50 border-slate-300 text-amber-500 focus:ring-0"
                   />
-                  <span>👑 Oznacz jako Kapitana Drużyny</span>
+                  <span>👑 Oznacz jako kapitana drużyny</span>
                 </label>
               )}
 
@@ -1341,7 +1326,7 @@ export default function TeamPage() {
                 <button
                   type="submit"
                   disabled={addingMember}
-                  className="h-10 px-5 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
+                  className="h-10 px-5 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-white transition shadow-sm disabled:opacity-50 cursor-pointer"
                 >
                   {addingMember ? 'Dodawanie...' : 'Dodaj do kadry'}
                 </button>

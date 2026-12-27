@@ -98,14 +98,14 @@ type SparingSubTab = 'mecze' | 'zdjecia';
 type TurniejSubTab = 'drabinki' | 'zdjecia';
 
 const TOURNAMENT_PHASES: { id: TournamentPhase; label: string; badge: string; icon: string }[] = [
-  { id: 'FAZA_GRUPOWA', label: 'Faza Grupowa', badge: 'bg-sky-50 text-sky-800 border-sky-300', icon: '🏐' },
+  { id: 'FAZA_GRUPOWA', label: 'Faza grupowa', badge: 'bg-sky-50 text-sky-800 border-sky-300', icon: '🏐' },
   { id: '1_16_FINALU', label: '1/16 Finału', badge: 'bg-sky-50 text-sky-800 border-sky-200', icon: '⚔️' },
   { id: '1_8_FINALU', label: '1/8 Finału', badge: 'bg-purple-50 text-purple-800 border-purple-200', icon: '⚔️' },
   { id: '1_4_FINALU', label: '1/4 Finału (Ćwierćfinał)', badge: 'bg-violet-50 text-violet-800 border-violet-300', icon: '🛡️' },
   { id: '1_2_FINALU', label: '1/2 Finału (Półfinał)', badge: 'bg-amber-50 text-amber-800 border-amber-300', icon: '🔥' },
   { id: 'O_3_MIEJSCE', label: 'Mecz o 3. miejsce', badge: 'bg-orange-50 text-orange-800 border-orange-300', icon: '🥉' },
-  { id: 'FINAL', label: 'Wielki Finał', badge: 'bg-amber-100 text-amber-900 border-amber-400 font-black', icon: '🥇' },
-  { id: 'INNA', label: 'Mecz Klasyfikacyjny / Inny', badge: 'bg-slate-100 text-slate-700 border-slate-300', icon: '📋' }
+  { id: 'FINAL', label: 'Wielki finał', badge: 'bg-amber-100 text-amber-900 border-amber-400 font-black', icon: '🥇' },
+  { id: 'INNA', label: 'Mecz klasyfikacyjny lub inny', badge: 'bg-slate-100 text-slate-700 border-slate-300', icon: '📋' }
 ];
 
 const getPhaseBadge = (phase?: string) => {
@@ -1892,13 +1892,13 @@ function RozgrywkiContent() {
         {isGalleryDragging && (
           <div className="absolute inset-0 bg-amber-50/95 backdrop-blur-xs border-3 border-dashed border-amber-500 rounded-3xl z-30 flex flex-col items-center justify-center p-8 text-amber-950 pointer-events-none space-y-2">
             <Upload className="w-12 h-12 text-amber-600 animate-bounce" />
-            <h3 className="text-lg font-black uppercase font-athletic">Upuść serię zdjęć tutaj!</h3>
+            <h3 className="text-lg font-black font-athletic">Upuść serię zdjęć tutaj!</h3>
             <p className="text-xs font-bold text-amber-800">Automatycznie otworzymy formularz i zoptymalizujemy wszystkie upuszczone zdjęcia.</p>
           </div>
         )}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h3 className="text-lg font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
+            <h3 className="text-lg font-black text-slate-900 tracking-tight flex items-center gap-2">
               <Camera className={`w-5 h-5 ${iconColor}`} />
               {title}
             </h3>
@@ -1910,10 +1910,10 @@ function RozgrywkiContent() {
           {canManage && (
             <button
               onClick={onAddClick}
-              className={`px-4 py-2 rounded-xl ${btnClass} font-black text-xs uppercase tracking-wider transition shadow-lg flex items-center gap-1.5`}
+              className={`px-4 py-2 rounded-xl ${btnClass} font-black text-xs transition shadow-lg flex items-center gap-1.5`}
             >
               <Camera className="w-4 h-4" />
-              <span>+ Dodaj Serię Zdjęć</span>
+              <span>+ Dodaj serię zdjęć</span>
             </button>
           )}
         </div>
@@ -1947,7 +1947,7 @@ function RozgrywkiContent() {
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
                     
                     <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                      <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase border shadow-xs ${
+                      <span className={`px-2.5 py-0.5 rounded text-[11px] font-black border shadow-xs ${
                         isT
                           ? 'bg-purple-100 text-purple-900 border-purple-300'
                           : isS
@@ -1958,14 +1958,14 @@ function RozgrywkiContent() {
                       </span>
 
                       {photo.seriesTitle && (
-                        <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-black/70 text-slate-700 border border-white/10 backdrop-blur-sm truncate max-w-[150px]">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-black/70 text-slate-700 border border-white/10 backdrop-blur-sm truncate max-w-[150px]">
                           📁 {photo.seriesTitle}
                         </span>
                       )}
                     </div>
 
                     <div className="absolute bottom-3 left-3 right-3 text-slate-900">
-                      <span className="text-[10px] font-bold uppercase text-amber-300 tracking-wider block truncate">
+                      <span className="text-[11px] font-bold text-amber-300 block truncate">
                         {photo.matchName || (isT ? 'Turniej Siatkarski' : isS ? 'Sparing Kontrolny' : 'Mecz Ligowy LALS')}
                       </span>
                       <h4 className="text-sm font-black text-slate-900 line-clamp-1">{photo.title}</h4>
@@ -1974,7 +1974,7 @@ function RozgrywkiContent() {
 
                   <div className="p-4 space-y-2 text-xs text-slate-500">
                     {photo.caption && <p className="text-slate-600 leading-snug line-clamp-2">{photo.caption}</p>}
-                    <div className="flex justify-between items-center pt-2 border-t border-slate-200 text-[10px] text-slate-500 font-mono">
+                    <div className="flex justify-between items-center pt-2 border-t border-slate-200 text-[11px] text-slate-500 font-mono">
                       <span>{photo.date}</span>
                       <span className="truncate max-w-[140px]">{photo.uploadedBy}</span>
                     </div>
@@ -2038,9 +2038,9 @@ function RozgrywkiContent() {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1">
           <div>
-            <h4 className="text-base font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
+            <h4 className="text-base font-black text-slate-900 tracking-tight flex items-center gap-2">
               <FileText className="w-4 h-4 text-sky-600" />
-              <span>Protokoły Meczowe VolleyStation ({leagueReports.length})</span>
+              <span>Protokoły meczowe VolleyStation ({leagueReports.length})</span>
             </h4>
           </div>
           {canManageMatches && (
@@ -2050,7 +2050,7 @@ function RozgrywkiContent() {
               className="px-3 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs flex items-center gap-1.5 transition shadow-sm w-fit"
             >
               <Upload className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>+ Import Protokołu</span>
+              <span>+ Import protokołu</span>
             </button>
           )}
         </div>
@@ -2060,7 +2060,7 @@ function RozgrywkiContent() {
             <Volleyball className="w-10 h-10 text-slate-300 mx-auto" />
             <h5 className="text-sm font-bold text-slate-800">Brak zapisanych protokołów meczowych</h5>
             <p className="text-xs text-slate-500 max-w-md mx-auto">
-              Użyj przycisku &quot;Import Terminarza&quot; lub &quot;Dodaj Wynik&quot; powyżej, aby dodać rezultaty spotkań.
+              Użyj przycisku &quot;Import terminarza&quot; lub &quot;Dodaj wynik&quot; powyżej, aby dodać rezultaty spotkań.
             </p>
           </div>
         ) : (
@@ -2089,7 +2089,7 @@ function RozgrywkiContent() {
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         {(rep.round || rep.matchNumber) && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-sky-800 border border-slate-200">
+                          <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-sky-800 border border-slate-200">
                             {rep.round ? `Runda ${rep.round}` : ''} {rep.matchNumber ? `Nr ${rep.matchNumber}` : ''}
                           </span>
                         )}
@@ -2097,7 +2097,7 @@ function RozgrywkiContent() {
                           {new Date(rep.date).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' })}
                         </span>
                         {ourSets !== undefined && oppSets !== undefined && (
-                          <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
+                          <span className={`px-2 py-0.5 rounded text-[11px] font-bold border ${
                             isWin
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                               : 'bg-rose-50 text-rose-800 border-rose-300'
@@ -2128,14 +2128,14 @@ function RozgrywkiContent() {
                       )}
 
                       {rep.duration && (
-                        <span className="px-2 py-1 rounded-xl bg-slate-50 text-[10px] font-bold text-slate-600 border border-slate-200 flex items-center gap-1">
+                        <span className="px-2 py-1 rounded-xl bg-slate-50 text-[11px] font-bold text-slate-600 border border-slate-200 flex items-center gap-1">
                           <Clock className="w-3 h-3 text-sky-600" />
                           <span>{rep.duration}</span>
                         </span>
                       )}
 
                       {rep.mvp && (
-                        <span className="px-2 py-1 rounded-xl bg-amber-50 text-[10px] font-bold text-amber-900 border border-amber-300 flex items-center gap-1">
+                        <span className="px-2 py-1 rounded-xl bg-amber-50 text-[11px] font-bold text-amber-900 border border-amber-300 flex items-center gap-1">
                           <Crown className="w-3 h-3 text-amber-600" />
                           <span>MVP: {rep.mvp.name}</span>
                         </span>
@@ -2187,7 +2187,7 @@ function RozgrywkiContent() {
                       {rep.mvp && (
                         <span className="text-amber-800 font-bold flex items-center gap-1">
                           <Crown className="w-3.5 h-3.5 text-amber-500" />
-                          MVP Meczu: {rep.mvp.number ? `#${rep.mvp.number} ` : ''}{rep.mvp.name} ({rep.mvp.teamName || 'MVP'})
+                          MVP meczu: {rep.mvp.number ? `#${rep.mvp.number} ` : ''}{rep.mvp.name} ({rep.mvp.teamName || 'MVP'})
                         </span>
                       )}
                     </div>
@@ -2217,7 +2217,7 @@ function RozgrywkiContent() {
 
                             <div className="overflow-x-auto">
                               <table className="w-full text-xs text-left">
-                                <thead className="bg-slate-50 text-slate-500 uppercase font-black text-[9px] tracking-wider">
+                                <thead className="bg-slate-50 text-slate-500 font-black text-[10px]">
                                   <tr>
                                     <th className="p-1.5 w-7 text-center">#</th>
                                     <th className="p-1.5">Zawodnik</th>
@@ -2234,7 +2234,7 @@ function RozgrywkiContent() {
                                       <td className="p-1.5 font-sans font-bold text-slate-900 truncate max-w-[140px]">
                                         {p.name}
                                         {rep.mvp?.name && rep.mvp.name.toLowerCase() === p.name.toLowerCase() && (
-                                          <span className="ml-1 text-[9px] text-amber-600 font-black">⭐ MVP</span>
+                                          <span className="ml-1 text-[10px] text-amber-600 font-black">⭐ MVP</span>
                                         )}
                                       </td>
                                       <td className="p-1.5 text-center font-black text-amber-800">{p.points}</td>
@@ -2247,7 +2247,7 @@ function RozgrywkiContent() {
                                 {team.totals && (
                                   <tfoot className="bg-slate-50 font-mono font-black text-slate-900 border-t border-slate-300">
                                     <tr>
-                                      <td colSpan={2} className="p-2 font-sans font-black uppercase text-[10px] text-slate-500">
+                                      <td colSpan={2} className="p-2 font-sans font-black text-[11px] text-slate-500">
                                         Razem
                                       </td>
                                       <td className="p-2 text-center text-amber-800 font-black">{team.totals.points}</td>
@@ -2277,20 +2277,20 @@ function RozgrywkiContent() {
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-5 sm:pt-7 pb-28 md:pb-16 space-y-5 sm:space-y-6">
       <PageHeader section="competitions" />
 
-      <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
+      <div className="p-1 rounded-2xl bg-slate-200/60">
         <div className="grid grid-cols-3 gap-1.5">
           <button
             type="button"
             onClick={() => switchTab('liga')}
             className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-sm font-bold transition border flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 ${
               activeTab === 'liga'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <img src="/lals_logo.png" alt="LALS" className="w-4 h-4 rounded-full bg-white p-0.5 object-contain shrink-0" />
             <span className="sm:hidden">Liga</span>
-            <span className="hidden sm:inline">Liga LALS</span>
+            <span className="hidden sm:inline">Liga</span>
           </button>
 
           <button
@@ -2298,8 +2298,8 @@ function RozgrywkiContent() {
             onClick={() => switchTab('sparingi')}
             className={`h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
               activeTab === 'sparingi'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <Calendar className={`w-4 h-4 shrink-0 ${activeTab === 'sparingi' ? 'text-white' : 'text-slate-400'}`} />
@@ -2314,8 +2314,8 @@ function RozgrywkiContent() {
             onClick={() => switchTab('turnieje')}
             className={`h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
               activeTab === 'turnieje'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <Trophy className={`w-4 h-4 shrink-0 ${activeTab === 'turnieje' ? 'text-white' : 'text-slate-400'}`} />
@@ -2331,7 +2331,7 @@ function RozgrywkiContent() {
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-black uppercase text-slate-700 tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-black text-slate-700 flex items-center gap-1.5">
                 <Calendar className="w-4 h-4 text-amber-600" />
                 Mecze kontrolne ({sparringsList.length})
               </span>
@@ -2342,18 +2342,18 @@ function RozgrywkiContent() {
                 <button
                   type="button"
                   onClick={handleOpenAddSparingResult}
-                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                  <span>Dodaj Wynik</span>
+                  <span>Dodaj wynik</span>
                 </button>
                 <button
                   type="button"
                   onClick={handleOpenCreateSparing}
-                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                 >
                   <Calendar className="w-3.5 h-3.5 shrink-0" />
-                  <span>Utwórz Sparing</span>
+                  <span>Utwórz sparing</span>
                 </button>
               </div>
             )}
@@ -2430,7 +2430,7 @@ function RozgrywkiContent() {
                     key={event.id}
                     className={`bg-white border ${
                       isExpanded ? 'border-amber-400 shadow-md ring-2 ring-amber-100/70' : 'border-slate-200 hover:border-amber-300 shadow-xs hover:shadow-sm'
-                    } border-l-[6px] border-l-amber-500 rounded-3xl overflow-hidden transition-all duration-200`}
+                    } rounded-3xl overflow-hidden transition-all duration-200`}
                   >
                     <div
                       onClick={() => toggleSparring(event.id)}
@@ -2438,38 +2438,34 @@ function RozgrywkiContent() {
                     >
                       <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
                         <div className="flex flex-wrap items-center gap-2 min-w-0">
-                          <div className="px-3 py-1 rounded-xl bg-slate-900 text-white font-mono font-bold text-xs flex items-center gap-1.5 shadow-2xs shrink-0">
-                            <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                            <span className="uppercase">{new Date(event.date).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+                          <div className="text-slate-900 font-mono font-bold text-sm flex items-center gap-1.5 shrink-0">
+                            <Clock className="w-4 h-4 text-slate-400 shrink-0" />
+                            <span className="">{new Date(event.date).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
                             <span className="text-slate-500">•</span>
-                            <span className="text-amber-300">{new Date(event.date).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}</span>
+                            <span>{new Date(event.date).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}</span>
                           </div>
 
-                          <span className="hidden sm:inline-flex px-2.5 py-1 rounded-xl text-[11px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-300 shadow-2xs shrink-0">
-                            ⚔️ SPARING
-                          </span>
-
                           {isFinished ? (
-                            <span className="px-2 sm:px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-black uppercase bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs shrink-0">
+                            <span className="px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-[11px] font-black bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs shrink-0">
                               <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700" /> Rozegrany
                             </span>
                           ) : event.liveScore?.isLive ? (
-                            <span className="px-2 sm:px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-black uppercase bg-rose-50 text-rose-700 border border-rose-300 flex items-center gap-1.5 animate-pulse shadow-2xs shrink-0">
+                            <span className="px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-[11px] font-black bg-rose-50 text-rose-700 border border-rose-300 flex items-center gap-1.5 animate-pulse shadow-2xs shrink-0">
                               <span className="w-2 h-2 rounded-full bg-rose-600 animate-ping" />
-                              🔴 NA ŻYWO: {event.liveScore.teamCurrentScore}:{event.liveScore.opponentCurrentScore}
+                              NA ŻYWO: {event.liveScore.teamCurrentScore}:{event.liveScore.opponentCurrentScore}
                             </span>
                           ) : new Date(event.date).getTime() + 3 * 60 * 60 * 1000 < Date.now() ? (
                             <span
-                              className="px-2 sm:px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-bold uppercase bg-slate-100 text-slate-700 border border-slate-300 shrink-0"
+                              className="px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-[11px] font-bold bg-slate-100 text-slate-700 border border-slate-300 shrink-0"
                               title="Termin minął, a wynik nie został jeszcze wpisany"
                             >
-                              <span className="sm:hidden">📝 Brak wyniku</span>
-                              <span className="hidden sm:inline">📝 Do uzupełnienia wyniku</span>
+                              <span className="sm:hidden">Brak wyniku</span>
+                              <span className="hidden sm:inline">Brak wyniku</span>
                             </span>
                           ) : (
-                            <span className="px-2 sm:px-2.5 py-1 rounded-xl text-[10px] sm:text-[11px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
-                              <span className="sm:hidden">⏳ W toku</span>
-                              <span className="hidden sm:inline">⏳ Zgłoszenia w toku</span>
+                            <span className="px-2 sm:px-2.5 py-1 rounded-xl text-[11px] sm:text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
+                              <span className="sm:hidden">Zaplanowany</span>
+                              <span className="hidden sm:inline">Zaplanowany</span>
                             </span>
                           )}
 
@@ -2488,7 +2484,7 @@ function RozgrywkiContent() {
                           {hasTactic ? (
                             <Link
                               href={`/taktyka?eventId=${event.id}&type=SPARING`}
-                              className="px-2 sm:px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 font-black text-xs uppercase tracking-wider flex items-center gap-1 sm:gap-1.5 shadow-2xs hover:shadow-xs transition"
+                              className="px-2 sm:px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 font-black text-xs flex items-center gap-1 sm:gap-1.5 shadow-2xs hover:shadow-xs transition"
                               title={`Założenia taktyczne sparingu (${sparingTactics.length})`}
                             >
                               <Target className="w-3.5 h-3.5 text-sky-600" />
@@ -2497,7 +2493,7 @@ function RozgrywkiContent() {
                           ) : canManage ? (
                             <Link
                               href={`/taktyka?eventId=${event.id}&type=SPARING`}
-                              className="px-2 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 border border-slate-200 font-bold text-xs uppercase tracking-wider flex items-center gap-1 sm:gap-1.5 transition opacity-60 hover:opacity-100"
+                              className="px-2 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 border border-slate-200 font-bold text-xs flex items-center gap-1 sm:gap-1.5 transition opacity-60 hover:opacity-100"
                               title="Brak taktyki – kliknij, aby utworzyć założenia dla tego sparingu"
                             >
                               <Target className="w-3.5 h-3.5 text-slate-400" />
@@ -2549,11 +2545,11 @@ function RozgrywkiContent() {
                                 {event.result.teamSetsWon} : {event.result.opponentSetsWon}
                               </div>
                               {event.result.sets && event.result.sets.length > 0 ? (
-                                <span className="text-[10px] sm:text-[11px] font-mono font-bold text-slate-500 mt-1 tracking-tight truncate max-w-[160px]">
+                                <span className="text-[11px] sm:text-[11px] font-mono font-bold text-slate-500 mt-1 tracking-tight truncate max-w-[160px]">
                                   ({event.result.sets.map(s => `${s.teamScore}:${s.opponentScore}`).join(', ')})
                                 </span>
                               ) : (
-                                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-1">
+                                <span className="text-[10px] font-black text-slate-400 mt-1">
                                   Wynik końcowy
                                 </span>
                               )}
@@ -2563,18 +2559,15 @@ function RozgrywkiContent() {
                               <div className="px-4 py-1.5 rounded-2xl bg-rose-600 text-white font-mono font-black text-lg sm:text-xl tracking-wider text-center shadow-md animate-pulse">
                                 {event.liveScore.teamSetsWon || 0} : {event.liveScore.opponentSetsWon || 0}
                               </div>
-                              <span className="text-[10px] font-black text-rose-600 uppercase tracking-wider mt-1">
+                              <span className="text-[11px] font-black text-rose-600 mt-1">
                                 Set {event.liveScore.currentSet} ({event.liveScore.teamCurrentScore}:{event.liveScore.opponentCurrentScore})
                               </span>
                             </>
                           ) : (
                             <>
-                              <div className="w-9 h-9 sm:w-11 sm:h-11 rounded-2xl bg-amber-500 text-slate-950 font-black text-sm flex items-center justify-center border-2 border-amber-300 shadow-sm font-athletic tracking-wider">
-                                VS
+                              <div className="text-slate-400 font-bold text-sm">
+                                kontra
                               </div>
-                              <span className="text-xs font-mono font-bold text-slate-600 mt-1">
-                                {new Date(event.date).toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })}
-                              </span>
                             </>
                           )}
                         </div>
@@ -2606,13 +2599,13 @@ function RozgrywkiContent() {
                       <div className="p-6 sm:p-7 border-t border-slate-200 space-y-6 animate-fadeIn bg-white">
                         {canManage && (
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-4 border-b border-slate-200">
-                            <span className="text-xs font-black uppercase text-slate-500 tracking-wider">
-                              Zarządzanie Sparingiem:
+                            <span className="text-xs font-black text-slate-500">
+                              Zarządzanie sparingiem:
                             </span>
                             <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 w-full sm:w-auto">
                               <button
                                 onClick={() => openResultModal(event)}
-                                className="h-9 px-3 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-600 text-slate-950 transition flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer active:scale-95"
+                                className="h-9 px-3 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-600 text-slate-950 transition flex items-center justify-center gap-1.5 shadow-xs whitespace-nowrap cursor-pointer active:scale-95"
                                 title="Wpisz wynik po sparingu"
                               >
                                 <Trophy className="w-3.5 h-3.5 shrink-0" />
@@ -2625,7 +2618,7 @@ function RozgrywkiContent() {
                                 title="Wygeneruj i skopiuj gotowy raport na WhatsApp / Messenger"
                               >
                                 <Share2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                                <span>Na Czat</span>
+                                <span>Na czat</span>
                               </button>
 
                               <button
@@ -2666,8 +2659,8 @@ function RozgrywkiContent() {
                           <span className="w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center">
                             1
                           </span>
-                          <h4 className="text-xs font-black uppercase text-slate-900 tracking-wider">
-                            Ankieta Dostępności Zawodników
+                          <h4 className="text-xs font-black text-slate-900">
+                            Ankieta dostępności zawodników
                           </h4>
                         </div>
 
@@ -2736,7 +2729,7 @@ function RozgrywkiContent() {
                             }`}
                           >
                             <span>{a.userName}</span>
-                            {a.note && <span className="text-[10px] text-slate-500">({a.note})</span>}
+                            {a.note && <span className="text-[11px] text-slate-500">({a.note})</span>}
                           </span>
                         ))}
                       </div>
@@ -2749,8 +2742,8 @@ function RozgrywkiContent() {
                             <span className="w-6 h-6 rounded-full bg-amber-500 text-slate-950 font-black text-xs flex items-center justify-center">
                               ⚡
                             </span>
-                            <h4 className="text-xs font-black uppercase text-amber-900 tracking-wider">
-                              Oficjalna Wyjściowa Szóstka Meczu
+                            <h4 className="text-xs font-black text-amber-900">
+                              Oficjalna wyjściowa szóstka meczu
                             </h4>
                           </div>
                           {canManage && (
@@ -2764,27 +2757,27 @@ function RozgrywkiContent() {
                         </div>
                         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 text-xs">
                           <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                            <span className="text-[10px] text-slate-500 font-bold block">Rozgrywający (R)</span>
+                            <span className="text-[11px] text-slate-500 font-bold block">Rozgrywający (R)</span>
                             <span className="font-bold text-sky-800">{event.lineup.setter}</span>
                           </div>
                           <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                            <span className="text-[10px] text-slate-500 font-bold block">Atakujący (A)</span>
+                            <span className="text-[11px] text-slate-500 font-bold block">Atakujący (A)</span>
                             <span className="font-bold text-rose-800">{event.lineup.opposite}</span>
                           </div>
                           <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                            <span className="text-[10px] text-slate-500 font-bold block">Przyjmujący (P1, P2)</span>
+                            <span className="text-[11px] text-slate-500 font-bold block">Przyjmujący (P1, P2)</span>
                             <span className="font-bold text-emerald-800">{event.lineup.outsideHitters?.join(', ')}</span>
                           </div>
                           <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                            <span className="text-[10px] text-slate-500 font-bold block">Środkowi (Ś1, Ś2)</span>
+                            <span className="text-[11px] text-slate-500 font-bold block">Środkowi (Ś1, Ś2)</span>
                             <span className="font-bold text-purple-800">{event.lineup.middleBlockers?.join(', ')}</span>
                           </div>
                           <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                            <span className="text-[10px] text-slate-500 font-bold block">Libero (L)</span>
+                            <span className="text-[11px] text-slate-500 font-bold block">Libero (L)</span>
                             <span className="font-bold text-amber-900">{event.lineup.libero}</span>
                           </div>
                           <div className="p-2.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                            <span className="text-[10px] text-slate-500 font-bold block">Rezerwowi</span>
+                            <span className="text-[11px] text-slate-500 font-bold block">Rezerwowi</span>
                             <span className="font-medium text-slate-600 truncate block">{event.lineup.reserves?.slice(0, 3).join(', ') || 'Brak'}</span>
                           </div>
                         </div>
@@ -2797,8 +2790,8 @@ function RozgrywkiContent() {
                           <span className="w-6 h-6 rounded-full bg-emerald-600 text-white font-black text-xs flex items-center justify-center">
                             2
                           </span>
-                          <h4 className="text-xs font-black uppercase text-slate-900 tracking-wider">
-                            Wynik Sparingi (Podsumowanie pomeczowe)
+                          <h4 className="text-xs font-black text-slate-900">
+                            Wynik sparingi (Podsumowanie pomeczowe)
                           </h4>
                         </div>
 
@@ -2819,7 +2812,7 @@ function RozgrywkiContent() {
                               {event.result!.teamSetsWon} : {event.result!.opponentSetsWon}
                             </div>
                             <div>
-                              <div className="text-xs font-bold text-slate-500 uppercase">
+                              <div className="text-xs font-bold text-slate-500">
                                 Wyniki setów:
                               </div>
                               <div className="flex flex-wrap gap-2 mt-1">
@@ -2838,13 +2831,13 @@ function RozgrywkiContent() {
                           {event.result!.mvp && (
                             <div className="flex items-center gap-2 text-xs text-amber-900 font-bold bg-amber-50 p-2.5 rounded-xl border border-amber-200">
                               <Trophy className="w-4 h-4 text-amber-600" />
-                              <span>MVP Sparingi: <strong>{event.result!.mvp}</strong></span>
+                              <span>MVP sparingi: <strong>{event.result!.mvp}</strong></span>
                             </div>
                           )}
 
                           {event.result!.notes && (
                             <p className="text-xs text-slate-700 italic bg-white p-3 rounded-xl border border-slate-200">
-                              💬 Wnioski pomeczowe: {event.result!.notes}
+                              Wnioski pomeczowe: {event.result!.notes}
                             </p>
                           )}
                         </div>
@@ -2863,15 +2856,15 @@ function RozgrywkiContent() {
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                               <Compass className="w-4 h-4 text-sky-600" />
-                              <h4 className="text-xs font-black uppercase text-sky-900 tracking-wider">
-                                Zrzuty Taktyczne & Wytyczne Trenera na ten Mecz ({linkedTactics.length})
+                              <h4 className="text-xs font-black text-sky-900">
+                                Zrzuty taktyczne i wytyczne trenera na ten mecz ({linkedTactics.length})
                               </h4>
                             </div>
                             <a
                               href={`/taktyka?eventId=${event.id}&type=SPARING`}
                               className="text-xs text-sky-700 hover:text-sky-900 hover:underline font-bold flex items-center gap-1"
                             >
-                              <span>Otwórz w Tablicy Taktycznej</span>
+                              <span>Otwórz w tablicy taktycznej</span>
                               <ChevronRight className="w-3.5 h-3.5" />
                             </a>
                           </div>
@@ -2884,7 +2877,7 @@ function RozgrywkiContent() {
                                   {tac.drawingData && (
                                     <div className="aspect-[16/10] bg-slate-100 rounded-xl overflow-hidden border border-slate-200 relative">
                                       <img src={tac.drawingData} alt={tac.title} className="w-full h-full object-contain" />
-                                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-white text-[10px] font-black text-amber-800 border border-slate-300 shadow-2xs">
+                                      <div className="absolute top-2 left-2 px-2 py-0.5 rounded bg-white text-[11px] font-black text-amber-800 border border-slate-300 shadow-2xs">
                                         {tac.rotation} • {tac.phase}
                                       </div>
                                     </div>
@@ -2906,7 +2899,7 @@ function RozgrywkiContent() {
 
                                   {acceptedPosts.length > 0 && (
                                     <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 space-y-1">
-                                      <span className="text-[10px] font-black uppercase text-emerald-800 flex items-center gap-1">
+                                      <span className="text-[11px] font-black text-emerald-800 flex items-center gap-1">
                                         <Sparkles className="w-3 h-3 text-emerald-600" />
                                         Zaakceptowane uwagi zawodników do meczu:
                                       </span>
@@ -2998,13 +2991,13 @@ function RozgrywkiContent() {
       {activeTab === 'liga' && (
         <div className="space-y-6">
           <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center justify-between gap-2.5 pb-3 border-b border-slate-200">
-            <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 h-10 rounded-xl bg-slate-100 border border-slate-300 shrink-0 w-full sm:w-auto">
+            <div className="grid grid-cols-3 sm:inline-flex items-center gap-1 p-1 h-11 rounded-2xl bg-slate-200/60 shrink-0 w-full sm:w-auto">
               <button
                 onClick={() => setLigaSubTab('tabela')}
-                className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase transition whitespace-nowrap cursor-pointer ${
+                className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                   ligaSubTab === 'tabela'
-                    ? 'bg-sky-600 text-white shadow-sm border border-sky-600'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                    ? 'tab-on'
+                    : 'tab-off'
                 }`}
               >
                 <Trophy className="w-3.5 h-3.5 shrink-0" />
@@ -3012,22 +3005,22 @@ function RozgrywkiContent() {
               </button>
               <button
                 onClick={() => setLigaSubTab('wyniki')}
-                className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase transition whitespace-nowrap cursor-pointer ${
+                className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                   ligaSubTab === 'wyniki'
-                    ? 'bg-sky-600 text-white shadow-sm border border-sky-600'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                    ? 'tab-on'
+                    : 'tab-off'
                 }`}
               >
                 <Volleyball className="w-3.5 h-3.5 shrink-0" />
                 <span className="md:hidden">Wyniki</span>
-                <span className="hidden md:inline">Wyniki &amp; Terminarz</span>
+                <span className="hidden md:inline">Wyniki i Terminarz</span>
               </button>
               <button
                 onClick={() => setLigaSubTab('statystyki')}
-                className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold uppercase transition whitespace-nowrap cursor-pointer ${
+                className={`h-full flex items-center justify-center gap-1.5 px-2 sm:px-3.5 rounded-lg text-[11px] sm:text-xs font-bold transition whitespace-nowrap cursor-pointer ${
                   ligaSubTab === 'statystyki'
-                    ? 'bg-sky-600 text-white shadow-sm border border-sky-600'
-                    : 'text-slate-600 hover:text-slate-900 hover:bg-white/50'
+                    ? 'tab-on'
+                    : 'tab-off'
                 }`}
               >
                 <BarChart3 className="w-3.5 h-3.5 shrink-0" />
@@ -3043,30 +3036,30 @@ function RozgrywkiContent() {
                       <button
                         type="button"
                         onClick={handleOpenCreatePhase}
-                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
+                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
                         title="Utwórz nowy etap / nową tabelę (np. Faza Finałowa) i wklej zestawienie"
                       >
                         <Plus className="w-3.5 h-3.5 shrink-0" />
                         <span className="sm:hidden">Nowa</span>
-                        <span className="hidden sm:inline">Nowa Tabela</span>
+                        <span className="hidden sm:inline">Nowa tabela</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleOpenEditTable(currentLeaguePhase?.id || 'faza_1', 'text')}
-                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-white hover:bg-slate-50 text-sky-800 border border-slate-200 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
+                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-white hover:bg-slate-50 text-sky-800 border border-slate-200 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
                       >
                         <Upload className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                         <span className="sm:hidden">Import</span>
-                        <span className="hidden sm:inline">Import Tabeli</span>
+                        <span className="hidden sm:inline">Import tabeli</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleOpenEditTable(currentLeaguePhase?.id || 'faza_1')}
-                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-white hover:bg-slate-50 text-sky-800 border border-slate-200 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
+                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-white hover:bg-slate-50 text-sky-800 border border-slate-200 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
                       >
                         <Edit3 className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                         <span className="sm:hidden">Edytuj</span>
-                        <span className="hidden sm:inline">Edytuj Tabelę</span>
+                        <span className="hidden sm:inline">Edytuj tabelę</span>
                       </button>
                     </>
                   )}
@@ -3074,7 +3067,7 @@ function RozgrywkiContent() {
                     href="https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/schedule/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hidden sm:inline-flex h-10 items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold uppercase bg-white hover:bg-slate-50 text-sky-700 border border-slate-200 transition shadow-sm whitespace-nowrap"
+                    className="hidden sm:inline-flex h-10 items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-sky-700 border border-slate-200 transition shadow-sm whitespace-nowrap"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                     <span>VolleyStation</span>
@@ -3088,19 +3081,19 @@ function RozgrywkiContent() {
                       <button
                         type="button"
                         onClick={() => setShowAddMatchModal(true)}
-                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
+                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
                       >
                         <Plus className="w-3.5 h-3.5 text-white shrink-0" />
-                        <span>Dodaj Wynik</span>
+                        <span>Dodaj wynik</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowImportScheduleModal(true)}
-                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold uppercase bg-white hover:bg-slate-50 text-sky-800 border border-slate-200 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
+                        className="h-10 min-w-0 inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold bg-white hover:bg-slate-50 text-sky-800 border border-slate-200 transition shadow-sm whitespace-nowrap cursor-pointer active:scale-95"
                       >
                         <Upload className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                         <span className="sm:hidden">Import</span>
-                        <span className="hidden sm:inline">Import Terminarza</span>
+                        <span className="hidden sm:inline">Import terminarza</span>
                       </button>
                     </>
                   )}
@@ -3108,7 +3101,7 @@ function RozgrywkiContent() {
                     href="https://panel.volleystation.com/website/809/pl/phase-6925-l3d-20262027/schedule/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="hidden sm:inline-flex h-10 items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold uppercase bg-white hover:bg-slate-50 text-sky-700 border border-slate-200 transition shadow-sm whitespace-nowrap"
+                    className="hidden sm:inline-flex h-10 items-center justify-center gap-1.5 px-3 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-sky-700 border border-slate-200 transition shadow-sm whitespace-nowrap"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                     <span>VolleyStation</span>
@@ -3132,23 +3125,21 @@ function RozgrywkiContent() {
                   </div>
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base sm:text-xl font-black text-slate-900 uppercase tracking-tight">
-                        Lubońska Amatorska Liga Siatkówki (LALS)
+                      <h3 className="text-base sm:text-xl font-black text-slate-900 tracking-tight">
+                        {activeClub?.leagueName || 'Tabela ligowa'}
                       </h3>
-                      <span className="px-2 py-0.5 rounded-lg text-[10px] font-bold uppercase bg-emerald-50 text-emerald-800 border border-emerald-300">
+                      <span className="px-2 py-0.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
                         {currentLeaguePhase?.shortName || 'Tabela Ligowa'}
                       </span>
                     </div>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                      Oficjalne rozgrywki LALS • Klasyfikacja punktowa, bilans setów i małych punktów.
-                    </p>
                   </div>
                 </div>
               </div>
 
+              {leaguePhases.length > 1 && (
               <div className="flex items-center justify-between gap-3 p-2.5 bg-slate-50 border border-slate-200 rounded-2xl">
                 <div className="flex items-center gap-1.5 p-1 bg-white rounded-xl border border-slate-200 overflow-x-auto scrollbar-none">
-                  <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider px-2 flex items-center gap-1">
+                  <span className="text-[11px] font-black text-slate-500 px-2 flex items-center gap-1">
                     <Layers className="w-3.5 h-3.5 text-sky-600" /> Tabela:
                   </span>
                   {leaguePhases.map((phase: any) => {
@@ -3179,23 +3170,13 @@ function RozgrywkiContent() {
                       </div>
                     );
                   })}
-                  {canManageMatches && (
-                    <button
-                      type="button"
-                      onClick={handleOpenCreatePhase}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition flex items-center gap-1 shrink-0"
-                      title="Utwórz nowy etap / nową tabelę ligową"
-                    >
-                      <Plus className="w-3 h-3 text-emerald-600" />
-                      <span>Nowa tabela</span>
-                    </button>
-                  )}
                 </div>
               </div>
+              )}
 
               <div className="md:hidden rounded-2xl border border-slate-200 bg-white shadow-sm overflow-hidden">
                 <table className="w-full text-xs text-left">
-                  <thead className="bg-sky-600 text-white uppercase font-black tracking-wider text-[10px]">
+                  <thead className="bg-sky-600 text-white font-black text-[11px]">
                     <tr>
                       <th className="py-2.5 pl-2.5 pr-1 text-center w-9">#</th>
                       <th className="py-2.5 px-2">Drużyna</th>
@@ -3248,7 +3229,7 @@ function RozgrywkiContent() {
 
               <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm scrollbar-thin">
                 <table className="w-full text-xs text-left whitespace-nowrap min-w-[960px]">
-                  <thead className="bg-slate-50 text-slate-600 uppercase font-black tracking-wider text-[10px] border-b border-slate-200">
+                  <thead className="bg-slate-50 text-slate-600 font-black text-[11px] border-b border-slate-200">
                     <tr>
                       <th rowSpan={2} className="py-2.5 px-2 border-r border-slate-200 text-center sticky left-0 bg-slate-50 z-20 w-12 min-w-[48px] max-w-[48px]">Poz.</th>
                       <th rowSpan={2} className="py-2.5 px-4 border-r border-slate-200 sticky left-[48px] bg-slate-50 z-20 min-w-[190px]">Drużyna</th>
@@ -3260,7 +3241,7 @@ function RozgrywkiContent() {
                       <th colSpan={6} className="py-1 px-2 text-center border-b border-r border-slate-200 bg-slate-100/70 text-slate-700 font-bold">Wynik</th>
                       <th rowSpan={2} className="py-2.5 px-3 text-center">Forma</th>
                     </tr>
-                    <tr className="border-b border-slate-200 text-[9px]">
+                    <tr className="border-b border-slate-200 text-[10px]">
                       <th className="py-1.5 px-2 text-center text-slate-500">Rozegr.</th>
                       <th className="py-1.5 px-2 text-center text-emerald-700">Wygr.</th>
                       <th className="py-1.5 px-2 text-center text-rose-600 border-r border-slate-200">Przegr.</th>
@@ -3377,7 +3358,7 @@ function RozgrywkiContent() {
                                 {(team.form || []).map((f, i) => (
                                   <span
                                     key={i}
-                                    className={`w-4 h-4 rounded text-[9px] font-black flex items-center justify-center ${
+                                    className={`w-4 h-4 rounded text-[10px] font-black flex items-center justify-center ${
                                       f === 'W' ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'
                                     }`}
                                   >
@@ -3412,7 +3393,7 @@ function RozgrywkiContent() {
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
-                  <span className="text-[10px] font-mono font-bold text-slate-500 uppercase">
+                  <span className="text-[11px] font-mono font-bold text-slate-500">
                     Aktualizacja: Sezon 2026/27
                   </span>
                 </div>
@@ -3424,26 +3405,26 @@ function RozgrywkiContent() {
             <div className="space-y-5">
               <div className="p-4 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3">
                 <div className="flex flex-col md:flex-row md:flex-wrap md:items-center justify-between gap-2.5">
-                  <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 h-10 bg-slate-100 border border-slate-200 rounded-xl w-full sm:w-auto">
+                  <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 h-11 bg-slate-200/60 rounded-2xl w-full sm:w-auto">
                     <button
                       type="button"
                       onClick={() => setLeagueScheduleScope('ALL')}
                       className={`h-full px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                         leagueScheduleScope === 'ALL'
-                          ? 'bg-sky-600 text-white font-black shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'tab-on'
+                          : 'tab-off'
                       }`}
                     >
-                      <span className="sm:hidden">Cała Liga ({unifiedLeagueSchedule.length})</span>
-                      <span className="hidden sm:inline">🌐 Cała Liga LALS ({unifiedLeagueSchedule.length})</span>
+                      <span className="sm:hidden">Cała liga ({unifiedLeagueSchedule.length})</span>
+                      <span className="hidden sm:inline">Cała liga ({unifiedLeagueSchedule.length})</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setLeagueScheduleScope('ANGELS')}
                       className={`h-full px-2 sm:px-3 rounded-lg text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 whitespace-nowrap cursor-pointer ${
                         leagueScheduleScope === 'ANGELS'
-                          ? 'bg-sky-600 text-white font-black shadow-sm'
-                          : 'text-slate-600 hover:text-slate-900'
+                          ? 'tab-on'
+                          : 'tab-off'
                       }`}
                     >
                       <span className="sm:hidden">Angels ({unifiedLeagueSchedule.filter(m => m.isAngels).length})</span>
@@ -3460,7 +3441,7 @@ function RozgrywkiContent() {
                       }`}
                     >
                       <span>Wszystkie</span>
-                      <span className="hidden sm:inline text-[10px] opacity-75 font-mono">({filteredUnifiedSchedule.length})</span>
+                      <span className="hidden sm:inline text-[11px] opacity-75 font-mono">({filteredUnifiedSchedule.length})</span>
                     </button>
                     <button
                       type="button"
@@ -3470,7 +3451,7 @@ function RozgrywkiContent() {
                       }`}
                     >
                       <span>Terminarz</span>
-                      <span className="hidden sm:inline text-[10px] opacity-75 font-mono">({unifiedLeagueSchedule.filter(m => !m.isFinished && (leagueScheduleScope === 'ALL' || m.isAngels)).length})</span>
+                      <span className="hidden sm:inline text-[11px] opacity-75 font-mono">({unifiedLeagueSchedule.filter(m => !m.isFinished && (leagueScheduleScope === 'ALL' || m.isAngels)).length})</span>
                     </button>
                     <button
                       type="button"
@@ -3480,14 +3461,14 @@ function RozgrywkiContent() {
                       }`}
                     >
                       <span>Wyniki</span>
-                      <span className="hidden sm:inline text-[10px] opacity-75 font-mono">({unifiedLeagueSchedule.filter(m => m.isFinished && (leagueScheduleScope === 'ALL' || m.isAngels)).length})</span>
+                      <span className="hidden sm:inline text-[11px] opacity-75 font-mono">({unifiedLeagueSchedule.filter(m => m.isFinished && (leagueScheduleScope === 'ALL' || m.isAngels)).length})</span>
                     </button>
                   </div>
                 </div>
 
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2.5 border-t border-slate-100 text-xs">
                   <div className="flex items-center gap-1.5 overflow-x-auto scrollbar-none py-0.5">
-                    <span className="text-[10px] font-black uppercase text-slate-500 tracking-wider shrink-0 mr-1 flex items-center gap-1">
+                    <span className="text-[11px] font-black text-slate-500 shrink-0 mr-1 flex items-center gap-1">
                       <Layers className="w-3 h-3 text-sky-600" /> Faza:
                     </span>
                     <button
@@ -3537,12 +3518,12 @@ function RozgrywkiContent() {
                 <div className="bg-white border border-slate-200 rounded-3xl p-10 text-center text-slate-500 shadow-sm space-y-2">
                   <Volleyball className="w-10 h-10 text-slate-400 mx-auto stroke-[1.5]" />
                   <p className="font-bold text-slate-700">Brak spotkań spełniających wybrane kryteria.</p>
-                  <p className="text-xs text-slate-500">Zmień filtry lub zaimportuj terminarz i wyniki za pomocą przycisku &quot;Import Terminarza / Wyników&quot; powyżej.</p>
+                  <p className="text-xs text-slate-500">Zmień filtry lub zaimportuj terminarz i wyniki za pomocą przycisku &quot;Import terminarza / wyników&quot; powyżej.</p>
                 </div>
               ) : (
                 groupedScheduleByDate.map(group => (
                   <div key={group.dateHeader} className="space-y-2.5">
-                    <div className="flex items-center gap-2 px-1 text-xs sm:text-sm font-bold text-slate-700 uppercase tracking-wide">
+                    <div className="flex items-center gap-2 px-1 text-xs sm:text-sm font-bold text-slate-700">
                       <Calendar className="w-4 h-4 text-sky-600 shrink-0" />
                       <span>{group.dateHeader}</span>
                       <span className="text-[11px] font-mono text-slate-500 lowercase font-normal">
@@ -3631,7 +3612,7 @@ function RozgrywkiContent() {
                               className="sm:hidden flex flex-col gap-2 p-3.5 cursor-pointer select-none"
                             >
                               <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-1.5">
-                                <span className="text-[10px] font-mono font-bold text-slate-600 uppercase">
+                                <span className="text-[11px] font-mono font-bold text-slate-600">
                                   {m.round ? `Runda ${m.round}` : 'LALS'} • {m.matchNumber ? `Nr ${m.matchNumber}` : 'Oficjalny mecz'}
                                 </span>
                                 {m.isFinished && m.homeSetsWon !== undefined && m.awaySetsWon !== undefined ? (
@@ -3680,7 +3661,7 @@ function RozgrywkiContent() {
                               <div className="p-4 sm:p-5 border-t border-slate-100 bg-slate-50/60 space-y-3.5 text-xs animate-fadeIn">
                                 {m.sets && m.sets.length > 0 && (
                                   <div className="space-y-1.5">
-                                    <span className="text-[10px] font-black uppercase text-slate-600 tracking-wider">
+                                    <span className="text-[11px] font-black text-slate-600">
                                       Wyniki setów:
                                     </span>
                                     <div className="flex flex-wrap gap-2">
@@ -3705,7 +3686,7 @@ function RozgrywkiContent() {
 
                                 {m.notes && (
                                   <div className="text-xs text-slate-600 p-2.5 rounded-xl bg-white border border-slate-200">
-                                    <span className="text-[10px] font-black uppercase text-slate-600 block mb-1">Uwagi meczowe:</span>
+                                    <span className="text-[11px] font-black text-slate-600 block mb-1">Uwagi meczowe:</span>
                                     {m.notes}
                                   </div>
                                 )}
@@ -3726,7 +3707,7 @@ function RozgrywkiContent() {
                                   )}
 
                                   {isAngels && (
-                                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-sky-100 text-sky-800 border border-sky-300">
+                                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-300">
                                       Mecz z udziałem {ownTeamName}
                                     </span>
                                   )}
@@ -3747,9 +3728,9 @@ function RozgrywkiContent() {
             <div className="space-y-6">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 sm:p-6 bg-white border border-slate-200 rounded-3xl shadow-sm">
                 <div>
-                  <h3 className="text-lg sm:text-xl font-black text-slate-900 uppercase tracking-tight flex items-center gap-2">
+                  <h3 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight flex items-center gap-2">
                     <BarChart3 className="w-5 h-5 text-sky-600" />
-                    <span>Statystyki VolleyStation & Liderzy Ligi</span>
+                    <span>Statystyki VolleyStation i liderzy ligi</span>
                   </h3>
                 </div>
 
@@ -3780,26 +3761,26 @@ function RozgrywkiContent() {
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
                 <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Mecze w LALS</span>
+                    <span className="text-[11px] font-black text-slate-500">Mecze w LALS</span>
                     <Volleyball className="w-4 h-4 text-sky-600" />
                   </div>
                   <div className="text-2xl font-black text-slate-900 font-athletic">
                     {leagueReports.length}
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-slate-500 mt-0.5">
                     Zaimportowane protokoły
                   </div>
                 </div>
 
                 <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Lider Punktowy (ABS)</span>
+                    <span className="text-[11px] font-black text-slate-500">Lider punktowy (ABS)</span>
                     <Crown className="w-4 h-4 text-amber-500" />
                   </div>
                   <div className="text-xl sm:text-2xl font-black text-amber-600 truncate font-athletic">
                     {leaderboards?.angelsScorers?.[0]?.name || 'Brak danych'}
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-slate-500 mt-0.5">
                     {leaderboards?.angelsScorers?.[0]
                       ? `${leaderboards.angelsScorers[0].totalPoints} pkt${leaderboards.angelsScorers[0].matchesPlayed ? ` (mecze: ${leaderboards.angelsScorers[0].matchesPlayed})` : ''}`
                       : 'Zaimportuj protokoły'}
@@ -3808,13 +3789,13 @@ function RozgrywkiContent() {
 
                 <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">Król Bloku (Blk)</span>
+                    <span className="text-[11px] font-black text-slate-500">Król bloku (Blk)</span>
                     <Shield className="w-4 h-4 text-emerald-600" />
                   </div>
                   <div className="text-xl sm:text-2xl font-black text-emerald-700 truncate font-athletic">
                     {leaderboards?.angelsBlockers?.[0]?.name || 'Brak danych'}
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-slate-500 mt-0.5">
                     {leaderboards?.angelsBlockers?.[0]
                       ? `${leaderboards.angelsBlockers[0].totalBlock} punktowych bloków`
                       : 'Brak danych'}
@@ -3823,13 +3804,13 @@ function RozgrywkiContent() {
 
                 <div className="p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-[11px] font-black uppercase tracking-wider text-slate-500">As Serwisowy (Ser)</span>
+                    <span className="text-[11px] font-black text-slate-500">As serwisowy (Ser)</span>
                     <Zap className="w-4 h-4 text-rose-500" />
                   </div>
                   <div className="text-xl sm:text-2xl font-black text-rose-600 truncate font-athletic">
                     {leaderboards?.angelsServers?.[0]?.name || 'Brak danych'}
                   </div>
-                  <div className="text-[10px] text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-slate-500 mt-0.5">
                     {leaderboards?.angelsServers?.[0]
                       ? `${leaderboards.angelsServers[0].totalServe} asów serwisowych`
                       : 'Brak danych'}
@@ -3842,35 +3823,35 @@ function RozgrywkiContent() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                     <div className="flex items-center gap-2">
                       <Trophy className="w-5 h-5 text-amber-500" />
-                      <h4 className="text-base font-black text-slate-900 uppercase tracking-tight">
-                        Rankingi Indywidualne
+                      <h4 className="text-base font-black text-slate-900 tracking-tight">
+                        Rankingi indywidualne
                       </h4>
                     </div>
 
-                    <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 h-10 bg-slate-100 border border-slate-200 rounded-xl text-xs w-full sm:w-auto">
+                    <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 h-11 bg-slate-200/60 rounded-2xl text-xs w-full sm:w-auto">
                       <button
                         type="button"
                         onClick={() => setLeaderboardScope('ANGELS')}
                         className={`h-full px-3 rounded-lg font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                           leaderboardScope === 'ANGELS'
-                            ? 'bg-sky-600 text-white font-black shadow-sm'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'tab-on'
+                            : 'tab-off'
                         }`}
                       >
-                        <span className="sm:hidden">👼 {ownTeamName}</span>
-                        <span className="hidden sm:inline">👼 Tylko {ownTeamName}</span>
+                        <span className="sm:hidden">{ownTeamName}</span>
+                        <span className="hidden sm:inline">Tylko {ownTeamName}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setLeaderboardScope('LIGA')}
                         className={`h-full px-3 rounded-lg font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                           leaderboardScope === 'LIGA'
-                            ? 'bg-sky-600 text-white font-black shadow-sm'
-                            : 'text-slate-600 hover:text-slate-900'
+                            ? 'tab-on'
+                            : 'tab-off'
                         }`}
                       >
-                        <span className="sm:hidden">🌐 Cała Liga</span>
-                        <span className="hidden sm:inline">🌐 Cała Liga LALS</span>
+                        <span className="sm:hidden">Cała liga</span>
+                        <span className="hidden sm:inline">Cała liga</span>
                       </button>
                     </div>
                   </div>
@@ -3878,7 +3859,7 @@ function RozgrywkiContent() {
                   <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase text-amber-700 flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-amber-700 flex items-center gap-1.5">
                           <Crown className="w-3.5 h-3.5 text-amber-500" /> Punkty (ABS)
                         </span>
                       </div>
@@ -3897,7 +3878,7 @@ function RozgrywkiContent() {
 
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase text-sky-700 flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-sky-700 flex items-center gap-1.5">
                           <Target className="w-3.5 h-3.5 text-sky-600" /> Atak (Ata)
                         </span>
                       </div>
@@ -3916,7 +3897,7 @@ function RozgrywkiContent() {
 
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase text-emerald-800 flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
                           <Shield className="w-3.5 h-3.5 text-emerald-600" /> Blok (Blk)
                         </span>
                       </div>
@@ -3935,7 +3916,7 @@ function RozgrywkiContent() {
 
                     <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                       <div className="flex items-center justify-between">
-                        <span className="text-xs font-bold uppercase text-rose-700 flex items-center gap-1.5">
+                        <span className="text-xs font-bold text-rose-700 flex items-center gap-1.5">
                           <Zap className="w-3.5 h-3.5 text-rose-500" /> Zagrywka (Ser)
                         </span>
                       </div>
@@ -3961,8 +3942,8 @@ function RozgrywkiContent() {
                     <div>
                       <div className="flex items-center gap-2">
                         <Award className="w-5 h-5 text-amber-500" />
-                        <h4 className="text-base font-black text-slate-900 uppercase tracking-tight font-athletic">
-                          Oficjalny Ranking Punktowy Zawodników LALS
+                        <h4 className="text-base font-black text-slate-900 tracking-tight font-athletic">
+                          Oficjalny ranking punktowy zawodników LALS
                         </h4>
                       </div>
                       <p className="text-xs text-slate-500 mt-0.5">
@@ -3971,28 +3952,28 @@ function RozgrywkiContent() {
                     </div>
 
                     <div className="flex flex-col sm:flex-row sm:items-center gap-2 w-full md:w-auto">
-                      <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 h-10 bg-slate-100 border border-slate-200 rounded-xl text-xs w-full sm:w-auto">
+                      <div className="grid grid-cols-2 sm:inline-flex items-center gap-1 p-1 h-11 bg-slate-200/60 rounded-2xl text-xs w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={() => setRankingFilterTeam('ALL')}
                           className={`h-full px-3 rounded-lg font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                             rankingFilterTeam === 'ALL'
-                              ? 'bg-sky-600 text-white font-black shadow-sm'
-                              : 'text-slate-600 hover:text-slate-900'
+                              ? 'tab-on'
+                              : 'tab-off'
                           }`}
                         >
-                          🌐 Cała Liga ({playerRankings.length})
+                          Cała liga ({playerRankings.length})
                         </button>
                         <button
                           type="button"
                           onClick={() => setRankingFilterTeam('ANGELS')}
                           className={`h-full px-3 rounded-lg font-bold transition flex items-center justify-center whitespace-nowrap cursor-pointer ${
                             rankingFilterTeam === 'ANGELS'
-                              ? 'bg-sky-600 text-white font-black shadow-sm'
-                              : 'text-slate-600 hover:text-slate-900'
+                              ? 'tab-on'
+                              : 'tab-off'
                           }`}
                         >
-                          👼 Angels ({playerRankings.filter((p: any) => p.isAngels).length})
+                          {ownTeamName} ({playerRankings.filter((p: any) => p.isAngels).length})
                         </button>
                       </div>
 
@@ -4011,7 +3992,7 @@ function RozgrywkiContent() {
 
                   <div className="overflow-x-auto rounded-2xl border border-slate-200">
                     <table className="w-full text-left text-xs whitespace-nowrap">
-                      <thead className="bg-slate-50 text-[11px] font-black uppercase text-slate-600 border-b border-slate-200">
+                      <thead className="bg-slate-50 text-[11px] font-black text-slate-600 border-b border-slate-200">
                         <tr>
                           <th className="py-2.5 px-3 text-center">#</th>
                           <th className="py-2.5 px-3">Zawodnik</th>
@@ -4022,7 +4003,7 @@ function RozgrywkiContent() {
                           <th className="py-2.5 px-3 text-center text-emerald-700">Blok (Blk)</th>
                           <th className="py-2.5 px-3 text-center text-rose-700">Zagrywka (Ser)</th>
                           <th className="py-2.5 px-3 text-center text-slate-500">% Drużyny</th>
-                          <th className="py-2.5 px-3 text-center text-slate-500">Wygr. / Rozegr.</th>
+                          <th className="py-2.5 px-3 text-center text-slate-500">Wygr. / rozegr.</th>
                           <th className="py-2.5 px-3 text-center text-slate-500">% Wygranych</th>
                         </tr>
                       </thead>
@@ -4061,7 +4042,7 @@ function RozgrywkiContent() {
                                     {p.name}
                                   </span>
                                   {p.isAngels && p.number && (
-                                    <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-black bg-sky-100 text-sky-800 border border-sky-300">
+                                    <span className="px-1.5 py-0.5 rounded text-[11px] font-mono font-black bg-sky-100 text-sky-800 border border-sky-300">
                                       #{p.number}
                                     </span>
                                   )}
@@ -4074,7 +4055,7 @@ function RozgrywkiContent() {
                                 {p.position}
                               </td>
                               <td className="py-2.5 px-3">
-                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-bold ${
+                                <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[11px] font-bold ${
                                   p.isAngels
                                     ? 'bg-sky-100 text-sky-900 border border-sky-300 font-black'
                                     : 'bg-slate-100 text-slate-700 border border-slate-200'
@@ -4137,9 +4118,9 @@ function RozgrywkiContent() {
         <div className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
             <div className="flex items-center gap-2">
-              <span className="text-xs font-black uppercase text-slate-700 tracking-wider flex items-center gap-1.5">
+              <span className="text-xs font-black text-slate-700 flex items-center gap-1.5">
                 <Award className="w-4 h-4 text-purple-600" />
-                Turnieje & Drabinki ({tournamentsList.length})
+                Turnieje i drabinki ({tournamentsList.length})
               </span>
             </div>
 
@@ -4148,10 +4129,10 @@ function RozgrywkiContent() {
                 <button
                   type="button"
                   onClick={() => setShowAddMatchModal(true)}
-                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold bg-white hover:bg-slate-50 text-slate-800 border border-slate-200 transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                 >
                   <Plus className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                  <span>Dodaj Wynik</span>
+                  <span>Dodaj wynik</span>
                 </button>
                 <button
                   type="button"
@@ -4160,10 +4141,10 @@ function RozgrywkiContent() {
                     setEventTitle('Turniej Siatkarski');
                     setShowAddEventModal(true);
                   }}
-                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold uppercase tracking-wider bg-purple-600 hover:bg-purple-500 text-white transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
+                  className="h-10 inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl text-xs font-bold bg-purple-600 hover:bg-purple-500 text-white transition shadow-sm whitespace-nowrap shrink-0 cursor-pointer active:scale-95"
                 >
                   <Award className="w-3.5 h-3.5 shrink-0" />
-                  <span>Utwórz Turniej</span>
+                  <span>Utwórz turniej</span>
                 </button>
               </div>
             )}
@@ -4211,7 +4192,7 @@ function RozgrywkiContent() {
                     key={event.id}
                     className={`bg-white border ${
                       isExpanded ? 'border-purple-400 shadow-md' : 'border-slate-200 hover:border-purple-300 shadow-sm'
-                    } border-l-[6px] border-l-purple-500 rounded-2xl overflow-hidden transition-all duration-200`}
+                    } rounded-3xl overflow-hidden transition-all duration-200`}
                   >
                     <div
                       onClick={() => toggleTournament(event.id)}
@@ -4220,7 +4201,7 @@ function RozgrywkiContent() {
                       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 flex-1 min-w-0">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4 flex-1 min-w-0">
                           <div className="w-fit sm:w-28 shrink-0 px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 flex items-center sm:flex-col sm:justify-center text-left sm:text-center gap-2 sm:gap-0.5 transition shadow-2xs">
-                            <span className="text-[10px] font-black uppercase tracking-wider text-purple-700">
+                            <span className="text-[11px] font-black text-purple-700">
                               {new Date(event.date).toLocaleDateString('pl-PL', { weekday: 'short', day: 'numeric', month: 'short' })}
                             </span>
                             <span className="text-xs font-mono font-bold flex items-center gap-1 sm:justify-center text-purple-950">
@@ -4231,20 +4212,20 @@ function RozgrywkiContent() {
 
                           <div className="space-y-1.5 min-w-0 flex-1">
                             <div className="flex items-center gap-2 flex-wrap">
-                              <span className="px-2.5 py-0.5 rounded text-[10px] font-black uppercase bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs">
-                                🏆 TURNIEJ
+                              <span className="px-2.5 py-0.5 rounded text-[11px] font-black bg-purple-100 text-purple-900 border border-purple-300 shadow-2xs">
+                                TURNIEJ
                               </span>
                               {isFinished ? (
-                                <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs">
+                                <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 shadow-2xs">
                                   <CheckCircle2 className="w-3 h-3 text-emerald-700" /> Rozegrany
                                 </span>
                               ) : (
-                                <span className="px-2.5 py-0.5 rounded text-[10px] font-bold uppercase bg-amber-50 text-amber-800 border border-amber-200">
+                                <span className="px-2.5 py-0.5 rounded text-[11px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
                                   Zgłoszenia otwarte
                                 </span>
                               )}
                               {totalMatches > 0 && (
-                                <span className="px-2.5 py-0.5 rounded text-[10px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                <span className="px-2.5 py-0.5 rounded text-[11px] font-mono font-bold bg-slate-100 text-slate-700 border border-slate-200">
                                   {totalMatches} {totalMatches === 1 ? 'mecz' : totalMatches < 5 ? 'mecze' : 'meczów'}
                                 </span>
                               )}
@@ -4275,8 +4256,8 @@ function RozgrywkiContent() {
                               <span className="text-sm font-black text-white block leading-tight">
                                 {event.result.tournamentRank}
                               </span>
-                              <span className="text-[9px] font-black text-purple-200 uppercase tracking-widest block">
-                                Puchar / Miejsce
+                              <span className="text-[10px] font-black text-purple-200 block">
+                                Puchar / miejsce
                               </span>
                             </div>
                           )}
@@ -4284,7 +4265,7 @@ function RozgrywkiContent() {
                           {hasTournamentTactic ? (
                             <Link
                               href={`/taktyka?eventId=${event.id}&type=TURNIEJ`}
-                              className="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-xs transition"
+                              className="px-3.5 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-300 font-black text-xs flex items-center gap-1.5 shadow-xs transition"
                               title={`Założenia taktyczne turnieju (${tournamentTactics.length})`}
                             >
                               <Target className="w-4 h-4 text-sky-600" />
@@ -4293,7 +4274,7 @@ function RozgrywkiContent() {
                           ) : canManage ? (
                             <Link
                               href={`/taktyka?eventId=${event.id}&type=TURNIEJ`}
-                              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-600 border border-slate-200 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 transition opacity-60 hover:opacity-100"
+                              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-600 border border-slate-200 font-bold text-xs flex items-center gap-1.5 transition opacity-60 hover:opacity-100"
                               title="Brak taktyki – kliknij, aby utworzyć założenia dla tego turnieju"
                             >
                               <Target className="w-4 h-4 text-slate-400" />
@@ -4301,7 +4282,7 @@ function RozgrywkiContent() {
                             </Link>
                           ) : (
                             <div
-                              className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 opacity-40 cursor-not-allowed select-none"
+                              className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-400 border border-slate-200 font-bold text-xs flex items-center gap-1.5 opacity-40 cursor-not-allowed select-none"
                               title="Brak taktyki dla tego turnieju"
                             >
                               <Target className="w-4 h-4 text-slate-400" />
@@ -4311,7 +4292,7 @@ function RozgrywkiContent() {
 
                           <Link
                             href="/events"
-                            className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-2xs transition"
+                            className="px-3 py-2 rounded-xl bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-200 font-bold text-xs flex items-center gap-1.5 shadow-2xs transition"
                             title="Otwórz w terminarzu zespołu"
                           >
                             <Calendar className="w-3.5 h-3.5 text-sky-600" />
@@ -4344,25 +4325,25 @@ function RozgrywkiContent() {
                       <div className="p-5 sm:p-7 border-t border-slate-200 space-y-6 animate-fadeIn bg-white">
                         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3 p-3.5 rounded-2xl bg-purple-50/50 border border-purple-100 text-xs">
                           <div>
-                            <span className="text-[10px] font-bold text-purple-800 uppercase block">Mecze Turnieju</span>
+                            <span className="text-[11px] font-bold text-purple-800 block">Mecze turnieju</span>
                             <span className="text-base font-black text-slate-900">
                               {finishedMatches.length} / {totalMatches} <span className="text-xs font-normal text-slate-500">rozegranych</span>
                             </span>
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold text-purple-800 uppercase block">Bilans Spotkań</span>
+                            <span className="text-[11px] font-bold text-purple-800 block">Bilans spotkań</span>
                             <span className="text-base font-black text-slate-900">
                               <span className="text-emerald-700">{wins}W</span> - <span className="text-rose-700">{losses}P</span>
                             </span>
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold text-purple-800 uppercase block">Bilans Setów</span>
+                            <span className="text-[11px] font-bold text-purple-800 block">Bilans setów</span>
                             <span className="text-base font-black text-slate-900 font-mono">
                               {setsWon} : {setsLost}
                             </span>
                           </div>
                           <div>
-                            <span className="text-[10px] font-bold text-purple-800 uppercase block">Puchar / Osiągnięcie</span>
+                            <span className="text-[11px] font-bold text-purple-800 block">Puchar / osiągnięcie</span>
                             <span className="text-xs font-black text-purple-950 truncate block mt-0.5">
                               {event.result?.tournamentRank || 'W trakcie / Do ustalenia'}
                             </span>
@@ -4371,23 +4352,23 @@ function RozgrywkiContent() {
 
                         {canManage && (
                           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-4 border-b border-slate-100">
-                            <span className="text-xs font-black uppercase text-slate-500 tracking-wider">
-                              Panel Sztabu Turnieju:
+                            <span className="text-xs font-black text-slate-500">
+                              Panel sztabu turnieju:
                             </span>
                             <div className="flex items-center gap-2 flex-wrap">
                               <button
                                 onClick={() => handleOpenAddMatch(event)}
-                                className="px-3.5 py-1.5 rounded-xl text-xs font-black uppercase tracking-wider bg-purple-600 hover:bg-purple-500 text-white shadow-sm transition flex items-center gap-1.5"
+                                className="px-3.5 py-1.5 rounded-xl text-xs font-black bg-purple-600 hover:bg-purple-500 text-white shadow-sm transition flex items-center gap-1.5"
                               >
                                 <Plus className="w-3.5 h-3.5" />
-                                + Dodaj Mecz Turnieju
+                                + Dodaj mecz turnieju
                               </button>
                               <button
                                 onClick={() => setShowTournamentRankModal(event)}
                                 className="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 transition flex items-center gap-1"
                               >
                                 <Trophy className="w-3.5 h-3.5 text-amber-600" />
-                                <span>Ustaw Miejsce Końcowe</span>
+                                <span>Ustaw miejsce końcowe</span>
                               </button>
                               <button
                                 onClick={() => openResultModal(event)}
@@ -4401,7 +4382,7 @@ function RozgrywkiContent() {
                                 title="Usuń ten turniej"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
-                                <span>Usuń Turniej</span>
+                                <span>Usuń turniej</span>
                               </button>
                             </div>
                           </div>
@@ -4410,7 +4391,7 @@ function RozgrywkiContent() {
                         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                           <div className="flex items-center justify-between flex-wrap gap-2">
                             <div>
-                              <span className="text-xs font-black uppercase text-slate-900 tracking-wider block">
+                              <span className="text-xs font-black text-slate-900 block">
                                 1. Deklaracja udziału ({yesCount} chętnych zawodników)
                               </span>
                               <span className="text-[11px] text-slate-500">
@@ -4433,7 +4414,7 @@ function RozgrywkiContent() {
                                         : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
                                     }`}
                                   >
-                                    ✓ Jadę na turniej
+                                    Jadę na turniej
                                   </button>
                                   <button
                                     onClick={() => handleAttendance(event.id, 'NIE_BEDE')}
@@ -4443,7 +4424,7 @@ function RozgrywkiContent() {
                                         : 'bg-white hover:bg-slate-100 text-slate-700 border border-slate-200'
                                     }`}
                                   >
-                                    ✕ Nie jadę
+                                    Nie jadę
                                   </button>
                                 </div>
                               )
@@ -4455,11 +4436,11 @@ function RozgrywkiContent() {
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200">
                             <div>
                               <div className="flex items-center gap-2">
-                                <span className="text-xs font-black uppercase text-slate-900 tracking-wider">
-                                  2. Mecze Turnieju & Drabinka ({totalMatches})
+                                <span className="text-xs font-black text-slate-900">
+                                  2. Mecze turnieju i drabinka ({totalMatches})
                                 </span>
                                 {finishedMatches.length > 0 && (
-                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
+                                  <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-50 text-emerald-800 border border-emerald-300">
                                     Bilans: {wins}W - {losses}P ({setsWon}:{setsLost} sety)
                                   </span>
                                 )}
@@ -4509,7 +4490,7 @@ function RozgrywkiContent() {
                                   >
                                     <span>{ph.icon}</span>
                                     <span>{ph.label}</span>
-                                    <span className="opacity-75 font-mono text-[10px]">({count})</span>
+                                    <span className="opacity-75 font-mono text-[11px]">({count})</span>
                                   </button>
                                 );
                               })}
@@ -4552,7 +4533,7 @@ function RozgrywkiContent() {
                                       </div>
 
                                       {match.isFinished ? (
-                                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider border ${
+                                        <span className={`px-2 py-0.5 rounded-full text-[11px] font-black border ${
                                           isWin
                                             ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
                                             : 'bg-rose-50 text-rose-800 border-rose-300'
@@ -4560,7 +4541,7 @@ function RozgrywkiContent() {
                                           {isWin ? '✓ Zwycięstwo' : 'Porażka'}
                                         </span>
                                       ) : (
-                                        <span className="px-2 py-0.5 rounded-full text-[10px] font-bold text-slate-500 bg-slate-100 border border-slate-200">
+                                        <span className="px-2 py-0.5 rounded-full text-[11px] font-bold text-slate-500 bg-slate-100 border border-slate-200">
                                           Zaplanowany
                                         </span>
                                       )}
@@ -4574,7 +4555,7 @@ function RozgrywkiContent() {
                                             {match.teamA}
                                           </span>
                                           {isOwnTeam(match.teamA) && (
-                                            <span className="text-[9px] px-1 rounded bg-sky-100 text-sky-800 font-bold border border-sky-200 shrink-0">
+                                            <span className="text-[10px] px-1 rounded bg-sky-100 text-sky-800 font-bold border border-sky-200 shrink-0">
                                               MY
                                             </span>
                                           )}
@@ -4594,7 +4575,7 @@ function RozgrywkiContent() {
                                               {match.scoreA ?? 0} : {match.scoreB ?? 0}
                                             </span>
                                             {match.setScores && (
-                                              <div className="text-[10px] font-mono text-slate-500">
+                                              <div className="text-[11px] font-mono text-slate-500">
                                                 ({match.setScores})
                                               </div>
                                             )}
@@ -4648,8 +4629,8 @@ function RozgrywkiContent() {
 
                         <div className="p-4 rounded-2xl bg-purple-50/60 border border-purple-200 space-y-2">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-black uppercase text-purple-900 tracking-wider block">
-                              3. Wynik Turnieju & Miejsce Końcowe
+                            <span className="text-xs font-black text-purple-900 block">
+                              3. Wynik turnieju i miejsce końcowe
                             </span>
                             {canManage && (
                               <button
@@ -4677,12 +4658,12 @@ function RozgrywkiContent() {
                           return (
                             <div className="p-4 rounded-2xl bg-sky-50 border border-sky-200 space-y-2">
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-black uppercase text-sky-800 flex items-center gap-1.5">
+                                <span className="text-xs font-black text-sky-800 flex items-center gap-1.5">
                                   <Compass className="w-3.5 h-3.5 text-sky-600" />
-                                  <span>Zrzut Taktyczny na Turniej: {linked[0].title}</span>
+                                  <span>Zrzut taktyczny na turniej: {linked[0].title}</span>
                                 </span>
                                 <Link href={`/taktyka?eventId=${event.id}&tacticId=${linked[0].id}`} className="text-xs text-sky-700 font-bold hover:underline">
-                                  Otwórz w Tablicy →
+                                  Otwórz w tablicy →
                                 </Link>
                               </div>
                               {linked[0].drawingData && (
@@ -4768,9 +4749,9 @@ function RozgrywkiContent() {
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-3 border-b border-slate-100">
-              <h3 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                 <Trophy className="w-5 h-5 text-amber-500" />
-                Wynik Spotkania: {resultModalEvent.title}
+                Wynik spotkania: {resultModalEvent.title}
               </h3>
               <button onClick={() => setResultModalEvent(null)} className="text-slate-400 hover:text-slate-700 font-black">✕</button>
             </div>
@@ -4778,7 +4759,7 @@ function RozgrywkiContent() {
             <form onSubmit={handleSaveResult} className="space-y-4">
               {resultModalEvent.type === 'SPARING' && sparringsList.length > 1 && (
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
                     Wybierz sparing do edycji:
                   </label>
                   <select
@@ -4818,7 +4799,7 @@ function RozgrywkiContent() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-700 mb-1">Sety Rywala</label>
+                  <label className="block text-xs font-bold text-slate-700 mb-1">Sety rywala</label>
                   <input
                     type="number"
                     min={0}
@@ -4884,7 +4865,7 @@ function RozgrywkiContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">MVP Meczu</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">MVP meczu</label>
                 <select
                   value={resMvp}
                   onChange={e => setResMvp(e.target.value)}
@@ -4934,7 +4915,7 @@ function RozgrywkiContent() {
                 <button
                   type="submit"
                   disabled={submittingResult}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-sm"
                 >
                   {submittingResult ? 'Zapisywanie...' : 'Zapisz Wynik'}
                 </button>
@@ -4955,7 +4936,7 @@ function RozgrywkiContent() {
                   {eventTypeToCreate === 'SPARING' ? <Swords className="w-4 h-4" /> : <Trophy className="w-4 h-4" />}
                 </div>
                 <div>
-                  <h3 className="text-base font-black uppercase text-slate-900">
+                  <h3 className="text-base font-black text-slate-900">
                     {eventTypeToCreate === 'SPARING' ? 'Nowy Sparing Kontrolny' : 'Nowy Turniej Siatkarski'}
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -4997,7 +4978,7 @@ function RozgrywkiContent() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Miejsce / Hala *</label>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Miejsce / hala *</label>
                       <input
                         type="text"
                         required
@@ -5035,7 +5016,7 @@ function RozgrywkiContent() {
                           />
                         </div>
                         <div>
-                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Sety Rywala</label>
+                          <label className="block text-[11px] font-bold text-slate-700 mb-1">Sety rywala</label>
                           <input
                             type="number"
                             min={0}
@@ -5097,7 +5078,7 @@ function RozgrywkiContent() {
                       />
                     </div>
                     <div>
-                      <label className="block text-xs font-bold text-slate-700 mb-1">Miejsce / Hala *</label>
+                      <label className="block text-xs font-bold text-slate-700 mb-1">Miejsce / hala *</label>
                       <input
                         type="text"
                         required
@@ -5109,7 +5090,7 @@ function RozgrywkiContent() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">Opis / Zasady turnieju</label>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">Opis / zasady turnieju</label>
                     <textarea
                       rows={2}
                       value={eventDescription}
@@ -5132,7 +5113,7 @@ function RozgrywkiContent() {
                 <button
                   type="submit"
                   disabled={submittingEvent}
-                  className={`px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider text-slate-950 transition shadow-sm ${
+                  className={`px-5 py-2 rounded-xl text-xs font-black text-slate-950 transition shadow-sm ${
                     eventTypeToCreate === 'SPARING'
                       ? 'bg-amber-500 hover:bg-amber-400'
                       : 'bg-purple-600 hover:bg-purple-500 text-white'
@@ -5152,8 +5133,8 @@ function RozgrywkiContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <Camera className="w-5 h-5 text-amber-500" />
-                <h3 className="text-base font-black uppercase text-slate-900">
-                  Dodaj Serię Zdjęć / Fotorelację
+                <h3 className="text-base font-black text-slate-900">
+                  Dodaj serię zdjęć / fotorelację
                 </h3>
               </div>
               <button onClick={() => setShowAddPhotoModal(false)} className="text-slate-500 hover:text-slate-900">✕</button>
@@ -5164,43 +5145,43 @@ function RozgrywkiContent() {
                 <div className="p-3 rounded-xl bg-sky-50 border border-sky-200 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-sky-600" />
-                    <span className="font-bold text-slate-900">Galeria Ligowa LALS</span>
+                    <span className="font-bold text-slate-900">Galeria ligowa LALS</span>
                     <span className="text-slate-500 text-[11px] hidden sm:inline">(Zdjęcia trafią wyłącznie do sekcji ligowej)</span>
                   </div>
-                  <span className="text-[10px] font-mono text-sky-800 font-bold px-2.5 py-0.5 rounded-lg bg-sky-100 border border-sky-300">
-                    MECZ LIGOWY
+                  <span className="text-[11px] font-mono text-sky-800 font-bold px-2.5 py-0.5 rounded-lg bg-sky-100 border border-sky-300">
+                    Mecz ligowy
                   </span>
                 </div>
               ) : activeTab === 'sparingi' ? (
                 <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-amber-500" />
-                    <span className="font-bold text-slate-900">Fotorelacje ze Sparingów</span>
+                    <span className="font-bold text-slate-900">Fotorelacje ze sparingów</span>
                     <span className="text-slate-500 text-[11px] hidden sm:inline">(Zdjęcia trafią wyłącznie do sekcji sparingowej)</span>
                   </div>
-                  <span className="text-[10px] font-mono text-amber-900 font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 border border-amber-300">
-                    SPARING
+                  <span className="text-[11px] font-mono text-amber-900 font-bold px-2.5 py-0.5 rounded-lg bg-amber-100 border border-amber-300">
+                    Sparing
                   </span>
                 </div>
               ) : activeTab === 'turnieje' ? (
                 <div className="p-3 rounded-xl bg-purple-50 border border-purple-200 flex items-center justify-between text-xs">
                   <div className="flex items-center gap-2">
                     <span className="w-2 h-2 rounded-full bg-purple-600" />
-                    <span className="font-bold text-slate-900">Fotorelacje Turniejowe</span>
+                    <span className="font-bold text-slate-900">Fotorelacje turniejowe</span>
                     <span className="text-slate-500 text-[11px] hidden sm:inline">(Zdjęcia trafią wyłącznie do sekcji turniejowej)</span>
                   </div>
-                  <span className="text-[10px] font-mono text-purple-900 font-bold px-2.5 py-0.5 rounded-lg bg-purple-100 border border-purple-300">
-                    TURNIEJ
+                  <span className="text-[11px] font-mono text-purple-900 font-bold px-2.5 py-0.5 rounded-lg bg-purple-100 border border-purple-300">
+                    Turniej
                   </span>
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-bold text-slate-600 mb-1.5">Typ Wydarzenia *</label>
+                  <label className="block text-xs font-bold text-slate-600 mb-1.5">Typ wydarzenia *</label>
                   <div className="grid grid-cols-4 gap-2">
                     <button
                       type="button"
                       onClick={() => setPhotoCategory('MECZ')}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black uppercase transition border ${
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition border ${
                         photoCategory === 'MECZ'
                           ? 'bg-sky-100 text-sky-900 border-sky-400 font-black shadow-xs'
                           : 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400'
@@ -5211,7 +5192,7 @@ function RozgrywkiContent() {
                     <button
                       type="button"
                       onClick={() => setPhotoCategory('SPARING')}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black uppercase transition border ${
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition border ${
                         photoCategory === 'SPARING'
                           ? 'bg-amber-100 text-amber-900 border-amber-400 font-black shadow-xs'
                           : 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400'
@@ -5222,7 +5203,7 @@ function RozgrywkiContent() {
                     <button
                       type="button"
                       onClick={() => setPhotoCategory('TURNIEJ')}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black uppercase transition border ${
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition border ${
                         photoCategory === 'TURNIEJ'
                           ? 'bg-purple-100 text-purple-900 border-purple-400 font-black shadow-xs'
                           : 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400'
@@ -5233,7 +5214,7 @@ function RozgrywkiContent() {
                     <button
                       type="button"
                       onClick={() => setPhotoCategory('INNE')}
-                      className={`py-2 px-1 rounded-xl text-[11px] font-black uppercase transition border ${
+                      className={`py-2 px-1 rounded-xl text-[11px] font-black transition border ${
                         photoCategory === 'INNE'
                           ? 'bg-slate-800 text-white border-slate-900 font-black shadow-xs'
                           : 'bg-slate-100 text-slate-700 border-slate-300 hover:border-slate-400'
@@ -5270,7 +5251,7 @@ function RozgrywkiContent() {
                   <option value="">-- Wybierz z kalendarza lub wpisz ręcznie poniżej --</option>
                   
                   {matches.filter(m => activeTab === 'sparingi' ? m.matchType === 'Sparing' : activeTab === 'turnieje' ? false : m.matchType !== 'Sparing').length > 0 && (
-                    <optgroup label={activeTab === 'sparingi' ? '⚔️ Sparingi' : '🏐 Oficjalne Mecze LALS'}>
+                    <optgroup label={activeTab === 'sparingi' ? 'Sparingi' : 'Oficjalne Mecze LALS'}>
                       {matches
                         .filter(m => activeTab === 'sparingi' ? m.matchType === 'Sparing' : activeTab === 'turnieje' ? false : m.matchType !== 'Sparing')
                         .map(m => (
@@ -5282,7 +5263,7 @@ function RozgrywkiContent() {
                   )}
 
                   {events.filter(ev => activeTab === 'sparingi' ? ev.type === 'SPARING' : activeTab === 'turnieje' ? ev.type === 'TURNIEJ' : ev.type === 'MECZ').length > 0 && (
-                    <optgroup label={activeTab === 'turnieje' ? '🏆 Turnieje z Kalendarza' : activeTab === 'sparingi' ? '⚔️ Sparingi z Kalendarza' : '📅 Mecze Ligowe z Kalendarza'}>
+                    <optgroup label={activeTab === 'turnieje' ? 'Turnieje z Kalendarza' : activeTab === 'sparingi' ? 'Sparingi z Kalendarza' : 'Mecze Ligowe z Kalendarza'}>
                       {events
                         .filter(ev => activeTab === 'sparingi' ? ev.type === 'SPARING' : activeTab === 'turnieje' ? ev.type === 'TURNIEJ' : ev.type === 'MECZ')
                         .map(ev => (
@@ -5362,11 +5343,11 @@ function RozgrywkiContent() {
                       lub kliknij, aby zaznaczyć serię plików z telefonu / komputera (JPG, PNG, WebP)
                     </span>
                     <div className="flex items-center gap-1.5 mt-2 flex-wrap justify-center">
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
-                        ⚡ Obsługa wielu zdjęć naraz
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-100 text-amber-900 border border-amber-300">
+                        Obsługa wielu zdjęć naraz
                       </span>
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-900 border border-sky-300">
-                        🔍 Automatyczna optymalizacja wagi
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-sky-100 text-sky-900 border border-sky-300">
+                        Automatyczna optymalizacja wagi
                       </span>
                     </div>
                   </label>
@@ -5377,7 +5358,7 @@ function RozgrywkiContent() {
                       <span className="text-xs font-black text-slate-900 font-mono">
                         Wczytywanie i optymalizacja {processingCount} zdjęć...
                       </span>
-                      <span className="text-[10px] text-slate-500">Kompresujemy zdjęcia w locie, aby nie obciążały telefonu</span>
+                      <span className="text-[11px] text-slate-500">Kompresujemy zdjęcia w locie, aby nie obciążały telefonu</span>
                     </div>
                   )}
                 </div>
@@ -5403,12 +5384,12 @@ function RozgrywkiContent() {
                           <button
                             type="button"
                             onClick={() => handleRemoveFromSeries(idx)}
-                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center opacity-85 hover:opacity-100 transition shadow"
+                            className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 text-white text-[11px] font-bold flex items-center justify-center opacity-85 hover:opacity-100 transition shadow"
                             title="Usuń to zdjęcie z serii"
                           >
                             ✕
                           </button>
-                          <span className="absolute bottom-1 left-1 text-[9px] font-mono font-bold text-white bg-slate-950/70 px-1 py-0.2 rounded">
+                          <span className="absolute bottom-1 left-1 text-[10px] font-mono font-bold text-white bg-slate-950/70 px-1 py-0.2 rounded">
                             #{idx + 1}
                           </span>
                         </div>
@@ -5444,7 +5425,7 @@ function RozgrywkiContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Mecz / Rywal (opcjonalnie)</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Mecz / rywal (opcjonalnie)</label>
                 <input
                   type="text"
                   placeholder={`np. ${ownTeamName} vs KS Metro Poznań`}
@@ -5455,7 +5436,7 @@ function RozgrywkiContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-600 mb-1">Opis / Notatka do serii</label>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Opis / notatka do serii</label>
                 <input
                   type="text"
                   placeholder="Krótki opis akcji, fotografa lub momentu meczu..."
@@ -5476,7 +5457,7 @@ function RozgrywkiContent() {
                 <button
                   type="submit"
                   disabled={submittingPhoto}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20"
                 >
                   {submittingPhoto
                     ? 'Zapisywanie...'
@@ -5496,7 +5477,7 @@ function RozgrywkiContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <Share2 className="w-5 h-5 text-emerald-400" />
-                <h3 className="text-base font-black uppercase text-slate-900">Eksport Raportu na Czat</h3>
+                <h3 className="text-base font-black text-slate-900">Eksport raportu na czat</h3>
               </div>
               <button onClick={() => setShareModalEvent(null)} className="text-slate-500 hover:text-slate-900 font-black">✕</button>
             </div>
@@ -5554,7 +5535,7 @@ function RozgrywkiContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <Zap className="w-5 h-5 text-amber-400" />
-                <h3 className="text-base font-black uppercase text-slate-900">Generator Wyjściowej Szóstki</h3>
+                <h3 className="text-base font-black text-slate-900">Generator wyjściowej szóstki</h3>
               </div>
               <button onClick={() => setLineupModalEvent(null)} className="text-slate-500 hover:text-slate-900 font-black">✕</button>
             </div>
@@ -5577,27 +5558,27 @@ function RozgrywkiContent() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] text-sky-400 font-black uppercase block">Rozgrywający (R)</span>
+                <span className="text-[11px] text-sky-400 font-black block">Rozgrywający (R)</span>
                 <span className="text-sm font-black text-slate-900 mt-0.5 block">{generatedLineup.setter}</span>
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] text-rose-400 font-black uppercase block">Atakujący (A)</span>
+                <span className="text-[11px] text-rose-400 font-black block">Atakujący (A)</span>
                 <span className="text-sm font-black text-slate-900 mt-0.5 block">{generatedLineup.opposite}</span>
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] text-emerald-400 font-black uppercase block">Przyjmujący (P1, P2)</span>
+                <span className="text-[11px] text-emerald-400 font-black block">Przyjmujący (P1, P2)</span>
                 <span className="text-sm font-black text-slate-900 mt-0.5 block">{generatedLineup.outsideHitters.join(' oraz ')}</span>
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                <span className="text-[10px] text-purple-400 font-black uppercase block">Środkowi Bloku (Ś1, Ś2)</span>
+                <span className="text-[11px] text-purple-400 font-black block">Środkowi bloku (Ś1, Ś2)</span>
                 <span className="text-sm font-black text-slate-900 mt-0.5 block">{generatedLineup.middleBlockers.join(' oraz ')}</span>
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 sm:col-span-2">
-                <span className="text-[10px] text-amber-400 font-black uppercase block">Libero (L)</span>
+                <span className="text-[11px] text-amber-400 font-black block">Libero (L)</span>
                 <span className="text-sm font-black text-slate-900 mt-0.5 block">{generatedLineup.libero}</span>
               </div>
               <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 sm:col-span-2">
-                <span className="text-[10px] text-slate-500 font-black uppercase block">Ławka Rezerwowych ({generatedLineup.reserves.length})</span>
+                <span className="text-[11px] text-slate-500 font-black block">Ławka rezerwowych ({generatedLineup.reserves.length})</span>
                 <span className="text-xs text-slate-600 mt-0.5 block">{generatedLineup.reserves.join(', ') || 'Brak rezerwowych'}</span>
               </div>
             </div>
@@ -5614,7 +5595,7 @@ function RozgrywkiContent() {
                 type="button"
                 disabled={savingLineup}
                 onClick={handleSaveProposedLineup}
-                className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20"
+                className="px-5 py-2 rounded-xl text-xs font-black bg-amber-500 hover:bg-amber-400 text-slate-950 transition shadow-lg shadow-amber-500/20"
               >
                 {savingLineup ? 'Zapisywanie...' : 'Zatwierdź tę Szóstkę'}
               </button>
@@ -5630,8 +5611,8 @@ function RozgrywkiContent() {
               <div className="flex items-center gap-2">
                 <Radio className="w-5 h-5 text-rose-500 animate-pulse" />
                 <div>
-                  <h3 className="text-sm sm:text-base font-black uppercase text-slate-900">Live Scorekeeper</h3>
-                  <span className="text-[10px] text-slate-500">Wynik na żywo: {liveModalEvent.opponent || 'Mecz'}</span>
+                  <h3 className="text-sm sm:text-base font-black text-slate-900">Live Scorekeeper</h3>
+                  <span className="text-[11px] text-slate-500">Wynik na żywo: {liveModalEvent.opponent || 'Mecz'}</span>
                 </div>
               </div>
               <button onClick={() => setLiveModalEvent(null)} className="text-slate-500 hover:text-slate-900 font-black text-lg">✕</button>
@@ -5639,11 +5620,11 @@ function RozgrywkiContent() {
 
             <div className="flex items-center justify-between bg-slate-50 p-3 rounded-2xl border border-slate-200 text-xs">
               <div>
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">Aktualny Set:</span>
+                <span className="text-[11px] font-bold text-slate-500 block">Aktualny set:</span>
                 <span className="text-base font-black text-amber-400">SET {liveCurrentSet}</span>
               </div>
               <div className="text-center">
-                <span className="text-[10px] font-bold text-slate-500 uppercase block">Stan Setów:</span>
+                <span className="text-[11px] font-bold text-slate-500 block">Stan setów:</span>
                 <span className="text-base font-black text-slate-900 font-mono">{liveSetsWonTeam} : {liveSetsWonOpp}</span>
               </div>
               <button
@@ -5668,7 +5649,7 @@ function RozgrywkiContent() {
 
             <div className="grid grid-cols-2 gap-4 select-none">
               <div className="bg-slate-50 border border-sky-200 rounded-3xl p-4 sm:p-5 text-center space-y-3 shadow-inner">
-                <span className="text-xs font-black uppercase tracking-wider text-sky-400 block truncate">
+                <span className="text-xs font-black text-sky-400 block truncate">
                   {ownTeamName}
                 </span>
                 <div className="text-5xl sm:text-6xl font-black font-mono text-slate-900 py-1">
@@ -5691,7 +5672,7 @@ function RozgrywkiContent() {
               </div>
 
               <div className="bg-slate-50 border border-rose-200 rounded-3xl p-4 sm:p-5 text-center space-y-3 shadow-inner">
-                <span className="text-xs font-black uppercase tracking-wider text-rose-400 block truncate">
+                <span className="text-xs font-black text-rose-400 block truncate">
                   {liveModalEvent.opponent || 'Rywal'}
                 </span>
                 <div className="text-5xl sm:text-6xl font-black font-mono text-slate-900 py-1">
@@ -5725,7 +5706,7 @@ function RozgrywkiContent() {
                 onClick={handleFinishLiveSet}
                 className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-100 border border-slate-300 text-xs font-bold text-slate-900 transition text-center"
               >
-                ✓ Zakończ Set {liveCurrentSet}
+                Zakończ Set {liveCurrentSet}
               </button>
               <button
                 disabled={savingLiveScore}
@@ -5760,7 +5741,7 @@ function RozgrywkiContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <Award className="w-5 h-5 text-purple-400" />
-                <h3 className="text-base font-black uppercase text-slate-900">Generator Posta na Social Media</h3>
+                <h3 className="text-base font-black text-slate-900">Generator posta na Social Media</h3>
               </div>
               <button onClick={() => setSocialModalEvent(null)} className="text-slate-500 hover:text-slate-900 font-black">✕</button>
             </div>
@@ -5771,7 +5752,7 @@ function RozgrywkiContent() {
 
             <div className="space-y-3 text-xs">
               <div>
-                <label className="block text-slate-600 font-bold mb-1">Akcja Meczu (Highlights)</label>
+                <label className="block text-slate-600 font-bold mb-1">Akcja meczu (Highlights)</label>
                 <input
                   type="text"
                   placeholder="np. Pojedynczy blok Bartka na środku w końcówce 3. seta!"
@@ -5782,7 +5763,7 @@ function RozgrywkiContent() {
               </div>
 
               <div>
-                <label className="block text-slate-600 font-bold mb-1">Komentarz Trenera / Sztabu</label>
+                <label className="block text-slate-600 font-bold mb-1">Komentarz trenera / sztabu</label>
                 <input
                   type="text"
                   placeholder="np. Znakomite przyjęcie i pełna realizacja taktyki."
@@ -5883,16 +5864,16 @@ function RozgrywkiContent() {
               <div className="mt-3.5 w-full flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-2.5 rounded-2xl bg-slate-900/90 border border-white/20 backdrop-blur-md shadow-2xl text-white">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-mono font-bold text-amber-300 uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/30">
+                    <span className="text-[11px] font-mono font-bold text-amber-300 px-2 py-0.5 rounded bg-amber-400/20 border border-amber-400/30">
                       {selectedPhotoPreview.matchName || (selectedPhotoPreview.category === 'TURNIEJ' ? 'Turniej' : selectedPhotoPreview.category === 'SPARING' ? 'Sparing' : 'Mecz LALS')}
                     </span>
                     {selectedPhotoPreview.seriesTitle && (
-                      <span className="text-[10px] text-slate-300 font-bold">
+                      <span className="text-[11px] text-slate-300 font-bold">
                         • {selectedPhotoPreview.seriesTitle}
                       </span>
                     )}
                     {activeIdx >= 0 && (
-                      <span className="text-[10px] font-mono text-slate-400">
+                      <span className="text-[11px] font-mono text-slate-400">
                         [{activeIdx + 1} z {currentTabPhotos.length}]
                       </span>
                     )}
@@ -5932,9 +5913,9 @@ function RozgrywkiContent() {
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-                    Import Terminarza & Wyników LALS
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-200">
-                      Tekst / Zdjęcie OCR
+                    Import terminarza i wyników LALS
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-200">
+                      Tekst / zdjęcie OCR
                     </span>
                   </h3>
                   <p className="text-xs text-slate-500">
@@ -5956,26 +5937,26 @@ function RozgrywkiContent() {
                 <button
                   type="button"
                   onClick={() => setScheduleImportTab('text')}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition ${
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-black transition ${
                     scheduleImportTab === 'text'
                       ? 'bg-sky-500 text-slate-950 shadow-md'
                       : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>Wklej Tekst</span>
+                  <span>Wklej tekst</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => setScheduleImportTab('image')}
-                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-black uppercase tracking-wider transition ${
+                  className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-black transition ${
                     scheduleImportTab === 'image'
                       ? 'bg-sky-500 text-slate-950 shadow-md'
                       : 'text-slate-500 hover:text-slate-900'
                   }`}
                 >
                   <Camera className="w-3.5 h-3.5" />
-                  <span>Wgraj Zdjęcie / Screen (OCR)</span>
+                  <span>Wgraj zdjęcie / screen (OCR)</span>
                 </button>
               </div>
             </div>
@@ -6003,7 +5984,7 @@ function RozgrywkiContent() {
                     <button
                       type="button"
                       onClick={() => handleParseScheduleText(rawScheduleInput)}
-                      className="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black uppercase tracking-wider transition"
+                      className="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition"
                     >
                       Przetwórz tekst
                     </button>
@@ -6019,7 +6000,7 @@ function RozgrywkiContent() {
                     <span className="text-xs font-bold text-slate-600 group-hover:text-slate-900">
                       Kliknij, aby wybrać plik zdjęcia lub zrzut ekranu
                     </span>
-                    <span className="text-[10px] text-slate-500">
+                    <span className="text-[11px] text-slate-500">
                       Obsługiwane formaty: PNG, JPG, WEBP • Polski słownik OCR
                     </span>
                     <input
@@ -6068,7 +6049,7 @@ function RozgrywkiContent() {
               )}
 
               <div className="space-y-4 pt-3 border-t border-slate-200">
-                <h4 className="text-xs font-black uppercase text-slate-600 tracking-wider">
+                <h4 className="text-xs font-black text-slate-600">
                   Podgląd rozpoznanych wydarzeń (Łącznie: {parsedMatchesToImport.length + parsedFixturesToImport.length}):
                 </h4>
 
@@ -6080,7 +6061,7 @@ function RozgrywkiContent() {
                   <div className="space-y-3">
                     {parsedMatchesToImport.length > 0 && (
                       <div className="space-y-2">
-                        <span className="text-[11px] font-black uppercase text-emerald-800 tracking-wider flex items-center gap-1.5">
+                        <span className="text-[11px] font-black text-emerald-800 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                           Rozegrane mecze z wynikiem ({parsedMatchesToImport.length}):
                         </span>
@@ -6109,7 +6090,7 @@ function RozgrywkiContent() {
 
                     {parsedFixturesToImport.length > 0 && (
                       <div className="space-y-2">
-                        <span className="text-[11px] font-black uppercase text-sky-800 tracking-wider flex items-center gap-1.5">
+                        <span className="text-[11px] font-black text-sky-800 flex items-center gap-1.5">
                           <Calendar className="w-3.5 h-3.5 text-sky-600" />
                           Przyszłe mecze do terminarza ({parsedFixturesToImport.length}):
                         </span>
@@ -6125,7 +6106,7 @@ function RozgrywkiContent() {
                                   {f.date.replace('T', ' ')} • {f.location}
                                 </span>
                               </div>
-                              <span className="px-2 py-0.5 rounded text-[10px] uppercase font-bold bg-sky-100 text-sky-800 border border-sky-300">
+                              <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-sky-100 text-sky-800 border border-sky-300">
                                 Terminarz
                               </span>
                             </div>
@@ -6165,7 +6146,7 @@ function RozgrywkiContent() {
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      <span>Zapisz do Terminarza & Wyników</span>
+                      <span>Zapisz do Terminarza i wyników</span>
                     </>
                   )}
                 </button>
@@ -6185,8 +6166,8 @@ function RozgrywkiContent() {
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-                    Import Danych z VolleyStation
-                    <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-200">
+                    Import danych z VolleyStation
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-200">
                       Auto-Parser LALS
                     </span>
                   </h3>
@@ -6236,9 +6217,9 @@ function RozgrywkiContent() {
               <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                 <div className="flex items-center justify-between">
                   <label className="block text-xs font-bold text-slate-700">
-                    🎯 Faza rozgrywek LALS, do której przypisać importowane mecze:
+                    Faza rozgrywek LALS, do której przypisać importowane mecze:
                   </label>
-                  <span className="text-[10px] font-mono text-sky-400 font-bold">
+                  <span className="text-[11px] font-mono text-sky-400 font-bold">
                     {leaguePhases.find(p => p.id === importPhaseTargetId)?.shortName || 'Faza I'}
                   </span>
                 </div>
@@ -6259,8 +6240,8 @@ function RozgrywkiContent() {
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold">{phase.name}</span>
                           {isSelected && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 font-black">
-                              AKTYWNA
+                            <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500 text-slate-950 font-black">
+                              Aktywna
                             </span>
                           )}
                         </div>
@@ -6277,11 +6258,11 @@ function RozgrywkiContent() {
 
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
-                  <label className="font-bold uppercase tracking-wider text-slate-600">
+                  <label className="font-bold text-slate-600">
                     Wklejony tekst z VolleyStation:
                   </label>
                   <div className="flex items-center gap-2">
-                    <span className="text-[10px] text-slate-500 font-mono">
+                    <span className="text-[11px] text-slate-500 font-mono">
                       {volleyStationRawInput.length} zn.
                     </span>
                   </div>
@@ -6354,7 +6335,7 @@ function RozgrywkiContent() {
                   <Volleyball className="w-5 h-5 stroke-[2.5]" />
                 </div>
                 <div>
-                  <h3 className="text-base sm:text-lg font-black text-slate-900">Dodaj Wynik Meczu Ligowego</h3>
+                  <h3 className="text-base sm:text-lg font-black text-slate-900">Dodaj wynik meczu ligowego</h3>
                   <p className="text-xs text-slate-500">Wprowadź oficjalny rezultat meczu LALS</p>
                 </div>
               </div>
@@ -6383,7 +6364,7 @@ function RozgrywkiContent() {
                       }`}
                     >
                       <span className="truncate">{phase.shortName}: {phase.advancementSpots === 3 ? 'Eliminacje' : 'Finały'}</span>
-                      {matchPhaseId === phase.id && <span className="text-[9px] px-1 rounded bg-sky-500 text-slate-950 font-black">✓</span>}
+                      {matchPhaseId === phase.id && <span className="text-[10px] px-1 rounded bg-sky-500 text-slate-950 font-black">✓</span>}
                     </button>
                   ))}
                 </div>
@@ -6429,7 +6410,7 @@ function RozgrywkiContent() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-600">Hala / Miejsce:</label>
+                  <label className="block text-xs font-bold text-slate-600">Hala / miejsce:</label>
                   <input
                     type="text"
                     value={matchLocation}
@@ -6531,7 +6512,7 @@ function RozgrywkiContent() {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-600">MVP Meczu:</label>
+                  <label className="block text-xs font-bold text-slate-600">MVP meczu:</label>
                   <input
                     type="text"
                     value={matchMvp}
@@ -6541,7 +6522,7 @@ function RozgrywkiContent() {
                   />
                 </div>
                 <div className="space-y-1">
-                  <label className="block text-xs font-bold text-slate-600">Notatki / Komentarz:</label>
+                  <label className="block text-xs font-bold text-slate-600">Notatki / komentarz:</label>
                   <input
                     type="text"
                     value={matchNotes}
@@ -6574,7 +6555,7 @@ function RozgrywkiContent() {
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      <span>Zapisz Mecz do Ligi</span>
+                      <span>Zapisz mecz do ligi</span>
                     </>
                   )}
                 </button>
@@ -6593,8 +6574,8 @@ function RozgrywkiContent() {
                   <Plus className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-black text-slate-900 uppercase tracking-tight">
-                    Nowa Tabela / Nowy Etap Ligi LALS
+                  <h3 className="text-base font-black text-slate-900 tracking-tight">
+                    Nowa tabela / nowy etap ligi LALS
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
                     Utwórz nowy etap. Poprzednie dane Fazy I pozostaną bezpieczne i nie będą się gryźć.
@@ -6705,8 +6686,8 @@ function RozgrywkiContent() {
                 </div>
                 <div>
                   <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2">
-                    Edycja Tabeli Ligowej
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-200">
+                    Edycja tabeli ligowej
+                    <span className="text-[11px] font-mono px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-200">
                       {leaguePhases.find(p => p.id === editingTablePhaseId)?.name || 'Faza I'}
                     </span>
                   </h3>
@@ -6769,8 +6750,8 @@ function RozgrywkiContent() {
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div className="flex items-center gap-2">
                     <Upload className="w-4 h-4 text-sky-400" />
-                    <span className="font-bold text-slate-900 uppercase tracking-wider text-xs">
-                      Szybki Import Tabeli LALS
+                    <span className="font-bold text-slate-900 text-xs">
+                      Szybki import tabeli LALS
                     </span>
                   </div>
                   <div className="flex items-center bg-slate-100 border border-slate-200 rounded-lg p-0.5">
@@ -6783,7 +6764,7 @@ function RozgrywkiContent() {
                           : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
-                      📋 Wklej Tekst
+                      Wklej tekst
                     </button>
                     <button
                       type="button"
@@ -6794,7 +6775,7 @@ function RozgrywkiContent() {
                           : 'text-slate-500 hover:text-slate-900'
                       }`}
                     >
-                      📸 Zdjęcie / Screenshot (OCR)
+                      Zdjęcie / Screenshot (OCR)
                     </button>
                   </div>
                 </div>
@@ -6830,7 +6811,7 @@ Punkty
                         type="button"
                         onClick={() => handleParseRawTable()}
                         disabled={!rawTableInput.trim()}
-                        className="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 text-xs font-black uppercase tracking-wider transition shadow-md shadow-sky-500/20"
+                        className="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 disabled:opacity-50 text-slate-950 text-xs font-black transition shadow-md shadow-sky-500/20"
                       >
                         Przetwórz i wstaw do tabeli
                       </button>
@@ -6892,7 +6873,7 @@ Punkty
                           <button
                             type="button"
                             onClick={() => handleParseRawTable()}
-                            className="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black uppercase tracking-wider transition"
+                            className="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-black transition"
                           >
                             Zastosuj do tabeli
                           </button>
@@ -6904,7 +6885,7 @@ Punkty
               </div>
 
               <div className="space-y-2">
-                <div className="text-[11px] uppercase tracking-wider font-bold text-slate-500 flex items-center justify-between px-1">
+                <div className="text-[11px] font-bold text-slate-500 flex items-center justify-between px-1">
                   <span>Wiersze tabeli ({tableRows.length} zespołów):</span>
                   {editingTablePhaseId === 'faza_1' && (
                     <span className="text-emerald-400 font-bold lowercase tracking-normal">
@@ -6934,7 +6915,7 @@ Punkty
                                 type="button"
                                 disabled={idx === 0}
                                 onClick={() => handleMoveTableRow(idx, 'up')}
-                                className="w-5 h-5 rounded bg-slate-100 hover:bg-slate-100 disabled:opacity-30 text-slate-500 hover:text-slate-900 flex items-center justify-center text-[10px]"
+                                className="w-5 h-5 rounded bg-slate-100 hover:bg-slate-100 disabled:opacity-30 text-slate-500 hover:text-slate-900 flex items-center justify-center text-[11px]"
                                 title="Przesuń wyżej"
                               >
                                 ▲
@@ -6943,7 +6924,7 @@ Punkty
                                 type="button"
                                 disabled={idx === tableRows.length - 1}
                                 onClick={() => handleMoveTableRow(idx, 'down')}
-                                className="w-5 h-5 rounded bg-slate-100 hover:bg-slate-100 disabled:opacity-30 text-slate-500 hover:text-slate-900 flex items-center justify-center text-[10px]"
+                                className="w-5 h-5 rounded bg-slate-100 hover:bg-slate-100 disabled:opacity-30 text-slate-500 hover:text-slate-900 flex items-center justify-center text-[11px]"
                                 title="Przesuń niżej"
                               >
                                 ▼
@@ -6963,15 +6944,15 @@ Punkty
                             />
 
                             {isAdvancing && (
-                              <span className="hidden sm:inline-block text-[9px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-200">
-                                AWANS
+                              <span className="hidden sm:inline-block text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-200">
+                                Awans
                               </span>
                             )}
                           </div>
 
                           <div className="flex items-center gap-2 flex-wrap">
                             <div className="flex items-center gap-1">
-                              <span className="text-[10px] text-slate-500 font-mono">M:</span>
+                              <span className="text-[11px] text-slate-500 font-mono">M:</span>
                               <input
                                 type="number"
                                 min="0"
@@ -6983,7 +6964,7 @@ Punkty
                             </div>
 
                             <div className="flex items-center gap-1">
-                              <span className="text-[10px] text-amber-400 font-mono font-bold">Pkt:</span>
+                              <span className="text-[11px] text-amber-400 font-mono font-bold">Pkt:</span>
                               <input
                                 type="number"
                                 min="0"
@@ -6995,7 +6976,7 @@ Punkty
                             </div>
 
                             <div className="flex items-center gap-1">
-                              <span className="text-[10px] text-slate-500 font-mono">Sety:</span>
+                              <span className="text-[11px] text-slate-500 font-mono">Sety:</span>
                               <input
                                 type="number"
                                 min="0"
@@ -7016,7 +6997,7 @@ Punkty
                             </div>
 
                             <div className="flex items-center gap-1">
-                              <span className="text-[10px] text-slate-500 font-mono">Małe pkt:</span>
+                              <span className="text-[11px] text-slate-500 font-mono">Małe pkt:</span>
                               <input
                                 type="number"
                                 min="0"
@@ -7051,9 +7032,9 @@ Punkty
                           <div className="my-2.5 px-3 py-1.5 rounded-xl bg-emerald-950/30 border border-emerald-200 flex items-center justify-between text-xs font-bold text-emerald-300 shadow">
                             <span className="flex items-center gap-1.5">
                               <span>══════</span>
-                              <span>🟢 GRANICA AWANSU DO GRUPY FINAŁOWEJ (TOP 3)</span>
+                              <span>Granica awansu do grupy finałowej (pierwsze 3 miejsca)</span>
                             </span>
-                            <span className="text-[10px] uppercase font-mono bg-emerald-500/20 px-2 py-0.5 rounded">
+                            <span className="text-[11px] font-mono bg-emerald-500/20 px-2 py-0.5 rounded">
                               3 ZESPOŁY AWANSUJĄ
                             </span>
                           </div>
@@ -7092,7 +7073,7 @@ Punkty
                   ) : (
                     <>
                       <Save className="w-4 h-4" />
-                      <span>Zapisz Zmiany w Tabeli</span>
+                      <span>Zapisz zmiany w tabeli</span>
                     </>
                   )}
                 </button>
@@ -7106,7 +7087,7 @@ Punkty
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-lg shadow-2xl text-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="text-base font-black text-slate-900 uppercase tracking-tight">
+                <h3 className="text-base font-black text-slate-900 tracking-tight">
                   {editingMatchId ? 'Edytuj Mecz Turniejowy' : 'Dodaj Mecz do Turnieju'}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5 truncate max-w-sm">
@@ -7171,7 +7152,7 @@ Punkty
 
                 <div>
                   <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                    Przeciwnik / Drużyna B *
+                    Przeciwnik / drużyna B *
                   </label>
                   <input
                     type="text"
@@ -7186,7 +7167,7 @@ Punkty
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 mb-1">
-                  Godzina meczu / Boisko
+                  Godzina meczu / boisko
                 </label>
                 <input
                   type="text"
@@ -7213,7 +7194,7 @@ Punkty
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1">
+                    <label className="block text-[11px] font-bold text-slate-500 mb-1">
                       Sety: {matchFormTeamA || 'Drużyna A'}
                     </label>
                     <input
@@ -7226,7 +7207,7 @@ Punkty
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] font-bold text-slate-500 mb-1">
+                    <label className="block text-[11px] font-bold text-slate-500 mb-1">
                       Sety: {matchFormTeamB || 'Drużyna B'}
                     </label>
                     <input
@@ -7241,7 +7222,7 @@ Punkty
                 </div>
 
                 <div>
-                  <label className="block text-[10px] font-bold text-slate-500 mb-1">
+                  <label className="block text-[11px] font-bold text-slate-500 mb-1">
                     Punkty w małych setach (opcjonalnie)
                   </label>
                   <input
@@ -7278,7 +7259,7 @@ Punkty
                 <button
                   type="submit"
                   disabled={savingMatch}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-purple-600 hover:bg-purple-500 text-white shadow-md transition disabled:opacity-50"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-purple-600 hover:bg-purple-500 text-white shadow-md transition disabled:opacity-50"
                 >
                   {savingMatch ? 'Zapisywanie...' : (editingMatchId ? 'Zapisz zmiany' : 'Dodaj mecz')}
                 </button>
@@ -7293,8 +7274,8 @@ Punkty
           <div className="bg-white border border-slate-200 rounded-3xl p-6 sm:p-7 w-full max-w-md shadow-2xl text-slate-800 space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <div>
-                <h3 className="text-base font-black text-slate-900 uppercase">
-                  Miejsce Końcowe w Turnieju
+                <h3 className="text-base font-black text-slate-900">
+                  Miejsce końcowe w turnieju
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5 truncate max-w-xs">
                   {showTournamentRankModal.title}
@@ -7399,7 +7380,7 @@ Punkty
 
 export default function RozgrywkiPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-500">Ładowanie Rozgrywek...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-slate-500">Ładowanie rozgrywek...</div>}>
       <RozgrywkiContent />
     </Suspense>
   );

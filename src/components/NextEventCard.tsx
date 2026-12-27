@@ -16,11 +16,11 @@ interface Props {
   canPlan: boolean;
 }
 
-function Team({ name, crests, reverse }: { name: string; crests?: Record<string, string>; reverse?: boolean }) {
+function Team({ name, crests }: { name: string; crests?: Record<string, string> }) {
   return (
-    <div className={`flex items-center gap-3 sm:gap-4 min-w-0 flex-1 ${reverse ? 'sm:flex-row-reverse sm:text-right' : ''}`}>
-      <TeamCrestBadge teamName={name} crestsMap={crests} size="xl" rounded="rounded-2xl" className="bg-white p-0.5 shrink-0" />
-      <span className="text-lg sm:text-2xl font-black leading-tight">{name}</span>
+    <div className="flex items-center gap-3 min-w-0">
+      <TeamCrestBadge teamName={name} crestsMap={crests} size="lg" rounded="rounded-xl" className="bg-white p-0.5 shrink-0" />
+      <span className="text-lg font-black leading-tight">{name}</span>
     </div>
   );
 }
@@ -71,10 +71,10 @@ export default function NextEventCard({ event, fixture, clubName, crests, canPla
         </h2>
 
         {teams ? (
-          <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 mt-4">
+          <div className="flex flex-col gap-3 mt-4">
             <Team name={teams[0]} crests={crests} />
-            <span className="text-sm font-bold text-slate-300 pl-1 sm:pl-0">kontra</span>
-            <Team name={teams[1]} crests={crests} reverse />
+            <span className="text-sm font-bold text-slate-300">kontra</span>
+            <Team name={teams[1]} crests={crests} />
           </div>
         ) : (
           <p className="text-xl sm:text-2xl font-black leading-tight mt-2">{event?.title}</p>
@@ -101,14 +101,14 @@ export default function NextEventCard({ event, fixture, clubName, crests, canPla
         </div>
       </div>
 
-      <div className="p-4 sm:px-7 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-5 sm:px-7 flex flex-col gap-3">
         {event ? (
           <>
             <span className="inline-flex items-center gap-2 text-sm text-slate-700">
               <Users className="w-4 h-4 text-slate-500" />
               Zgłoszonych: <strong className="text-slate-900">{goingCount}</strong>
             </span>
-            <div className="grid grid-cols-2 sm:flex gap-2">
+            <div className="grid grid-cols-2 gap-2">
               <Link
                 href={event.type === 'TRENING' ? `/trening?eventId=${event.id}` : `/taktyka?eventId=${event.id}`}
                 className={`${linkClass} bg-white hover:bg-slate-50 text-slate-800 border border-slate-300`}
@@ -117,7 +117,7 @@ export default function NextEventCard({ event, fixture, clubName, crests, canPla
                 {event.type === 'TRENING' ? 'Plan treningu' : 'Taktyka'}
               </Link>
               <Link href={`/events?eventId=${event.id}`} className={`${linkClass} bg-sky-600 hover:bg-sky-700 text-white`}>
-                Zobacz, kto będzie
+                Kto będzie?
               </Link>
             </div>
           </>

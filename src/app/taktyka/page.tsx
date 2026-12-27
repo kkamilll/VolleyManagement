@@ -1470,7 +1470,7 @@ function TacticsContent() {
       return {
         type: 'MECZ_LIGOWY' as const,
         category: 'MECZE_LALS' as const,
-        label: 'Mecz Ligowy LALS',
+        label: 'Mecz ligowy LALS',
         opponent: null,
         date: null,
         badgeColor: 'sky',
@@ -1482,7 +1482,7 @@ function TacticsContent() {
       return {
         type: 'SPARING' as const,
         category: 'SPARINGI' as const,
-        label: 'Sparing Zespołu',
+        label: 'Sparing',
         opponent: null,
         date: null,
         badgeColor: 'amber',
@@ -1494,7 +1494,7 @@ function TacticsContent() {
       return {
         type: 'TURNIEJ' as const,
         category: 'SPARINGI' as const,
-        label: 'Turniej Zespołu',
+        label: 'Turniej',
         opponent: null,
         date: null,
         badgeColor: 'purple',
@@ -1506,7 +1506,7 @@ function TacticsContent() {
       return {
         type: 'TRENING' as const,
         category: 'TRENING' as const,
-        label: 'Trening Zespołu',
+        label: 'Trening',
         opponent: null,
         date: null,
         badgeColor: 'emerald',
@@ -1517,7 +1517,7 @@ function TacticsContent() {
     return {
       type: 'OGOLNA' as const,
       category: 'OGOLNA' as const,
-      label: 'Baza Ogólna Zespołu',
+      label: 'Baza ogólna',
       opponent: null,
       date: null,
       badgeColor: 'slate',
@@ -1542,15 +1542,15 @@ function TacticsContent() {
         )}
       </PageHeader>
 
-      <div className="p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
+      <div className="p-1 rounded-2xl bg-slate-200/60">
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
           <button
             type="button"
             onClick={() => { setTacticsSection('board'); setSelectedTactic(null); setLastAddedTactic(null); }}
             className={`flex items-center justify-center gap-2 h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border whitespace-nowrap cursor-pointer active:scale-95 ${
               tacticsSection === 'board'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <Compass className={`w-4 h-4 shrink-0 ${tacticsSection === 'board' ? 'text-white' : 'text-slate-400'}`} />
@@ -1562,8 +1562,8 @@ function TacticsContent() {
             onClick={() => { setTacticsSection('matches'); setSelectedTactic(null); setLastAddedTactic(null); }}
             className={`flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border whitespace-nowrap cursor-pointer active:scale-95 ${
               tacticsSection === 'matches'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <Trophy className={`w-4 h-4 shrink-0 ${tacticsSection === 'matches' ? 'text-white' : 'text-slate-400'}`} />
@@ -1578,8 +1578,8 @@ function TacticsContent() {
             onClick={() => { setTacticsSection('sparingi'); setSelectedTactic(null); setLastAddedTactic(null); }}
             className={`flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border whitespace-nowrap cursor-pointer active:scale-95 ${
               tacticsSection === 'sparingi'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <Swords className={`w-4 h-4 shrink-0 ${tacticsSection === 'sparingi' ? 'text-white' : 'text-slate-400'}`} />
@@ -1594,8 +1594,8 @@ function TacticsContent() {
             onClick={() => { setTacticsSection('turnieje'); setSelectedTactic(null); setLastAddedTactic(null); }}
             className={`flex items-center justify-center gap-1.5 h-10 px-3 rounded-xl text-xs sm:text-sm font-bold transition border whitespace-nowrap cursor-pointer active:scale-95 ${
               tacticsSection === 'turnieje'
-                ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                ? 'tab-on'
+                : 'tab-off'
             }`}
           >
             <Crown className={`w-4 h-4 shrink-0 ${tacticsSection === 'turnieje' ? 'text-white' : 'text-slate-400'}`} />
@@ -1610,13 +1610,13 @@ function TacticsContent() {
       {tacticsSection === 'board' && (
         <div className="bg-white border border-slate-200/90 rounded-2xl p-2.5 sm:p-3 shadow-2xs flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
           <div className="flex items-center gap-2 flex-1 min-w-0">
-            <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-black uppercase tracking-wider text-slate-400 shrink-0 pl-1">
+            <span className="hidden md:inline-flex items-center gap-1 text-[11px] font-black text-slate-400 shrink-0 pl-1">
               Przypisz do:
             </span>
             {(() => {
               const boardContextGroups = [
                 {
-                  label: '🏐 Najbliższe Treningi',
+                  label: 'Najbliższe treningi',
                   items: events.filter(e => e.type === 'TRENING').map(e => ({
                     key: `EVENT_${e.id}`,
                     badge: new Date(e.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }),
@@ -1624,7 +1624,7 @@ function TacticsContent() {
                   }))
                 },
                 {
-                  label: '⚔️ Sparingi',
+                  label: 'Sparingi',
                   items: events.filter(e => e.type === 'SPARING').map(e => ({
                     key: `EVENT_${e.id}`,
                     badge: new Date(e.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }),
@@ -1632,7 +1632,7 @@ function TacticsContent() {
                   }))
                 },
                 {
-                  label: '🏆 Mecze Ligowe LALS',
+                  label: 'Mecze ligowe LALS',
                   items: [
                     ...events
                       .filter(e => e.type === 'MECZ' || e.title.toLowerCase().includes('lals') || e.title.toLowerCase().includes('mecz'))
@@ -1649,7 +1649,7 @@ function TacticsContent() {
                   ]
                 },
                 {
-                  label: '🥇 Turnieje',
+                  label: 'Turnieje',
                   items: events.filter(e => e.type === 'TURNIEJ').map(e => ({
                     key: `EVENT_${e.id}`,
                     badge: new Date(e.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }),
@@ -1685,11 +1685,11 @@ function TacticsContent() {
                         </>
                       ) : (
                         <>
-                          <span className="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[10px] font-black uppercase tracking-wider shrink-0">
+                          <span className="px-2 py-0.5 rounded-lg bg-sky-600 text-white text-[11px] font-black shrink-0">
                             Klub
                           </span>
                           <span className="text-xs sm:text-sm font-bold text-slate-900 truncate">
-                            Ogólna Tablica Drużyny
+                            Ogólna tablica drużyny
                           </span>
                         </>
                       )}
@@ -1717,7 +1717,7 @@ function TacticsContent() {
                       >
                         <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider shrink-0 ${
+                            className={`px-2 py-0.5 rounded-lg text-[11px] font-black shrink-0 ${
                               selectedContextKey === 'GENERAL'
                                 ? 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
                                 : 'bg-slate-100 text-slate-600 border border-slate-200/80'
@@ -1725,14 +1725,14 @@ function TacticsContent() {
                           >
                             Klub
                           </span>
-                          <span className="text-xs sm:text-sm font-bold truncate">Ogólna Tablica Drużyny</span>
+                          <span className="text-xs sm:text-sm font-bold truncate">Ogólna tablica drużyny</span>
                         </div>
                         {selectedContextKey === 'GENERAL' && <Check className="w-4 h-4 text-amber-400 shrink-0" />}
                       </button>
 
                       {boardContextGroups.map(group => (
                         <div key={group.label} className="pt-1 border-t border-slate-100 space-y-1">
-                          <div className="px-2.5 pt-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                          <div className="px-2.5 pt-1 text-[11px] font-black text-slate-400">
                             {group.label}
                           </div>
                           {group.items.map(item => {
@@ -1825,13 +1825,13 @@ function TacticsContent() {
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-sky-200 text-sky-900">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-black bg-sky-200 text-sky-900">
                       Ostatnio dodano:
                     </span>
                     <span className="text-xs font-black text-slate-900 truncate">
                       {lastAddedTactic.title}
                     </span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white text-sky-800 border border-sky-200">
+                    <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-white text-sky-800 border border-sky-200">
                       {lastAddedTactic.matchTitle}
                     </span>
                   </div>
@@ -1883,13 +1883,13 @@ function TacticsContent() {
                   </div>
                   <div className="min-w-0">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-amber-200 text-amber-950">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-black bg-amber-200 text-amber-950">
                         Edytujesz schemat:
                       </span>
                       <span className="text-xs font-black text-slate-900 truncate">
                         {selectedTactic.title}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-white text-slate-800 border border-amber-200">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-white text-slate-800 border border-amber-200">
                         {target.icon} {target.label}
                       </span>
                     </div>
@@ -1928,7 +1928,7 @@ function TacticsContent() {
             );
           })()}
 
-      <div className="bg-white border border-slate-300 rounded-3xl p-3 sm:p-5 shadow-md space-y-4 border-t-4 border-t-slate-900">
+      <div className="bg-white border border-slate-200 rounded-3xl p-3 sm:p-5 shadow-sm space-y-4">
           
           <div className="bg-slate-50 border border-slate-200/90 rounded-2xl p-2.5 sm:p-3 shadow-2xs space-y-2.5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
@@ -1957,7 +1957,7 @@ function TacticsContent() {
                   }`}
                   title="Przełącz gracza w II linii: Libero (L) ⇄ Środkowy (Ś)"
                 >
-                  <span className={`w-4 h-4 rounded-full flex items-center justify-center font-black text-[10px] shrink-0 ${
+                  <span className={`w-4 h-4 rounded-full flex items-center justify-center font-black text-[11px] shrink-0 ${
                     hasLibero ? 'bg-amber-500 text-slate-950' : 'bg-sky-600 text-white'
                   }`}>
                     {hasLibero ? 'L' : 'Ś'}
@@ -2351,7 +2351,7 @@ function TacticsContent() {
                   } ${isDragging ? 'scale-120 z-30 opacity-90' : isSelected ? 'scale-110 z-25' : 'hover:scale-105'}`}
                 >
                   <div
-                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-[10px] shadow-lg border-2 transition ${
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center font-black text-[11px] shadow-lg border-2 transition ${
                       isSelected
                         ? 'bg-rose-500 text-white border-white animate-pulse ring-2 ring-rose-400'
                         : 'bg-rose-600 text-white border-white shadow-md'
@@ -2415,14 +2415,14 @@ function TacticsContent() {
                       onClick={e => e.stopPropagation()}
                       className="absolute -top-10 left-1/2 -translate-x-1/2 z-40 bg-slate-900/95 backdrop-blur-sm text-white px-2 py-1 rounded-xl shadow-xl flex items-center gap-1.5 whitespace-nowrap border border-slate-700 animate-in fade-in zoom-in-95 duration-150"
                     >
-                      <span className="text-[10px] font-black text-slate-300 font-mono">
+                      <span className="text-[11px] font-black text-slate-300 font-mono">
                         {player.roleCode}
                       </span>
                       {isLibero ? (
                         <button
                           type="button"
                           onClick={() => handleSetPlayerRole(player.id, 'Ś')}
-                          className="px-2 py-0.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[10px] transition shadow-xs flex items-center gap-1 cursor-pointer"
+                          className="px-2 py-0.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[11px] transition shadow-xs flex items-center gap-1 cursor-pointer"
                           title="Wstaw Środkowego (Ś) zamiast Libero (L)"
                         >
                           <span>Wstaw Ś</span>
@@ -2431,7 +2431,7 @@ function TacticsContent() {
                         <button
                           type="button"
                           onClick={() => handleSetPlayerRole(player.id, 'L')}
-                          className="px-2 py-0.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[10px] transition shadow-xs flex items-center gap-1 cursor-pointer"
+                          className="px-2 py-0.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] transition shadow-xs flex items-center gap-1 cursor-pointer"
                           title="Wstaw Libero (L) zamiast Środkowego (Ś)"
                         >
                           <span>Wstaw L</span>
@@ -2441,7 +2441,7 @@ function TacticsContent() {
                           <button
                             type="button"
                             onClick={() => handleSetPlayerRole(player.id, 'Ś')}
-                            className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-600 text-white text-[10px] font-black transition cursor-pointer"
+                            className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-sky-600 text-white text-[11px] font-black transition cursor-pointer"
                             title="Zmień na Środkowego (Ś)"
                           >
                             Ś
@@ -2449,7 +2449,7 @@ function TacticsContent() {
                           <button
                             type="button"
                             onClick={() => handleSetPlayerRole(player.id, 'L')}
-                            className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-white text-[10px] font-black transition cursor-pointer"
+                            className="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-white text-[11px] font-black transition cursor-pointer"
                             title="Zmień na Libero (L)"
                           >
                             L
@@ -2669,8 +2669,8 @@ function TacticsContent() {
 
           <div className="space-y-4">
             <div className="flex items-center justify-between px-1">
-              <h3 className="text-sm font-black uppercase tracking-wider text-slate-900 flex items-center gap-2 font-athletic">
-                <span>📋 Plan i posty meczowe</span>
+              <h3 className="text-sm font-black text-slate-900 flex items-center gap-2 font-athletic">
+                <span>Plan i posty meczowe</span>
                 <span className="px-2 py-0.5 rounded-full bg-sky-600 text-white font-mono text-xs font-black">
                   {currentUnitTactics.length + currentUnitMaterials.length + (tacticComment.trim() ? 1 : 0)}
                 </span>
@@ -2709,10 +2709,10 @@ function TacticsContent() {
                       <FileText className="w-4 h-4 text-amber-600" />
                     </div>
                     <div>
-                      <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
+                      <h4 className="text-xs font-black text-slate-900">
                         Założenia taktyczne i odprawa na mecz
                       </h4>
-                      <span className="text-[10px] text-slate-500 font-medium">
+                      <span className="text-[11px] text-slate-500 font-medium">
                         Wpis sztabu szkoleniowego {getOwnTeamName()}
                       </span>
                     </div>
@@ -2793,7 +2793,7 @@ function TacticsContent() {
                             {tac.title}
                           </h4>
                           {!isVisible && (
-                            <span className="px-2 py-0.5 rounded-lg text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
+                            <span className="px-2 py-0.5 rounded-lg text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
                               <Lock className="w-3 h-3" />
                               <span>Ukryta (tylko sztab)</span>
                             </span>
@@ -2880,7 +2880,7 @@ function TacticsContent() {
 
                             {(coachDirectives.length > 0 || hasNotes) && (
                               <div className="p-4 bg-amber-50/90 rounded-2xl border-l-4 border-l-amber-500 border border-amber-300/80 text-xs text-slate-900 leading-relaxed space-y-2.5 shadow-2xs">
-                                <div className="flex items-center gap-1.5 text-amber-950 font-black text-[11px] uppercase tracking-wider">
+                                <div className="flex items-center gap-1.5 text-amber-950 font-black text-[11px]">
                                   <span>💡 Punkty kluczowe dla trenera / wykonania:</span>
                                 </div>
                                 {coachDirectives.length > 0 && (
@@ -2928,7 +2928,7 @@ function TacticsContent() {
                               className="absolute -translate-x-1/2 -translate-y-1/2 z-15 pointer-events-none"
                               title={`${p.name || p.roleCode}${p.number ? ` #${p.number}` : ''}${p.task ? `: ${p.task}` : ''}`}
                             >
-                              <div className={`w-5 h-5 rounded-full border border-white flex items-center justify-center text-[9px] font-black shadow-md ${
+                              <div className={`w-5 h-5 rounded-full border border-white flex items-center justify-center text-[10px] font-black shadow-md ${
                                 p.roleCode === 'L'
                                   ? 'bg-amber-400 text-slate-950 font-black'
                                   : p.roleCode === 'R'
@@ -2949,15 +2949,15 @@ function TacticsContent() {
                           )}
                         </div>
 
-                        <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/75 backdrop-blur-xs text-[10px] text-sky-400 font-bold border border-sky-400/30 flex items-center gap-1 z-30">
+                        <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/75 backdrop-blur-xs text-[11px] text-sky-400 font-bold border border-sky-400/30 flex items-center gap-1 z-30">
                           <Compass className="w-3 h-3 text-sky-400" />
-                          <span>Boisko & Rysunek</span>
+                          <span>Boisko i rysunek</span>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => handleLoadTacticToBoard(tac)}
-                          className="absolute bottom-2 right-2 px-2.5 py-1 rounded-xl bg-slate-900/90 hover:bg-sky-600 text-white text-[10px] font-bold border border-slate-700 hover:border-sky-400 shadow-sm transition z-30 flex items-center gap-1"
+                          className="absolute bottom-2 right-2 px-2.5 py-1 rounded-xl bg-slate-900/90 hover:bg-sky-600 text-white text-[11px] font-bold border border-slate-700 hover:border-sky-400 shadow-sm transition z-30 flex items-center gap-1"
                           title="Otwórz i edytuj na tablicy"
                         >
                           <span>Edytuj na tablicy &rarr;</span>
@@ -2999,7 +2999,7 @@ function TacticsContent() {
                           <h4 className="font-black text-sm text-slate-900">
                             {mat.title}
                           </h4>
-                          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black uppercase font-mono ${
+                          <span className={`px-2 py-0.5 rounded-lg text-[11px] font-black font-mono ${
                             isVideo ? 'bg-rose-100 text-rose-800' : mat.type === 'IMAGE' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'
                           }`}>
                             {isVideo ? 'Wideo' : mat.type === 'IMAGE' ? 'Zdjęcie' : 'Plik PDF'}
@@ -3098,7 +3098,7 @@ function TacticsContent() {
                         <FileText className="w-8 h-8 text-emerald-600 shrink-0" />
                         <div>
                           <p className="font-bold text-xs text-slate-900">{mat.fileName || mat.title}</p>
-                          {mat.fileSize && <p className="text-[10px] text-slate-500 font-mono">{mat.fileSize}</p>}
+                          {mat.fileSize && <p className="text-[11px] text-slate-500 font-mono">{mat.fileSize}</p>}
                         </div>
                       </div>
                       <button
@@ -3136,7 +3136,7 @@ function TacticsContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <FolderArchive className="w-5 h-5 text-sky-600" />
-                <h3 className="text-base font-black uppercase text-slate-900">
+                <h3 className="text-base font-black text-slate-900">
                   Wczytaj zapisany schemat
                 </h3>
               </div>
@@ -3172,7 +3172,7 @@ function TacticsContent() {
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-xs font-black text-slate-900">{t.title}</span>
                         {t.isVisibleToPlayers === false && (
-                          <span className="px-1.5 py-0.5 rounded text-[10px] font-black uppercase bg-amber-100 text-amber-900 border border-amber-300 inline-flex items-center gap-1">
+                          <span className="px-1.5 py-0.5 rounded text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-300 inline-flex items-center gap-1">
                             <Lock className="w-2.5 h-2.5" /> Ukryta
                           </span>
                         )}
@@ -3197,8 +3197,8 @@ function TacticsContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-rose-500" />
-                <h3 className="text-base font-black uppercase text-slate-900">
-                  Dodaj Materiał Taktyczny
+                <h3 className="text-base font-black text-slate-900">
+                  Dodaj materiał taktyczny
                 </h3>
               </div>
               <button
@@ -3277,7 +3277,7 @@ function TacticsContent() {
                     onChange={e => setMaterialFileUrl(e.target.value)}
                     className="w-full bg-white border border-slate-300 text-slate-900 placeholder:text-slate-400 rounded-xl p-2.5 text-xs focus:outline-none focus:border-rose-400 shadow-2xs font-mono"
                   />
-                  <p className="text-[10px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1">
                     Wideo z meczu ligowego, odprawy lub analizy zagrywki rywali.
                   </p>
                 </div>
@@ -3295,7 +3295,7 @@ function TacticsContent() {
                         ? 'Kliknij, aby wybrać zdjęcie (PNG, JPG, WEBP)'
                         : 'Kliknij, aby wybrać plik PDF'}
                     </span>
-                    <span className="text-[10px] text-slate-500 mt-0.5">
+                    <span className="text-[11px] text-slate-500 mt-0.5">
                       {materialType === 'IMAGE' ? 'Zrzuty tablicy z szatni, infografiki taktyczne' : 'Playbooki taktyczne, oficjalne protokoły i raporty'}
                     </span>
                     <input
@@ -3341,7 +3341,7 @@ function TacticsContent() {
                     className="w-full bg-white border border-slate-300 text-slate-900 rounded-xl p-2.5 text-xs focus:outline-none focus:border-rose-400 shadow-2xs"
                   >
                     <option value="OGOLNE">Ogólne (baza taktyczna)</option>
-                    <option value="MECZ_LIGOWY">Mecz Ligowy LALS</option>
+                    <option value="MECZ_LIGOWY">Mecz ligowy LALS</option>
                     <option value="SPARING">Sparing</option>
                     <option value="TURNIEJ">Turniej</option>
                     <option value="TRENING">Trening</option>
@@ -3366,7 +3366,7 @@ function TacticsContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Wskazówki trenera & opis</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Wskazówki trenera i opis</label>
                 <textarea
                   rows={3}
                   placeholder="Krótki opis, na co zawodnicy mają zwrócić uwagę w tym dokumencie..."
@@ -3387,7 +3387,7 @@ function TacticsContent() {
                 <button
                   type="submit"
                   disabled={uploadingMaterial}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-rose-500 hover:bg-rose-400 text-white transition shadow-sm"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-rose-500 hover:bg-rose-400 text-white transition shadow-sm"
                 >
                   {uploadingMaterial ? 'Zapisywanie...' : 'Zapisz Materiał'}
                 </button>
@@ -3404,8 +3404,8 @@ function TacticsContent() {
               <div className="flex items-center gap-2">
                 <Pencil className="w-5 h-5 text-sky-600" />
                 <div>
-                  <h3 className="text-base font-black uppercase text-slate-900">
-                    Rozrysuj Schemat Boiska na Mecz
+                  <h3 className="text-base font-black text-slate-900">
+                    Rozrysuj schemat boiska na mecz
                   </h3>
                   <p className="text-[11px] text-slate-500">
                     {activeTargetEvent?.title || (activeTargetMatch ? `Mecz vs ${activeTargetMatch.opponent}` : 'Mecz')}
@@ -3424,7 +3424,7 @@ function TacticsContent() {
             <div className="space-y-3">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                  <label className="block text-[11px] font-black text-slate-600 mb-1">
                     Nazwa schematu taktycznego *
                   </label>
                   <input
@@ -3439,7 +3439,7 @@ function TacticsContent() {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                    <label className="block text-[11px] font-black text-slate-600 mb-1">
                       Faza
                     </label>
                     <select
@@ -3455,7 +3455,7 @@ function TacticsContent() {
                   </div>
 
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                    <label className="block text-[11px] font-black text-slate-600 mb-1">
                       Rotacja
                     </label>
                     <select
@@ -3499,7 +3499,7 @@ function TacticsContent() {
                 </div>
 
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[10px] font-bold text-slate-500 uppercase">Kolor:</span>
+                  <span className="text-[11px] font-bold text-slate-500">Kolor:</span>
                   {['#00e5ff', '#facc15', '#f8fafc', '#ef4444', '#10b981'].map(c => (
                     <button
                       key={c}
@@ -3551,7 +3551,7 @@ function TacticsContent() {
                   className="cursor-crosshair max-w-full touch-none"
                 />
               </div>
-              <p className="text-[10px] text-slate-500 text-center">
+              <p className="text-[11px] text-slate-500 text-center">
                 Rysuj trajektorię piłki, ustawienie graczy i strefy. Schemat zostanie trwale zapisany do tego meczu.
               </p>
 
@@ -3567,7 +3567,7 @@ function TacticsContent() {
                   type="button"
                   onClick={handleSaveQuickDrawTactic}
                   disabled={saving || !quickDrawTitle.trim()}
-                  className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs uppercase tracking-wider shadow-sm transition disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow-sm transition disabled:opacity-50"
                 >
                   {saving ? 'Zapisywanie...' : 'Zapisz Schemat do Meczu'}
                 </button>
@@ -3665,7 +3665,7 @@ function TacticsContent() {
                 <FileText className="w-5 h-5 text-rose-500" />
                 <div>
                   <h3 className="text-sm font-black text-slate-900">{selectedPdfViewer.title}</h3>
-                  <span className="text-[10px] text-slate-500">{selectedPdfViewer.fileName || 'Dokument PDF'}</span>
+                  <span className="text-[11px] text-slate-500">{selectedPdfViewer.fileName || 'Dokument PDF'}</span>
                 </div>
               </div>
 
@@ -3740,9 +3740,9 @@ function TacticsContent() {
       {showSaveModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-xl relative text-slate-800">
-            <h3 className="text-lg font-black uppercase text-slate-900 tracking-wider flex items-center gap-2">
+            <h3 className="text-lg font-black text-slate-900 flex items-center gap-2">
               <Camera className="w-5 h-5 text-sky-600" />
-              Zapisz Zrzut Taktyczny do Meczu
+              Zapisz zrzut taktyczny do meczu
             </h3>
             <p className="text-xs text-slate-500 mt-1">
               Aktualne rozrysowanie pisakiem oraz pozycje graczy zostaną zapisane i <strong>automatycznie pojawią się w terminarzu tego meczu</strong>.
@@ -3750,7 +3750,7 @@ function TacticsContent() {
 
             <form onSubmit={handleSaveTactic} className="mt-5 space-y-4">
               <div>
-                <label className="block text-xs font-black uppercase text-slate-700 mb-1">
+                <label className="block text-xs font-black text-slate-700 mb-1">
                   Tytuł zrzutu taktycznego *
                 </label>
                 <input
@@ -3764,15 +3764,15 @@ function TacticsContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-700 mb-1.5">
+                <label className="block text-xs font-black text-slate-700 mb-1.5">
                   1. Gdzie przypisać ten wariant taktyczny? *
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-2.5">
                   {[
-                    { id: 'MECZ_LIGOWY', label: '🏆 Mecz LALS' },
-                    { id: 'SPARING', label: '⚔️ Sparing' },
-                    { id: 'TRENING', label: '🏐 Trening' },
-                    { id: 'OGOLNA', label: '📘 Baza Ogólna' }
+                    { id: 'MECZ_LIGOWY', label: 'Mecz LALS' },
+                    { id: 'SPARING', label: 'Sparing' },
+                    { id: 'TRENING', label: 'Trening' },
+                    { id: 'OGOLNA', label: 'Baza ogólna' }
                   ].map(s => (
                     <button
                       key={s.id}
@@ -3890,13 +3890,13 @@ function TacticsContent() {
 
                 {tacticScope === 'OGOLNA' && (
                   <div className="p-2.5 rounded-xl bg-sky-50 border border-sky-200 text-xs text-sky-900 shadow-2xs">
-                    📘 Schemat zostanie zapisany w <strong>Ogólnej Bazie Taktycznej</strong> i będzie dostępny jako podręcznikowy wariant dla całego zespołu.
+                    Schemat zostanie zapisany w <strong>Ogólnej bazie taktycznej</strong> i będzie dostępny jako podręcznikowy wariant dla całego zespołu.
                   </div>
                 )}
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-700 mb-1">
+                <label className="block text-xs font-black text-slate-700 mb-1">
                   2. Tytuł wariantu taktycznego *
                 </label>
                 <input
@@ -3910,7 +3910,7 @@ function TacticsContent() {
               </div>
 
               <div>
-                <label className="block text-xs font-black uppercase text-slate-700 mb-1">
+                <label className="block text-xs font-black text-slate-700 mb-1">
                   3. Wytyczne i komentarz przedmeczowy (opcjonalnie)
                 </label>
                 <textarea
@@ -3933,7 +3933,7 @@ function TacticsContent() {
                     <div className="text-xs font-black text-slate-900">
                       {tacticVisibleToPlayers ? 'Widoczna dla zawodników' : 'Ukryta przed zawodnikami (tylko sztab)'}
                     </div>
-                    <div className="text-[10px] text-slate-500 font-medium">
+                    <div className="text-[11px] text-slate-500 font-medium">
                       {tacticVisibleToPlayers
                         ? 'Cała drużyna od razu zobaczy ten schemat na swoich kontach.'
                         : 'Roboczy szkic — widoczny tylko dla trenera, kapitana i kierownika.'}
@@ -3968,7 +3968,7 @@ function TacticsContent() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="px-5 py-2 rounded-xl text-xs font-black uppercase tracking-wider bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 transition shadow-sm"
+                  className="px-5 py-2 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 transition shadow-sm"
                 >
                   {saving ? 'Zapisywanie...' : 'Zapisz Taktykę'}
                 </button>
@@ -3984,7 +3984,7 @@ function TacticsContent() {
             <div className="flex justify-between items-center pb-3 border-b border-slate-200">
               <div className="flex items-center gap-2">
                 <FileText className="w-5 h-5 text-sky-600" />
-                <h3 className="text-base font-black uppercase text-slate-900">
+                <h3 className="text-base font-black text-slate-900">
                   Dodaj notatkę / wytyczne do meczu
                 </h3>
               </div>
@@ -4035,7 +4035,7 @@ function TacticsContent() {
                 <button
                   type="submit"
                   disabled={savingNote}
-                  className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs uppercase tracking-wider shadow-sm transition"
+                  className="px-5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-black text-xs shadow-sm transition"
                 >
                   {savingNote ? 'Zapisuję...' : 'Zapisz post do meczu'}
                 </button>

@@ -128,6 +128,15 @@ nav.fixed.bottom-0 {
 .text-gradient-gold { background-image: linear-gradient(135deg, #f56a16 0%, #b63d0d 100%); }
 .text-gradient-fire { background-image: linear-gradient(135deg, #f56a16 0%, #dc2626 100%); }
 
+/* Zakładki: aktywna jest biała, żeby pełny niebieski został tylko dla głównej akcji */
+.tab-on,
+.tab-off { border-color: transparent; }
+.tab-on { background: #ffffff; color: #223fc4; font-weight: 800; box-shadow: 0 1px 3px rgba(18, 26, 46, 0.12); }
+.tab-on > svg { color: #2a4fe0; }
+.tab-on > span[class*="rounded"] { background: #eff4ff; color: #223fc4; }
+.tab-off { color: #495468; }
+.tab-off:hover { background: rgba(255, 255, 255, 0.6); color: #121a2e; }
+
 /* Etykiety */
 .neon-pill-cyan { background: #eff4ff; color: #223fc4; border: 1px solid #c0d3fe; }
 .neon-pill-gold { background: #fff6ed; color: #b63d0d; border: 1px solid #fed2a9; }
@@ -196,8 +205,7 @@ input[type="radio"] {
 /* Typografia */
 .font-athletic {
   font-family: var(--font-display), var(--font-sans), ui-sans-serif, system-ui, sans-serif;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
 }
 
 .text-justified-clean {

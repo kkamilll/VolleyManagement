@@ -39,6 +39,8 @@ import PageHeader from '@/components/PageHeader';
 import { User, Role, UserPermissions, SeasonArchive } from '@/lib/types';
 import { getRolePermissions } from '@/lib/permissions';
 
+const ROLE_LABEL: Record<Role, string> = { KIEROWNIK: 'Kierownik', TRENER: 'Trener', ZAWODNIK: 'Zawodnik' };
+
 function AdminCenterContent() {
   const { user: currentUser, loading: authLoading } = useAuth();
   const { isArchiveMode, activeArchiveId, enterArchiveMode, exitArchiveMode } = useSeasonArchive();
@@ -51,6 +53,8 @@ function AdminCenterContent() {
   const [roleFilter, setRoleFilter] = useState<string>('ALL');
   const activeFiltersCount = (roleFilter !== 'ALL' ? 1 : 0) + (search.trim() ? 1 : 0);
   const [savingId, setSavingId] = useState<string | null>(null);
+  const [unsavedIds, setUnsavedIds] = useState<string[]>([]);
+  const markUnsaved = (userId: string) => setUnsavedIds((ids) => (ids.includes(userId) ? ids : [...ids, userId]));
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
 
   const [adminTab, setAdminTab] = useState<'permissions' | 'seasons' | 'database'>(
@@ -276,6 +280,7 @@ function AdminCenterContent() {
   const isManager = currentUser?.role === 'KIEROWNIK' || currentUser?.role === 'TRENER' || currentUser?.isCaptain || Boolean(currentUser?.permissions?.isAdmin);
 
   const handleTogglePermission = (userId: string, permKey: keyof UserPermissions) => {
+    markUnsaved(userId);
     setUsers(prev => prev.map(u => {
       if (u.id === userId) {
         const currentPerms = u.permissions || {};
@@ -292,6 +297,7 @@ function AdminCenterContent() {
   };
 
   const handleRoleChange = (userId: string, newRole: Role) => {
+    markUnsaved(userId);
     setUsers(prev => prev.map(u => {
       if (u.id === userId) {
         return {
@@ -305,6 +311,7 @@ function AdminCenterContent() {
   };
 
   const applyPreset = (userId: string, preset: 'CAPTAIN' | 'ASSISTANT' | 'PLAYER_DEFAULT') => {
+    markUnsaved(userId);
     setUsers(prev => prev.map(u => {
       if (u.id === userId) {
         let perms: UserPermissions = {};
@@ -361,6 +368,7 @@ function AdminCenterContent() {
       });
 
       if (res.ok) {
+        setUnsavedIds((ids) => ids.filter((id) => id !== userToSave.id));
         setSuccessMsg(`Zapisano uprawnienia dla: ${userToSave.name}`);
         setTimeout(() => setSuccessMsg(null), 4000);
       } else {
@@ -379,7 +387,7 @@ function AdminCenterContent() {
     return (
       <div className="min-h-[70vh] flex flex-col items-center justify-center px-4 space-y-4">
         <div className="w-10 h-10 border-4 border-amber-500/20 border-t-amber-500 rounded-full animate-spin" />
-        <p className="text-sm font-athletic text-slate-500 uppercase tracking-widest animate-pulse">
+        <p className="text-sm font-athletic text-slate-500 animate-pulse">
           Weryfikacja uprawnień administracyjnych...
         </p>
       </div>
@@ -395,7 +403,7 @@ function AdminCenterContent() {
           </div>
 
           <div className="space-y-1">
-            <h2 className="text-xl font-black uppercase tracking-tight text-slate-900 font-athletic">
+            <h2 className="text-xl font-black tracking-tight text-slate-900 font-athletic">
               Brak uprawnień
             </h2>
             <p className="text-xs text-slate-500">
@@ -408,7 +416,7 @@ function AdminCenterContent() {
               <span className="font-bold text-slate-900">
                 {currentUser ? currentUser.name : 'Niezalogowany'}
               </span>
-              <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">
+              <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-amber-50 text-amber-700 border border-amber-200">
                 {currentUser?.role || 'BRAK'}
               </span>
             </div>
@@ -508,16 +516,7 @@ function AdminCenterContent() {
 
   return (
     <div className="w-full max-w-[2000px] mx-auto px-3 sm:px-6 lg:px-10 xl:px-12 pt-6 pb-24 md:pb-12">
-      <PageHeader section="admin" className="mb-6">
-        <div className="flex items-center gap-2">
-          <span className="px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-500">
-            Użytkownicy: <strong className="text-slate-900 font-mono">{users.length}</strong>
-          </span>
-          <span className="px-3 py-1 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold text-slate-500">
-            Sztab: <strong className="text-sky-600 font-mono">{users.filter(u => u.role !== 'ZAWODNIK').length}</strong>
-          </span>
-        </div>
-      </PageHeader>
+      <PageHeader section="admin" className="mb-6" />
 
       {successMsg && (
         <div className="mb-6 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
@@ -529,7 +528,7 @@ function AdminCenterContent() {
       <div className="flex border-b border-slate-200 gap-2 sm:gap-4 mb-6 overflow-x-auto scrollbar-none">
         <button
           onClick={() => setAdminTab('permissions')}
-          className={`pb-3 px-3 text-xs sm:text-sm font-black uppercase tracking-wider transition flex items-center gap-2 border-b-2 whitespace-nowrap ${
+          className={`pb-3 px-3 text-xs sm:text-sm font-black transition flex items-center gap-2 border-b-2 whitespace-nowrap ${
             adminTab === 'permissions'
               ? 'border-sky-600 text-sky-700'
               : 'border-transparent text-slate-500 hover:text-slate-900'
@@ -541,7 +540,7 @@ function AdminCenterContent() {
 
         <button
           onClick={() => setAdminTab('seasons')}
-          className={`pb-3 px-3 text-xs sm:text-sm font-black uppercase tracking-wider transition flex items-center gap-2 border-b-2 whitespace-nowrap ${
+          className={`pb-3 px-3 text-xs sm:text-sm font-black transition flex items-center gap-2 border-b-2 whitespace-nowrap ${
             adminTab === 'seasons'
               ? 'border-amber-500 text-amber-700'
               : 'border-transparent text-slate-500 hover:text-slate-900'
@@ -550,7 +549,7 @@ function AdminCenterContent() {
           <FolderArchive className="w-4 h-4" />
           <span>Sezony</span>
           {seasons.length > 0 && (
-            <span className="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-mono border border-amber-200">
+            <span className="px-1.5 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[11px] font-mono border border-amber-200">
               {seasons.length}
             </span>
           )}
@@ -561,7 +560,7 @@ function AdminCenterContent() {
             setAdminTab('database');
             fetchMongoStatus();
           }}
-          className={`pb-3 px-3 text-xs sm:text-sm font-black uppercase tracking-wider transition flex items-center gap-2 border-b-2 whitespace-nowrap ${
+          className={`pb-3 px-3 text-xs sm:text-sm font-black transition flex items-center gap-2 border-b-2 whitespace-nowrap ${
             adminTab === 'database'
               ? 'border-emerald-600 text-emerald-700'
               : 'border-transparent text-slate-500 hover:text-slate-900'
@@ -606,7 +605,7 @@ function AdminCenterContent() {
               <Filter className="w-3.5 h-3.5 text-amber-600" />
               <span>Filtry</span>
               {activeFiltersCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[10px]">
+                <span className="px-1.5 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[11px]">
                   {activeFiltersCount}
                 </span>
               )}
@@ -677,7 +676,7 @@ function AdminCenterContent() {
                 key={member.id}
                 className="angel-card rounded-2xl p-4 sm:p-5 shadow-sm relative border border-slate-200 hover:border-slate-300 transition"
               >
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3.5 border-b border-slate-200">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center font-athletic text-slate-800 text-base shrink-0">
                       {member.name.charAt(0)}
@@ -709,15 +708,11 @@ function AdminCenterContent() {
                           onClick={() => handleRoleChange(member.id, r)}
                           className={`px-2.5 py-1 rounded-lg text-[11px] font-athletic transition disabled:opacity-40 disabled:cursor-not-allowed ${
                             member.role === r
-                              ? r === 'KIEROWNIK'
-                                ? 'bg-amber-500 text-slate-950 font-bold shadow-xs'
-                                : r === 'TRENER'
-                                ? 'bg-slate-900 text-white font-bold shadow-xs'
-                                : 'bg-slate-800 text-white font-bold shadow-xs'
+                              ? 'bg-white text-slate-900 font-bold shadow-sm'
                               : 'text-slate-500 hover:text-slate-900'
                           }`}
                         >
-                          {r}
+                          {ROLE_LABEL[r]}
                         </button>
                       ))}
                     </div>
@@ -726,7 +721,7 @@ function AdminCenterContent() {
                       <button
                         disabled={isArchiveMode}
                         onClick={() => applyPreset(member.id, 'CAPTAIN')}
-                        className="h-8 px-2.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg text-[11px] font-bold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                         title="Uprawnienia kapitana"
                       >
                         Kapitan
@@ -734,25 +729,35 @@ function AdminCenterContent() {
                       <button
                         disabled={isArchiveMode}
                         onClick={() => applyPreset(member.id, 'ASSISTANT')}
-                        className="h-8 px-2.5 rounded-lg text-[11px] font-bold bg-sky-50 text-sky-800 hover:bg-sky-100 border border-sky-200 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                        className="h-8 px-2.5 rounded-lg text-[11px] font-bold bg-white text-slate-700 hover:bg-slate-50 border border-slate-300 transition disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                         title="Uprawnienia asystenta"
                       >
                         Asystent
                       </button>
                     </div>
 
-                    <button
-                      onClick={() => handleSaveUserPermissions(member)}
-                      disabled={savingId === member.id || isArchiveMode}
-                      className="h-8 px-3.5 rounded-xl text-xs font-black bg-emerald-600 hover:bg-emerald-500 text-white shadow-xs transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
-                    >
-                      <Save className="w-3.5 h-3.5" />
-                      {savingId === member.id ? 'Zapis...' : 'Zapisz'}
-                    </button>
+                    {unsavedIds.includes(member.id) && (
+                      <button
+                        onClick={() => handleSaveUserPermissions(member)}
+                        disabled={savingId === member.id || isArchiveMode}
+                        className="h-8 px-3.5 rounded-xl text-xs font-black bg-sky-600 hover:bg-sky-700 text-white transition flex items-center gap-1.5 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                      >
+                        <Save className="w-3.5 h-3.5" />
+                        {savingId === member.id ? 'Zapis...' : 'Zapisz'}
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                <div className="mt-3.5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <details className="group/perms mt-3">
+                  <summary className="flex items-center gap-1.5 w-fit cursor-pointer list-none text-xs font-bold text-slate-600 hover:text-slate-900 [&::-webkit-details-marker]:hidden">
+                    <ChevronDown className="w-4 h-4 text-slate-400 transition group-open/perms:rotate-180" />
+                    Uprawnienia:{' '}
+                    {isTargetKierownik
+                      ? 'pełny dostęp'
+                      : PERMISSION_CONFIG.filter((cfg) => userPerms[cfg.key]).map((cfg) => cfg.label).join(', ') || 'tylko podgląd'}
+                  </summary>
+                <div className="mt-3 grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {PERMISSION_CONFIG.map((cfg) => {
                     const Icon = cfg.icon;
                     const isGranted = isTargetKierownik ? true : Boolean(userPerms[cfg.key]);
@@ -790,6 +795,7 @@ function AdminCenterContent() {
                     );
                   })}
                 </div>
+                </details>
               </div>
             );
           })
@@ -842,7 +848,7 @@ function AdminCenterContent() {
       {adminTab === 'seasons' && (
         <div className="space-y-6">
           <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
-            <h2 className="text-lg sm:text-xl font-black text-slate-900 uppercase tracking-tight flex items-center gap-2 font-athletic">
+            <h2 className="text-lg sm:text-xl font-black text-slate-900 tracking-tight flex items-center gap-2 font-athletic">
               <FolderArchive className="w-5 h-5 text-amber-500" />
               Zakończ i zarchiwizuj sezon
             </h2>
@@ -864,7 +870,7 @@ function AdminCenterContent() {
             ) : (
               <div className="flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
                 <div className="flex-1">
-                  <label className="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1">
+                  <label className="block text-[11px] font-bold text-slate-500 mb-1">
                     Nazwa sezonu
                   </label>
                   <input
@@ -881,7 +887,7 @@ function AdminCenterContent() {
                     href="/admin/raport-sezonu?id=current"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-bold text-xs uppercase tracking-wider transition flex items-center justify-center gap-2"
+                    className="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-200 text-slate-800 font-bold text-xs transition flex items-center justify-center gap-2"
                   >
                     <FileText className="w-4 h-4 text-amber-600" />
                     <span>Raport PDF</span>
@@ -896,7 +902,7 @@ function AdminCenterContent() {
                       }
                       setShowArchiveConfirm(true);
                     }}
-                    className="h-10 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition flex items-center justify-center gap-2"
+                    className="h-10 px-5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs transition flex items-center justify-center gap-2"
                   >
                     <FolderArchive className="w-4 h-4" />
                     <span>Archiwizuj sezon</span>
@@ -908,7 +914,7 @@ function AdminCenterContent() {
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-base sm:text-lg font-black uppercase text-slate-900 tracking-wide flex items-center gap-2 font-athletic">
+              <h3 className="text-base sm:text-lg font-black text-slate-900 flex items-center gap-2 font-athletic">
                 <History className="w-5 h-5 text-sky-600" />
                 Zarchiwizowane sezony
               </h3>
@@ -941,11 +947,11 @@ function AdminCenterContent() {
                       <div className="space-y-2.5">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-1.5">
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-sky-50 text-sky-700 border border-sky-200">
+                            <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-sky-50 text-sky-700 border border-sky-200">
                               Archiwum
                             </span>
                             {isActiveViewing && (
-                              <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500 text-slate-950">
+                              <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-amber-500 text-slate-950">
                                 Aktywny podgląd
                               </span>
                             )}
@@ -973,31 +979,31 @@ function AdminCenterContent() {
 
                         <div className="grid grid-cols-3 gap-2 pt-1">
                           <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                            <span className="text-[10px] text-slate-500 block font-bold uppercase">Mecze</span>
+                            <span className="text-[11px] text-slate-500 block font-bold">Mecze</span>
                             <span className="text-sm font-black text-slate-900 font-mono">
                               {s.summary?.totalMatches || 0}
                             </span>
-                            <span className="text-[10px] text-slate-500 block">
+                            <span className="text-[11px] text-slate-500 block">
                               {s.summary?.matchesWon || 0}W - {s.summary?.matchesLost || 0}L
                             </span>
                           </div>
 
                           <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                            <span className="text-[10px] text-slate-500 block font-bold uppercase">Wydarzenia</span>
+                            <span className="text-[11px] text-slate-500 block font-bold">Wydarzenia</span>
                             <span className="text-sm font-black text-sky-600 font-mono">
                               {s.summary?.totalEvents || 0}
                             </span>
-                            <span className="text-[10px] text-slate-500 block">
+                            <span className="text-[11px] text-slate-500 block">
                               ~{s.summary?.averageAttendance || 0}%
                             </span>
                           </div>
 
                           <div className="p-2 rounded-xl bg-slate-50 border border-slate-200 text-center">
-                            <span className="text-[10px] text-slate-500 block font-bold uppercase">Składki</span>
+                            <span className="text-[11px] text-slate-500 block font-bold">Składki</span>
                             <span className="text-sm font-black text-emerald-600 font-mono">
                               {s.summary?.totalFeesCollected || 0} zł
                             </span>
-                            <span className="text-[10px] text-slate-500 block">
+                            <span className="text-[11px] text-slate-500 block">
                               {s.summary?.totalPlayers || 0} os.
                             </span>
                           </div>
@@ -1008,14 +1014,14 @@ function AdminCenterContent() {
                         {isActiveViewing ? (
                           <button
                             onClick={exitArchiveMode}
-                            className="w-full h-9 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2"
+                            className="w-full h-9 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black transition flex items-center justify-center gap-2"
                           >
                             <span>✕ Zakończ podgląd</span>
                           </button>
                         ) : (
                           <button
                             onClick={() => enterArchiveMode(s.id)}
-                            className="w-full h-9 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black uppercase tracking-wider transition flex items-center justify-center gap-2"
+                            className="w-full h-9 px-3 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-black transition flex items-center justify-center gap-2"
                           >
                             <Globe className="w-3.5 h-3.5" />
                             <span>Przeglądaj sezon</span>
@@ -1085,7 +1091,7 @@ function AdminCenterContent() {
           <div className="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md shadow-xl space-y-4">
             <div className="flex items-center gap-2.5 text-amber-600 pb-3 border-b border-slate-200">
               <AlertTriangle className="w-5 h-5 shrink-0" />
-              <h3 className="text-base font-black uppercase text-slate-900">
+              <h3 className="text-base font-black text-slate-900">
                 Zarchiwizować sezon?
               </h3>
             </div>
@@ -1107,7 +1113,7 @@ function AdminCenterContent() {
                 type="button"
                 disabled={archiving}
                 onClick={handleArchiveSeason}
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider"
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black "
               >
                 {archiving ? 'Archiwizowanie...' : 'Zarchiwizuj'}
               </button>
@@ -1121,7 +1127,7 @@ function AdminCenterContent() {
           <div className="bg-white border border-slate-200 rounded-2xl p-6 w-full max-w-md shadow-xl space-y-4">
             <div className="flex items-center gap-2.5 text-amber-600 pb-3 border-b border-slate-200">
               <RotateCcw className="w-5 h-5 shrink-0" />
-              <h3 className="text-base font-black uppercase text-slate-900">
+              <h3 className="text-base font-black text-slate-900">
                 Przywrócić sezon?
               </h3>
             </div>
@@ -1143,7 +1149,7 @@ function AdminCenterContent() {
                 type="button"
                 disabled={restoring}
                 onClick={() => handleRestoreSeason(showRestoreConfirm)}
-                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black uppercase tracking-wider"
+                className="px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black "
               >
                 {restoring ? 'Przywracanie...' : 'Przywróć'}
               </button>
@@ -1162,17 +1168,17 @@ function AdminCenterContent() {
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h2 className="text-base sm:text-lg font-athletic text-slate-900 uppercase tracking-wider">
+                    <h2 className="text-base sm:text-lg font-athletic text-slate-900">
                       Baza danych
                     </h2>
                     {loadingMongoStatus ? (
                       <span className="text-xs text-slate-400 font-mono">Sprawdzanie...</span>
                     ) : mongoStatus?.connected ? (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
                         MongoDB Atlas
                       </span>
                     ) : (
-                      <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold uppercase bg-sky-50 text-sky-700 border border-sky-200">
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-mono font-bold bg-sky-50 text-sky-700 border border-sky-200">
                         Lokalny JSON
                       </span>
                     )}
@@ -1208,7 +1214,7 @@ function AdminCenterContent() {
           <div className="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h3 className="text-base sm:text-lg font-black text-slate-900 uppercase tracking-tight font-athletic">
+                <h3 className="text-base sm:text-lg font-black text-slate-900 tracking-tight font-athletic">
                   Kopia zapasowa (JSON)
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
@@ -1248,7 +1254,7 @@ function AdminCenterContent() {
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-200 shrink-0">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase bg-sky-50 text-sky-700 border border-sky-200">
+                  <span className="px-2 py-0.5 rounded text-[11px] font-black bg-sky-50 text-sky-700 border border-sky-200">
                     Archiwum
                   </span>
                   <span className="text-xs text-slate-500">
@@ -1267,7 +1273,7 @@ function AdminCenterContent() {
                     setSelectedArchive(null);
                     enterArchiveMode(id);
                   }}
-                  className="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs uppercase tracking-wider transition flex items-center gap-1.5"
+                  className="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition flex items-center gap-1.5"
                 >
                   <Globe className="w-3.5 h-3.5" />
                   <span>Przeglądaj sezon</span>
@@ -1295,7 +1301,7 @@ function AdminCenterContent() {
                 <button
                   key={t.id}
                   onClick={() => setArchiveDetailTab(t.id as any)}
-                  className={`pb-2.5 px-3 text-xs font-bold uppercase transition border-b-2 whitespace-nowrap ${
+                  className={`pb-2.5 px-3 text-xs font-bold transition border-b-2 whitespace-nowrap ${
                     archiveDetailTab === t.id
                       ? 'border-sky-600 text-sky-700'
                       : 'border-transparent text-slate-500 hover:text-slate-900'
@@ -1317,11 +1323,11 @@ function AdminCenterContent() {
                         </span>
                         <div>
                           <div className="font-bold text-slate-900 text-xs">{p.name}</div>
-                          <div className="text-[10px] text-slate-500">{p.position || 'Zawodnik'}</div>
+                          <div className="text-[11px] text-slate-500">{p.position || 'Zawodnik'}</div>
                         </div>
                       </div>
                       {p.stats && (
-                        <div className="text-[10px] text-slate-500 pt-1 border-t border-slate-200 flex justify-between">
+                        <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-200 flex justify-between">
                           <span>Mecze: {p.stats.matchesPlayed || 0}</span>
                           <span>Pkt: {p.stats.totalPoints || 0}</span>
                           <span>MVP: {p.stats.mvpCount || 0}</span>
@@ -1343,12 +1349,12 @@ function AdminCenterContent() {
                         <div key={m.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                           <div>
                             <div className="font-bold text-slate-900 text-xs">{m.opponent}</div>
-                            <div className="text-[10px] text-slate-500">
+                            <div className="text-[11px] text-slate-500">
                               {new Date(m.date).toLocaleDateString('pl-PL')} • {m.location}
                             </div>
                           </div>
                           <div className="flex items-center gap-2">
-                            <span className={`px-2 py-0.5 rounded text-[10px] font-black uppercase ${
+                            <span className={`px-2 py-0.5 rounded text-[11px] font-black ${
                               won ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-rose-50 text-rose-700 border border-rose-200'
                             }`}>
                               {won ? 'Wygrana' : 'Porażka'}
@@ -1373,10 +1379,10 @@ function AdminCenterContent() {
                       <div key={e.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                         <div>
                           <div className="font-bold text-slate-900 text-xs flex items-center gap-1.5">
-                            <span className="text-[10px] text-amber-700 font-mono">[{e.type}]</span>
+                            <span className="text-[11px] text-amber-700 font-mono">[{e.type}]</span>
                             <span>{e.title}</span>
                           </div>
-                          <div className="text-[10px] text-slate-500">
+                          <div className="text-[11px] text-slate-500">
                             {new Date(e.date).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })} • {e.location}
                           </div>
                         </div>
@@ -1401,7 +1407,7 @@ function AdminCenterContent() {
                         <div key={f.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
                           <div>
                             <div className="font-bold text-slate-900 text-xs">{f.title}</div>
-                            <div className="text-[10px] text-slate-500">
+                            <div className="text-[11px] text-slate-500">
                               {f.amount} zł • Termin: {f.dueDate}
                             </div>
                           </div>
@@ -1424,10 +1430,10 @@ function AdminCenterContent() {
                       {(selectedArchive.snapshot.tactics || []).map(t => (
                         <div key={t.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                           <div className="flex items-center justify-between">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase bg-sky-50 text-sky-800 border border-sky-200">
+                            <span className="px-2 py-0.5 rounded text-[11px] font-mono font-bold bg-sky-50 text-sky-800 border border-sky-200">
                               {t.rotation} • {t.phase}
                             </span>
-                            <span className="text-[10px] text-slate-500">{new Date(t.createdAt).toLocaleDateString('pl-PL')}</span>
+                            <span className="text-[11px] text-slate-500">{new Date(t.createdAt).toLocaleDateString('pl-PL')}</span>
                           </div>
                           <h4 className="font-bold text-slate-900 text-xs">{t.title}</h4>
                           {t.description && <p className="text-[11px] text-slate-600 line-clamp-2">{t.description}</p>}
@@ -1448,7 +1454,7 @@ function AdminCenterContent() {
                         <div key={p.id} className="rounded-xl overflow-hidden bg-slate-100 border border-slate-200 group relative aspect-[4/3]">
                           <img src={p.url} alt={p.title} className="w-full h-full object-cover group-hover:scale-105 transition" />
                           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent flex items-end p-2">
-                            <span className="text-[10px] font-bold text-white truncate">{p.title}</span>
+                            <span className="text-[11px] font-bold text-white truncate">{p.title}</span>
                           </div>
                         </div>
                       ))}
@@ -1466,7 +1472,7 @@ function AdminCenterContent() {
                       <div key={a.id} className="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="font-bold text-slate-900 text-xs">{a.title}</span>
-                          <span className="text-[10px] text-slate-500">{new Date(a.createdAt).toLocaleDateString('pl-PL')}</span>
+                          <span className="text-[11px] text-slate-500">{new Date(a.createdAt).toLocaleDateString('pl-PL')}</span>
                         </div>
                         <p className="text-[11px] text-slate-600">{a.content}</p>
                       </div>
@@ -1493,7 +1499,7 @@ function AdminCenterContent() {
 
 export default function AdminCenterPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-500">Ładowanie Centrum Administracji...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-slate-500">Ładowanie centrum administracji...</div>}>
       <AdminCenterContent />
     </Suspense>
   );

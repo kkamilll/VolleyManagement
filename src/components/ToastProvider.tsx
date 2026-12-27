@@ -195,7 +195,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 
               <div className="flex-1 min-w-0 pr-1">
                 {toastItem.title && (
-                  <h5 className="text-xs font-black uppercase tracking-wider mb-0.5 leading-snug">
+                  <h5 className="text-xs font-black mb-0.5 leading-snug">
                     {toastItem.title}
                   </h5>
                 )}

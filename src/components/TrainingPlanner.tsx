@@ -892,11 +892,11 @@ export function TrainingPlannerContent({
               <Volleyball className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="text-base sm:text-2xl font-black text-slate-900 uppercase tracking-tight font-athletic leading-tight">
-                Założenia & Plany • <span className="text-gradient-cyan">Treningi, Sparingi, Mecze</span>
+              <h1 className="text-base sm:text-2xl font-black text-slate-900 tracking-tight font-athletic leading-tight">
+                Założenia i plany • <span className="text-gradient-cyan">Treningi, Sparingi, Mecze</span>
               </h1>
               <span className="hidden sm:inline-block text-[11px] text-slate-500 font-medium">
-                Ćwiczenia z rysunkami boiska • Założenia meczowe • Załączniki PDF & Wideo • Wnioski i ocena
+                Ćwiczenia z rysunkami boiska • Założenia meczowe • Załączniki PDF i wideo • Wnioski i ocena
               </span>
             </div>
           </div>
@@ -907,7 +907,7 @@ export function TrainingPlannerContent({
               className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200 text-xs font-bold transition flex items-center gap-1.5"
             >
               <Compass className="w-3.5 h-3.5 text-sky-600" />
-              <span>Tablica & Brudnopis</span>
+              <span>Tablica i brudnopis</span>
             </Link>
 
             {canManage && (
@@ -933,9 +933,9 @@ export function TrainingPlannerContent({
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-2">
-                    <span className="text-xs sm:text-sm font-black uppercase text-slate-900 tracking-wider font-athletic whitespace-nowrap">
+                    <span className="text-xs sm:text-sm font-black text-slate-900 font-athletic whitespace-nowrap">
                       {mode === 'TRAININGS' || fixedEventType === 'TRENING'
-                        ? 'Treningi z Terminarza'
+                        ? 'Wybierz trening'
                         : fixedEventType === 'MECZ'
                         ? 'Mecze Ligowe'
                         : fixedEventType === 'SPARING'
@@ -950,7 +950,7 @@ export function TrainingPlannerContent({
                   </div>
                   <p className="text-[11px] text-slate-500 truncate">
                     {mode === 'TRAININGS' || fixedEventType === 'TRENING'
-                      ? 'Wybierz trening klubowy, aby zobaczyć lub zmienić jego plan'
+                      ? 'Zobaczysz jego plan, ćwiczenia i materiały'
                       : fixedEventType === 'MECZ'
                       ? 'Wybierz mecz ligowy z terminarza'
                       : fixedEventType === 'SPARING'
@@ -962,7 +962,7 @@ export function TrainingPlannerContent({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:flex items-center gap-1.5 w-full sm:w-auto shrink-0">
+              <div className="w-full sm:w-auto shrink-0">
                 <div ref={miniCalendarRef} className="relative">
                   <button
                     type="button"
@@ -1019,7 +1019,7 @@ export function TrainingPlannerContent({
                           >
                             <ChevronLeft className="w-4 h-4" />
                           </button>
-                          <span className="text-xs font-black uppercase tracking-wider text-slate-900 font-athletic">
+                          <span className="text-xs font-black text-slate-900 font-athletic">
                             {monthLabel}
                           </span>
                           <button
@@ -1034,7 +1034,7 @@ export function TrainingPlannerContent({
 
                         <div className="grid grid-cols-7 gap-1 text-center">
                           {['Pn', 'Wt', 'Śr', 'Cz', 'Pt', 'So', 'Nd'].map(d => (
-                            <div key={d} className="text-[10px] font-black uppercase text-slate-400 py-1">
+                            <div key={d} className="text-[11px] font-black text-slate-400 py-1">
                               {d}
                             </div>
                           ))}
@@ -1078,7 +1078,7 @@ export function TrainingPlannerContent({
                                     ? 'bg-slate-100 text-slate-700 font-bold'
                                     : 'text-slate-400 font-medium cursor-default'
                                 }`}
-                                title={hasEvent ? `${firstEv.title}${hasPlan ? ' (Rozpisany)' : ' (Do rozpisania)'}` : undefined}
+                                title={hasEvent ? `${firstEv.title}${hasPlan ? ' (z planem)' : ' (Bez planu)'}` : undefined}
                               >
                                 <span className="leading-none">{day}</span>
                                 {hasEvent && (
@@ -1093,15 +1093,15 @@ export function TrainingPlannerContent({
                           })}
                         </div>
 
-                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[10px] font-bold text-slate-500">
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px] font-bold text-slate-500">
                           <div className="flex items-center gap-3">
                             <span className="flex items-center gap-1">
                               <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block" />
-                              Rozpisany
+                              Z planem
                             </span>
                             <span className="flex items-center gap-1">
                               <span className="w-2 h-2 rounded-full bg-amber-500 inline-block" />
-                              Do rozpisania
+                              Bez planu
                             </span>
                           </div>
                           <button
@@ -1116,16 +1116,6 @@ export function TrainingPlannerContent({
                     );
                   })()}
                 </div>
-
-                <Link
-                  href={(mode === 'TRAININGS' || fixedEventType === 'TRENING') ? '/events?type=TRENING' : '/events'}
-                  className="h-10 text-xs font-bold text-slate-700 hover:text-amber-700 flex items-center justify-center gap-1.5 bg-white hover:bg-slate-50 px-3.5 rounded-xl border border-slate-200/90 hover:border-amber-400 transition shadow-2xs shrink-0"
-                  title="Otwórz pełny terminarz treningów"
-                >
-                  <span className="hidden sm:inline">Terminarz treningów</span>
-                  <span className="sm:hidden">Lista</span>
-                  <span>&rarr;</span>
-                </Link>
               </div>
             </div>
 
@@ -1165,10 +1155,10 @@ export function TrainingPlannerContent({
                             {activeEvent ? activeEvent.title : 'Wybierz trening'}
                           </span>
                           {activeEvent && (
-                            <span className={`hidden sm:inline-flex px-2 py-0.5 rounded-md text-[10px] font-black shrink-0 ${
+                            <span className={`hidden sm:inline-flex px-2 py-0.5 rounded-md text-[11px] font-black shrink-0 ${
                               activeExCount > 0 ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-800 border border-amber-200'
                             }`}>
-                              {activeExCount > 0 ? `${activeExCount} ćw.` : 'Do rozpisania'}
+                              {activeExCount > 0 ? `${activeExCount} ćw.` : 'Bez planu'}
                             </span>
                           )}
                         </div>
@@ -1218,7 +1208,7 @@ export function TrainingPlannerContent({
                               </span>
                             </div>
                             <span
-                              className={`text-[10px] font-black px-2 py-0.5 rounded-md shrink-0 ${
+                              className={`text-[11px] font-black px-2 py-0.5 rounded-md shrink-0 ${
                                 isSelected
                                   ? 'bg-white/10 text-amber-300'
                                   : exCount > 0
@@ -1253,14 +1243,14 @@ export function TrainingPlannerContent({
 
             {!hideTypeFilter && (
               mode === 'MATCHES' ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/90">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-200/60">
                   <button
                     type="button"
                     onClick={() => setEventTypeFilter('ALL')}
                     className={`h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                       eventTypeFilter === 'ALL' || eventTypeFilter === 'TRENING'
-                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
-                        : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
+                        ? 'tab-on'
+                        : 'tab-off'
                     }`}
                   >
                     Wszystkie ({sparringsCount + matchesCount + tournamentsCount})
@@ -1270,8 +1260,8 @@ export function TrainingPlannerContent({
                     onClick={() => setEventTypeFilter('MECZ')}
                     className={`h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                       eventTypeFilter === 'MECZ'
-                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
-                        : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
+                        ? 'tab-on'
+                        : 'tab-off'
                     }`}
                   >
                     <Volleyball className="w-3.5 h-3.5" />
@@ -1282,8 +1272,8 @@ export function TrainingPlannerContent({
                     onClick={() => setEventTypeFilter('SPARING')}
                     className={`h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                       eventTypeFilter === 'SPARING'
-                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
-                        : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
+                        ? 'tab-on'
+                        : 'tab-off'
                     }`}
                   >
                     <Swords className="w-3.5 h-3.5" />
@@ -1294,8 +1284,8 @@ export function TrainingPlannerContent({
                     onClick={() => setEventTypeFilter('TURNIEJ')}
                     className={`h-10 px-3 rounded-xl text-xs font-bold transition flex items-center justify-center gap-1.5 cursor-pointer ${
                       eventTypeFilter === 'TURNIEJ'
-                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
-                        : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
+                        ? 'tab-on'
+                        : 'tab-off'
                     }`}
                   >
                     <Trophy className="w-3.5 h-3.5" />
@@ -1303,56 +1293,56 @@ export function TrainingPlannerContent({
                   </button>
                 </div>
               ) : (mode === 'TRAININGS' || fixedEventType === 'TRENING') ? (
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 bg-slate-100/90 rounded-2xl border border-slate-200/90">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-200/60">
                   <button
                     type="button"
                     onClick={() => { setTrainingStatusFilter('ALL'); setTrainingTimeFilter('ALL'); }}
                     className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer ${
                       trainingStatusFilter === 'ALL' && trainingTimeFilter === 'ALL'
-                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
-                        : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
+                        ? 'tab-on'
+                        : 'tab-off'
                     }`}
                   >
                     <Volleyball className="w-3.5 h-3.5 shrink-0" />
                     <span>Wszystkie</span>
-                    <span className="font-mono text-[10px] opacity-80 font-black">({allTrainingsCount})</span>
+                    <span className="font-mono text-[11px] opacity-80 font-black">({allTrainingsCount})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => { setTrainingStatusFilter('ALL'); setTrainingTimeFilter('UPCOMING'); }}
                     className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer ${
                       trainingStatusFilter === 'ALL' && trainingTimeFilter === 'UPCOMING'
-                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
-                        : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
+                        ? 'tab-on'
+                        : 'tab-off'
                     }`}
                   >
                     <Calendar className="w-3.5 h-3.5 shrink-0" />
                     <span>Nadchodzące</span>
-                    <span className="font-mono text-[10px] opacity-80 font-black">({upcomingTrainingsCount})</span>
+                    <span className="font-mono text-[11px] opacity-80 font-black">({upcomingTrainingsCount})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => { setTrainingStatusFilter('UNPLANNED'); setTrainingTimeFilter('ALL'); }}
                     className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer ${
                       trainingStatusFilter === 'UNPLANNED'
-                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
-                        : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
+                        ? 'tab-on'
+                        : 'tab-off'
                     }`}
                   >
-                    <span>Do rozpisania</span>
-                    <span className="font-mono text-[10px] opacity-80 font-black">({unplannedTrainingsCount})</span>
+                    <span>Bez planu</span>
+                    <span className="font-mono text-[11px] opacity-80 font-black">({unplannedTrainingsCount})</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => { setTrainingStatusFilter('PLANNED'); setTrainingTimeFilter('ALL'); }}
                     className={`h-10 px-2 sm:px-3 rounded-xl text-[11px] sm:text-xs font-bold transition flex items-center justify-center gap-1 sm:gap-1.5 cursor-pointer ${
                       trainingStatusFilter === 'PLANNED'
-                        ? 'bg-sky-600 text-white border border-sky-600 shadow-xs font-black'
-                        : 'bg-white/90 text-slate-700 hover:text-slate-900 border border-slate-200/90 hover:bg-white'
+                        ? 'tab-on'
+                        : 'tab-off'
                     }`}
                   >
-                    <span>Rozpisane</span>
-                    <span className="font-mono text-[10px] opacity-80 font-black">({plannedTrainingsCount})</span>
+                    <span>Z planem</span>
+                    <span className="font-mono text-[11px] opacity-80 font-black">({plannedTrainingsCount})</span>
                   </button>
                 </div>
               ) : null
@@ -1399,7 +1389,7 @@ export function TrainingPlannerContent({
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="space-y-1.5 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2.5 py-0.5 rounded-lg text-[10px] font-black uppercase tracking-wider bg-amber-100 text-amber-900 border border-amber-200">
+                        <span className="px-2.5 py-0.5 rounded-lg text-[11px] font-black bg-amber-100 text-amber-900 border border-amber-200">
                           Brak planu
                         </span>
                         <span className="text-xs font-mono font-bold text-slate-500 flex items-center gap-1">
@@ -1439,7 +1429,7 @@ export function TrainingPlannerContent({
                         <button
                           onClick={() => handleQuickCreatePlanForEvent(activeEvent)}
                           disabled={creating}
-                          className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs uppercase tracking-wider transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
+                          className="flex-1 sm:flex-initial h-10 px-4 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer active:scale-95"
                         >
                           <Plus className="w-4 h-4 text-white" />
                           <span>{creating ? 'Tworzenie...' : 'Przygotuj plan'}</span>
@@ -1470,18 +1460,18 @@ export function TrainingPlannerContent({
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className={`px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider ${
+                      <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-black ${
                         activeEvent?.type === 'SPARING' ? 'bg-amber-100 text-amber-900 border border-amber-300' :
                         activeEvent?.type === 'MECZ' ? 'bg-sky-100 text-sky-900 border border-sky-300' :
                         'bg-emerald-100 text-emerald-900 border border-emerald-300'
                       }`}>
                         {activeEvent?.type === 'SPARING' ? 'Założenia Sparingowe' : activeEvent?.type === 'MECZ' ? 'Plan Meczowy LALS' : 'Plan Treningowy'}
                       </span>
-                      <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1">
+                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-100 text-slate-800 border border-slate-200 flex items-center gap-1">
                         <Calendar className="w-3 h-3 text-emerald-600" />
                         {new Date(activePlan.date).toLocaleDateString('pl-PL', { weekday: 'long', day: 'numeric', month: 'long' })}
                       </span>
-                      <span className="px-2 py-0.5 rounded text-[10px] font-mono text-slate-700 bg-slate-100 border border-slate-200 flex items-center gap-1 font-bold">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-mono text-slate-700 bg-slate-100 border border-slate-200 flex items-center gap-1 font-bold">
                         <Clock className="w-3 h-3 text-amber-600" />
                         {activePlan.time || '19:30 - 21:00'} ({activePlan.durationMinutes} min)
                       </span>
@@ -1527,7 +1517,7 @@ export function TrainingPlannerContent({
                         className="h-10 px-3.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white border border-sky-600 font-black text-xs transition flex items-center justify-center gap-1.5 shadow-sm cursor-pointer active:scale-95"
                       >
                         <Plus className="w-3.5 h-3.5 text-white" />
-                        <span>Dodaj Ćwiczenie</span>
+                        <span>Dodaj ćwiczenie</span>
                       </button>
                     )}
                   </div>
@@ -1535,8 +1525,8 @@ export function TrainingPlannerContent({
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-100 text-xs">
                   <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
-                      🎯 Główny cel wydarzenia:
+                    <span className="text-[11px] font-black text-emerald-800">
+                      Główny cel wydarzenia:
                     </span>
                     <p className="text-slate-900 font-bold leading-snug">
                       {activePlan.mainGoal}
@@ -1551,8 +1541,8 @@ export function TrainingPlannerContent({
                   </div>
 
                   <div className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                    <span className="text-[10px] font-black uppercase tracking-wider text-amber-800">
-                      📦 Sprzęt & Założenia organizacyjne:
+                    <span className="text-[11px] font-black text-amber-800">
+                      Sprzęt i założenia organizacyjne:
                     </span>
                     <p className="text-slate-700 text-xs">
                       {activePlan.equipmentNeeded || '15 piłek, tablica taktyczna, pachołki'}
@@ -1566,13 +1556,13 @@ export function TrainingPlannerContent({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1.5 rounded-2xl bg-slate-100/90 border border-slate-200/90 shadow-2xs">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-slate-200/60">
                 <button
                   onClick={() => setActiveTab('EXERCISES')}
                   className={`h-10 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                     activeTab === 'EXERCISES'
-                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                      : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                      ? 'tab-on'
+                      : 'tab-off'
                   }`}
                 >
                   <Target className="w-3.5 h-3.5 shrink-0" />
@@ -1583,8 +1573,8 @@ export function TrainingPlannerContent({
                   onClick={() => setActiveTab('MATERIALS')}
                   className={`h-10 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                     activeTab === 'MATERIALS'
-                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                      : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                      ? 'tab-on'
+                      : 'tab-off'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5 shrink-0" />
@@ -1595,8 +1585,8 @@ export function TrainingPlannerContent({
                   onClick={() => setActiveTab('CONCLUSIONS')}
                   className={`h-10 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                     activeTab === 'CONCLUSIONS'
-                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                      : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                      ? 'tab-on'
+                      : 'tab-off'
                   }`}
                 >
                   <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
@@ -1607,8 +1597,8 @@ export function TrainingPlannerContent({
                   onClick={() => setActiveTab('COMMENTS')}
                   className={`h-10 px-3 rounded-xl text-xs font-bold transition border flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 ${
                     activeTab === 'COMMENTS'
-                      ? 'bg-sky-600 text-white border-sky-600 shadow-xs font-black'
-                      : 'bg-white/90 text-slate-700 hover:text-slate-900 border-slate-200/90 hover:bg-white'
+                      ? 'tab-on'
+                      : 'tab-off'
                   }`}
                 >
                   <MessageSquare className="w-3.5 h-3.5 shrink-0" />
@@ -1650,7 +1640,7 @@ export function TrainingPlannerContent({
                               <span className="w-6 h-6 rounded-full bg-emerald-100 text-emerald-800 font-mono font-black text-xs flex items-center justify-center border border-emerald-300">
                                 {idx + 1}
                               </span>
-                              <span className={`px-2.5 py-0.5 rounded text-[10px] font-black uppercase border ${
+                              <span className={`px-2.5 py-0.5 rounded text-[11px] font-black border ${
                                 ex.category === 'ROZGRZEWKA' ? 'bg-amber-50 text-amber-900 border-amber-300' :
                                 ex.category === 'TAKTYKA' ? 'bg-sky-50 text-sky-900 border-sky-300' :
                                 ex.category === 'GRA' ? 'bg-purple-50 text-purple-900 border-purple-300' :
@@ -1697,8 +1687,8 @@ export function TrainingPlannerContent({
 
                               {ex.keyPoints && ex.keyPoints.length > 0 && (
                                 <div className="p-3 rounded-xl bg-amber-50/60 border border-amber-200 space-y-1">
-                                  <span className="text-[10px] font-black uppercase text-amber-800 tracking-wider">
-                                    💡 Punkty kluczowe dla trenera / wykonania:
+                                  <span className="text-[11px] font-black text-amber-800">
+                                    Punkty kluczowe dla trenera / wykonania:
                                   </span>
                                   <ul className="text-xs text-slate-700 space-y-1 list-disc list-inside text-justified-clean">
                                     {ex.keyPoints.map((kp, kIdx) => (
@@ -1731,7 +1721,7 @@ export function TrainingPlannerContent({
                                     alt="Rozrysowanie ćwiczenia"
                                     className="w-full h-44 object-contain rounded-xl"
                                   />
-                                  <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur text-[10px] text-white font-bold border border-white/20">
+                                  <div className="absolute top-2 right-2 px-2 py-0.5 rounded bg-black/60 backdrop-blur text-[11px] text-white font-bold border border-white/20">
                                     Rysunek boiska
                                   </div>
                                 </div>
@@ -1772,9 +1762,9 @@ export function TrainingPlannerContent({
                 <div className="space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-white rounded-3xl border border-slate-200 shadow-sm">
                     <div>
-                      <h4 className="text-xs font-black uppercase text-slate-800 tracking-wider flex items-center gap-2">
+                      <h4 className="text-xs font-black text-slate-800 flex items-center gap-2">
                         <FileText className="w-4 h-4 text-rose-500" />
-                        <span>Materiały Taktyczne, PDF & Scouting do tego wydarzenia</span>
+                        <span>Materiały taktyczne, PDF i scouting do tego wydarzenia</span>
                       </h4>
                       <p className="text-xs text-slate-500 mt-0.5">
                         Załączone pliki PDF, taktyki, analizy rywali oraz materiały wideo.
@@ -1787,7 +1777,7 @@ export function TrainingPlannerContent({
                         className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs transition flex items-center gap-1.5 shadow-sm shrink-0"
                       >
                         <Plus className="w-3.5 h-3.5" />
-                        <span>Dodaj Materiał / Załącznik PDF</span>
+                        <span>Dodaj materiał / załącznik PDF</span>
                       </button>
                     )}
                   </div>
@@ -1824,11 +1814,11 @@ export function TrainingPlannerContent({
                             </div>
                             <div className="min-w-0 flex-1">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="px-2 py-0.5 rounded text-[10px] font-black uppercase tracking-wider bg-rose-100 text-rose-700">
+                                <span className="px-2 py-0.5 rounded text-[11px] font-black bg-rose-100 text-rose-700">
                                   {mat.type}
                                 </span>
                                 {mat.fileSize && (
-                                  <span className="text-[10px] text-slate-400 font-mono">
+                                  <span className="text-[11px] text-slate-400 font-mono">
                                     {mat.fileSize}
                                   </span>
                                 )}
@@ -1845,7 +1835,7 @@ export function TrainingPlannerContent({
                           </div>
 
                           <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
-                            <span className="text-[10px] text-slate-400">
+                            <span className="text-[11px] text-slate-400">
                               {mat.uploadedAt ? new Date(mat.uploadedAt).toLocaleDateString('pl-PL') : ''}
                             </span>
                             <div className="flex items-center gap-1.5">
@@ -1857,7 +1847,7 @@ export function TrainingPlannerContent({
                                   className="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs flex items-center gap-1 transition"
                                 >
                                   <Download className="w-3.5 h-3.5" />
-                                  <span>Otwórz / Pobierz</span>
+                                  <span>Otwórz / pobierz</span>
                                 </a>
                               )}
                               {canManage && (
@@ -1885,14 +1875,14 @@ export function TrainingPlannerContent({
                       onSubmit={handleAddConclusion}
                       className="p-4 sm:p-5 rounded-3xl bg-white border border-slate-200 shadow-sm space-y-3"
                     >
-                      <h4 className="text-xs font-black uppercase text-slate-600 tracking-wider flex items-center gap-2">
+                      <h4 className="text-xs font-black text-slate-600 flex items-center gap-2">
                         <Sparkles className="w-4 h-4 text-amber-400" />
-                        <span>Wpisz Wniosek Po Treningu (Ocena & Założenia do poprawy)</span>
+                        <span>Wpisz wniosek po treningu (Ocena i założenia do poprawy)</span>
                       </h4>
 
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                         <div>
-                          <label className="block text-[10px] font-bold text-slate-500 mb-1">
+                          <label className="block text-[11px] font-bold text-slate-500 mb-1">
                             Typ wniosku:
                           </label>
                           <select
@@ -1900,16 +1890,16 @@ export function TrainingPlannerContent({
                             onChange={e => setConclType(e.target.value as any)}
                             className="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-xs font-bold text-slate-900 focus:outline-none focus:border-amber-400"
                           >
-                            <option value="PLUS">🟢 Co wyszło bardzo dobrze (Plus)</option>
-                            <option value="MINUS">🔴 Element do poprawy (Minus)</option>
-                            <option value="UWAGA">💡 Ogólna uwaga taktyczna</option>
-                            <option value="INDYWIDUALNA">👤 Uwaga indywidualna dla gracza</option>
+                            <option value="PLUS">Co wyszło bardzo dobrze (Plus)</option>
+                            <option value="MINUS">Element do poprawy (Minus)</option>
+                            <option value="UWAGA">Ogólna uwaga taktyczna</option>
+                            <option value="INDYWIDUALNA">Uwaga indywidualna dla gracza</option>
                           </select>
                         </div>
 
                         {conclType === 'INDYWIDUALNA' && (
                           <div className="sm:col-span-2">
-                            <label className="block text-[10px] font-bold text-slate-500 mb-1">
+                            <label className="block text-[11px] font-bold text-slate-500 mb-1">
                               Wybierz zawodnika:
                             </label>
                             <select
@@ -1967,8 +1957,8 @@ export function TrainingPlannerContent({
                             'bg-slate-50 border-slate-200 text-slate-700'
                           }`}
                         >
-                          <div className="flex items-center justify-between text-[10px] font-mono">
-                            <span className="font-bold uppercase tracking-wider">
+                          <div className="flex items-center justify-between text-[11px] font-mono">
+                            <span className="font-bold">
                               {concl.type === 'PLUS' ? '🟢 Plus treningu' :
                                concl.type === 'MINUS' ? '🔴 Do poprawy' :
                                concl.type === 'INDYWIDUALNA' ? `👤 Uwaga dla: ${concl.targetPlayerName || 'Gracza'}` :
@@ -1983,7 +1973,7 @@ export function TrainingPlannerContent({
                             {concl.content}
                           </p>
 
-                          <div className="text-[10px] text-slate-500 pt-1 border-t border-slate-100">
+                          <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-100">
                             Wpis: {concl.authorName} ({concl.authorRole})
                           </div>
                         </div>
@@ -1999,7 +1989,7 @@ export function TrainingPlannerContent({
                     onSubmit={handleAddComment}
                     className="p-4 rounded-2xl bg-white border border-slate-200 space-y-2"
                   >
-                    <label className="block text-xs font-black uppercase text-slate-600">
+                    <label className="block text-xs font-black text-slate-600">
                       Zadaj pytanie lub skomentuj trening:
                     </label>
                     <textarea
@@ -2029,7 +2019,7 @@ export function TrainingPlannerContent({
                     <div className="space-y-2">
                       {activePlan.comments.map(c => (
                         <div key={c.id} className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                          <div className="flex items-center justify-between text-[10px] text-slate-500">
+                          <div className="flex items-center justify-between text-[11px] text-slate-500">
                             <span className="font-bold text-slate-900">
                               {c.authorName} ({c.authorRole})
                             </span>
@@ -2051,7 +2041,7 @@ export function TrainingPlannerContent({
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-xl shadow-sm relative space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                 <Volleyball className="w-5 h-5 text-sky-400" />
                 <span>Zaplanuj nowy trening</span>
               </h3>
@@ -2065,7 +2055,7 @@ export function TrainingPlannerContent({
 
             <form onSubmit={handleCreatePlan} className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
                   Tytuł treningu *
                 </label>
                 <input
@@ -2080,7 +2070,7 @@ export function TrainingPlannerContent({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                  <label className="block text-[11px] font-black text-slate-600 mb-1">
                     Data *
                   </label>
                   <input
@@ -2093,7 +2083,7 @@ export function TrainingPlannerContent({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                  <label className="block text-[11px] font-black text-slate-600 mb-1">
                     Godziny (czas)
                   </label>
                   <input
@@ -2108,7 +2098,7 @@ export function TrainingPlannerContent({
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                  <label className="block text-[11px] font-black text-slate-600 mb-1">
                     Miejsce (hala)
                   </label>
                   <input
@@ -2120,7 +2110,7 @@ export function TrainingPlannerContent({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                  <label className="block text-[11px] font-black text-slate-600 mb-1">
                     Intensywność
                   </label>
                   <select
@@ -2128,16 +2118,16 @@ export function TrainingPlannerContent({
                     onChange={e => setNewPlanIntensity(e.target.value as any)}
                     className="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold focus:outline-none focus:border-sky-400"
                   >
-                    <option value="NISKA">🟢 Niska (regeneracja)</option>
-                    <option value="SREDNIA">🟡 Średnia (technika)</option>
-                    <option value="WYSOKA">🔴 Wysoka (tempo/skoczność)</option>
-                    <option value="MECZOWA">⚡ Meczowa (sparing/szóstki)</option>
+                    <option value="NISKA">Niska (regeneracja)</option>
+                    <option value="SREDNIA">Średnia (technika)</option>
+                    <option value="WYSOKA">Wysoka (tempo/skoczność)</option>
+                    <option value="MECZOWA">Meczowa (sparing/szóstki)</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
                   Główny cel treningu *
                 </label>
                 <textarea
@@ -2151,7 +2141,7 @@ export function TrainingPlannerContent({
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
                   Powiąż z wydarzeniem w terminarzu (opcjonalnie)
                 </label>
                 <select
@@ -2193,9 +2183,9 @@ export function TrainingPlannerContent({
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-white border border-slate-200 rounded-3xl p-6 w-full max-w-lg shadow-xl relative space-y-4 animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                 <FileText className="w-5 h-5 text-rose-500" />
-                <span>Dodaj Materiał / Załącznik</span>
+                <span>Dodaj materiał / załącznik</span>
               </h3>
               <button
                 onClick={() => setShowAddMaterialModal(false)}
@@ -2207,7 +2197,7 @@ export function TrainingPlannerContent({
 
             <form onSubmit={handleSaveMaterial} className="space-y-3 text-xs">
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
                   Tytuł materiału *
                 </label>
                 <input
@@ -2221,7 +2211,7 @@ export function TrainingPlannerContent({
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
                   Typ załącznika
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -2247,14 +2237,14 @@ export function TrainingPlannerContent({
                     }`}
                   >
                     <ImageIcon className="w-3.5 h-3.5" />
-                    <span>Grafika / Obraz</span>
+                    <span>Grafika / obraz</span>
                   </button>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
-                  Wgraj plik (PDF lub Obraz) *
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
+                  Wgraj plik (PDF lub obraz) *
                 </label>
                 <input
                   type="file"
@@ -2264,13 +2254,13 @@ export function TrainingPlannerContent({
                 />
                 {matFileName && (
                   <p className="text-[11px] text-emerald-600 font-bold mt-1">
-                    ✓ Wybrano: {matFileName} ({matFileSize})
+                    Wybrano: {matFileName} ({matFileSize})
                   </p>
                 )}
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
                   Lub podaj bezpośredni link URL (opcjonalnie)
                 </label>
                 <input
@@ -2283,7 +2273,7 @@ export function TrainingPlannerContent({
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
                   Krótki opis / instrukcja dla zawodników
                 </label>
                 <textarea
@@ -2320,7 +2310,7 @@ export function TrainingPlannerContent({
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
           <div className="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 w-full max-w-3xl shadow-sm space-y-4 my-auto animate-in fade-in zoom-in-95">
             <div className="flex items-center justify-between border-b border-slate-200 pb-3">
-              <h3 className="text-base font-black uppercase text-slate-900 flex items-center gap-2">
+              <h3 className="text-base font-black text-slate-900 flex items-center gap-2">
                 <Edit3 className="w-5 h-5 text-sky-400" />
                 <span>{editingExercise ? 'Edytuj Ćwiczenie' : 'Nowe Ćwiczenie w Treningu'}</span>
               </h3>
@@ -2335,7 +2325,7 @@ export function TrainingPlannerContent({
             <form onSubmit={handleSaveExercise} className="space-y-4 text-xs">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="sm:col-span-2">
-                  <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                  <label className="block text-[11px] font-black text-slate-600 mb-1">
                     Nazwa ćwiczenia *
                   </label>
                   <input
@@ -2349,7 +2339,7 @@ export function TrainingPlannerContent({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                  <label className="block text-[11px] font-black text-slate-600 mb-1">
                     Kategoria
                   </label>
                   <select
@@ -2358,17 +2348,17 @@ export function TrainingPlannerContent({
                     className="w-full bg-slate-100 border border-slate-300 rounded-xl px-3 py-2 text-slate-900 font-bold focus:outline-none focus:border-sky-400"
                   >
                     <option value="ROZGRZEWKA">Rozgrzewka</option>
-                    <option value="TECHNIKA">Technika / Ćw. izolowane</option>
-                    <option value="TAKTYKA">Taktyka / Szóstki</option>
-                    <option value="MOTORYKA">Motoryka & Skoczność</option>
-                    <option value="GRA">Gra zadaniowa / Meczowa</option>
+                    <option value="TECHNIKA">Technika / ćw. izolowane</option>
+                    <option value="TAKTYKA">Taktyka / szóstki</option>
+                    <option value="MOTORYKA">Motoryka i skoczność</option>
+                    <option value="GRA">Gra zadaniowa / meczowa</option>
                     <option value="INNE">Inne</option>
                   </select>
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                <label className="block text-[11px] font-black text-slate-600 mb-1">
                   Opis przebiegu ćwiczenia *
                 </label>
                 <textarea
@@ -2383,7 +2373,7 @@ export function TrainingPlannerContent({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                  <label className="block text-[11px] font-black text-slate-600 mb-1">
                     Wskazówki dla trenera (każda linia to osobny punkt)
                   </label>
                   <textarea
@@ -2397,7 +2387,7 @@ export function TrainingPlannerContent({
 
                 <div className="space-y-2">
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                    <label className="block text-[11px] font-black text-slate-600 mb-1">
                       Link do wideo (YouTube / MP4)
                     </label>
                     <input
@@ -2409,7 +2399,7 @@ export function TrainingPlannerContent({
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-black uppercase text-slate-600 mb-1">
+                    <label className="block text-[11px] font-black text-slate-600 mb-1">
                       Link do grafiki / schematu (URL)
                     </label>
                     <input
@@ -2431,9 +2421,9 @@ export function TrainingPlannerContent({
                     </div>
                     <div>
                       <span className="font-bold text-slate-900 text-xs block">
-                        Tablica Siatkarska dla tego Ćwiczenia (Rysowanie pisakiem)
+                        Tablica siatkarska dla tego ćwiczenia (Rysowanie pisakiem)
                       </span>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-[11px] text-slate-500">
                         Wybierz całe boisko (18×9m) lub połówkę (9×9m) i rozrysuj schemat
                       </span>
                     </div>
@@ -2478,7 +2468,7 @@ export function TrainingPlannerContent({
                       </div>
 
                       <div className="flex items-center gap-1.5">
-                        <span className="text-[10px] font-black uppercase text-slate-400">Kolor:</span>
+                        <span className="text-[11px] font-black text-slate-400">Kolor:</span>
                         {['#00e5ff', '#facc15', '#f8fafc', '#ef4444', '#10b981'].map(c => (
                           <button
                             key={c}
@@ -2530,7 +2520,7 @@ export function TrainingPlannerContent({
                         className="cursor-crosshair max-w-full touch-none"
                       />
                     </div>
-                    <p className="text-[10px] text-slate-500 text-center">
+                    <p className="text-[11px] text-slate-500 text-center">
                       Rysuj trajektorię piłki, obieg graczy i strefy. Rysunek zostanie automatycznie zapisany do tego ćwiczenia.
                     </p>
                   </div>
