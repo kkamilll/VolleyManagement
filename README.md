@@ -1,98 +1,76 @@
 # VolleyManagement
 
 [![CI](https://github.com/kkamilll/VolleyManagement/actions/workflows/ci.yml/badge.svg)](https://github.com/kkamilll/VolleyManagement/actions/workflows/ci.yml)
-![Next.js](https://img.shields.io/badge/Next.js-14-black?logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)
-![Tests](https://img.shields.io/badge/tests-Vitest%20%2B%20Playwright-6e9f18)
 
-Web application for running a volleyball team: schedule and attendance, matches, tactics, trainings and club fees. One installation can host many clubs, each in its own isolated workspace. The interface is in Polish and works on desktop and mobile.
+Web application for running a volleyball team: schedule and attendance, matches, tactics, trainings and club fees. One installation can host many separate clubs. The interface is in Polish.
 
 ## Features
 
-- **Dashboard** — a to-do list for each player, the next event, and a step-by-step setup guide for new users
-- **Schedule** — trainings, matches and tournaments with attendance declarations
-- **Competitions** — league table, results and player statistics, including VolleyStation report import
-- **Tactics and trainings** — interactive court board, match plans, training plans with drills and materials
-- **Fees** — payment status, team treasury and Excel export (payments are recorded, not processed)
-- **Club administration** — roster, permissions, season archive with printable reports, JSON backups
-- **Help page** (`/pomoc`) — what to do first, where to find things, glossary
+- **Dashboard:** to-do list for each player, next event, setup guide for new users
+- **Schedule:** trainings, matches and tournaments with attendance
+- **Competitions:** league table, results, player statistics, VolleyStation report import
+- **Tactics and trainings:** interactive court board, match and training plans, drills
+- **Fees:** payment status, team treasury, Excel export (payments are recorded, not processed)
+- **Administration:** roster, permissions, season archive with reports, JSON backups, help page (`/pomoc`)
 
 | Role | Access |
-|---|---|
-| **Player** | Declares attendance, views tactics, statistics and own fees |
-| **Coach** | Also manages the schedule, trainings, tactics, announcements and roster |
-| **Manager** / **Captain** | Full access to the club |
-| **SuperAdmin** | Manages all clubs (`/superadmin`) |
-
-Permissions can also be granted to individual members.
+| --- | --- |
+| Player | Attendance, tactics, statistics, own fees |
+| Coach | Also schedule, trainings, tactics, announcements and roster |
+| Manager, Captain | Full access to the club |
+| SuperAdmin | All clubs (`/superadmin`) |
 
 ## Getting started
 
-Requires Node.js 18.18+.
+Requires Node.js 18.18 or newer.
 
 ```bash
 npm install
-npm run dev
+npm run dev    # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000). Without a database configured, the app creates demo data in `data/`.
+| Command | Description |
+| --- | --- |
+| `npm test`, `npm run test:coverage` | Unit and integration tests |
+| `npm run test:e2e` | Browser tests; first run `npx playwright install chromium` |
+| `npm run typecheck`, `npm run lint` | Type and code checks |
 
 | Demo account | Password |
-|---|---|
+| --- | --- |
 | `kierownik@volley.pl` (manager) | `haslo123` |
 | `trener@volley.pl` (coach) | `haslo123` |
 | `zawodnik@volley.pl` (player) | `haslo123` |
+| `admin` (SuperAdmin, development only) | `admin123` |
 
-New players join the demo club with the code `DEMO-CLUB-CODE`. In development, the SuperAdmin signs in as `admin` / `admin123`.
+New players join the demo club with the code `DEMO-CLUB-CODE`.
 
 ## Configuration
 
-Set these in `.env.local` or in the hosting provider's settings:
+Set these in `.env.local` or in the hosting provider's settings (see [`.env.example`](.env.example)).
 
 | Variable | Description |
-|---|---|
+| --- | --- |
 | `JWT_SECRET` | Session signing key; **required in production** |
 | `MONGODB_URI`, `MONGODB_DB_NAME` | MongoDB Atlas connection; leave empty to use local JSON files |
-| `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` | SuperAdmin credentials; without a password this login is disabled in production |
+| `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` | SuperAdmin account; without a password it is disabled in production |
 | `VOLLEY_DATA_DIR` | Directory for local JSON files (default `./data`) |
+
+## Security
+
+Sessions in HttpOnly cookies, bcrypt password hashes, rate-limited login and registration, CSRF origin checks, sessions revoked after a password change. Each club has its own document or file, chosen from the signed session and never from client input.
 
 ## Architecture
 
-**Stack:** Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, MongoDB Atlas, Vitest, Playwright.
+Next.js 14, React 18, TypeScript, Tailwind CSS, MongoDB Atlas, Vitest, Playwright.
 
-```text
-Browser ──► middleware.ts ──► API routes (src/app/api) ──► lib/db.ts ──► MongoDB Atlas
-            session, CSRF,      validation and                per-club     └─ fallback: data/*.json
-            body size           permissions                   cache
+```
+src/app/          pages and API routes
+src/components/   shared interface
+src/context/      signed-in user and active club
+src/lib/          domain logic, database, permissions
+tests/            unit, integration and browser tests
 ```
 
-```text
-src/
-  app/          pages and API routes
-  components/   shared UI
-  context/      signed-in user and active club
-  lib/          domain logic, database, permissions, parsers
-tests/
-  unit/         pure logic
-  integration/  API routes on a temporary database
-  e2e/          browser scenarios, desktop and mobile
-```
+## Author
 
-- **Club isolation:** each club has its own document or file, chosen from the signed session and never from client input.
-- **One permission model:** `lib/permissions.ts` drives both the UI and the API.
-- **Security:** httpOnly JWT cookies, bcrypt password hashes, rate-limited login and registration, CSRF origin checks, and sessions revoked after a password change or club suspension.
-
-## Testing
-
-```bash
-npm run typecheck && npm run lint
-npm test                 # unit and integration
-npm run test:coverage
-npm run test:e2e         # first run: npx playwright install chromium
-```
-
-Tests use separate data directories and never touch `data/`. GitHub Actions runs all checks on every push and pull request.
-
----
-
-All rights reserved.
+[Kamil](https://github.com/kkamilll). All rights reserved.
