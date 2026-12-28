@@ -55,6 +55,12 @@ Set these in `.env.local` or in the hosting provider's settings (see [`.env.exam
 | `SUPERADMIN_EMAIL`, `SUPERADMIN_PASSWORD` | SuperAdmin account; without a password it is disabled in production |
 | `VOLLEY_DATA_DIR` | Directory for local JSON files (default `./data`) |
 
+## Hosting
+
+Needs a Node.js server; with MongoDB Atlas no permanent disk is required. Build with `npm ci && npm run build`, start with `npm start`. A new database contains demo accounts with public passwords, so secure them before sharing the address.
+
+Step by step (Render, own server, moving data): [docs/hosting.md](docs/hosting.md). Open tasks: [TODO.md](TODO.md).
+
 ## Security
 
 Sessions in HttpOnly cookies, bcrypt password hashes, rate-limited login and registration, CSRF origin checks, sessions revoked after a password change. Each club has its own document or file, chosen from the signed session and never from client input.
