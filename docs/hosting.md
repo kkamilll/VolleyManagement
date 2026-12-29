@@ -2,11 +2,15 @@
 
 The app needs a running Node.js server, so GitHub Pages cannot host it. Use Node.js 22 (the MongoDB driver requires 20.19 or newer).
 
+## Comparison
+
 | | On your computer | Render + MongoDB Atlas | Own server (VPS) |
 | --- | --- | --- | --- |
 | Database | JSON files in `data/` | MongoDB Atlas | MongoDB Atlas or JSON files |
 | Enabled by | empty `MONGODB_URI` | `MONGODB_URI` set | either |
 | HTTPS | not needed | provided | Caddy or Nginx |
+
+Switching to MongoDB needs no code changes, only `MONGODB_URI`. JSON files are enough for one copy of the app on one server.
 
 Without a permanent disk, JSON files disappear after a restart. On such hosting always set `MONGODB_URI`.
 

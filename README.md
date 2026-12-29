@@ -57,7 +57,13 @@ Set these in `.env.local` or in the hosting provider's settings (see [`.env.exam
 
 ## Hosting
 
-Needs a Node.js server; with MongoDB Atlas no permanent disk is required. Build with `npm ci && npm run build`, start with `npm start`. A new database contains demo accounts with public passwords, so secure them before sharing the address.
+| | Where | Database | What it takes |
+| --- | --- | --- | --- |
+| **Now** | Your computer | JSON files | `npm run dev` |
+| **Can be** | Render | MongoDB Atlas | connect the repository and set `MONGODB_URI` |
+| **Can be** | Own server (VPS) | MongoDB Atlas or JSON files | Node.js, a domain and HTTPS (Caddy or Nginx) |
+
+Build with `npm ci && npm run build`, start with `npm start`. A new database contains demo accounts with public passwords, so secure them before sharing the address.
 
 Step by step (Render, own server, moving data): [docs/hosting.md](docs/hosting.md). Open tasks: [TODO.md](TODO.md).
 
