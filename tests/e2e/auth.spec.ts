@@ -27,7 +27,7 @@ test('manager logs in and sees the roster; without a session pages redirect', as
   await expect(page.getByText('Jan Kowalski').filter({ visible: true }).first()).toBeVisible();
   await expect(page.getByText('Piotr Zieliński').filter({ visible: true }).first()).toBeVisible();
 
-  // Sesja jest w ciasteczku httpOnly — po jego usunięciu wracamy do portalu
+  // Sesja jest w ciasteczku httpOnly - po jego usunięciu wracamy do portalu
   await page.context().clearCookies();
   await page.goto('/team');
   await expect(page).toHaveURL(/\/portal$/);

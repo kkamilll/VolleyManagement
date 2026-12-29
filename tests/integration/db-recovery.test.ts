@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearClubCache, readDatabaseAsync, writeDatabaseAsync } from '@/lib/db';
 import { getClubDbFilePath } from '@/lib/clubs';
 
-// Osobny, fikcyjny klub na każdy test — nic nie jest kasowane ani nadpisywane w cudzej bazie.
+// Osobny, fikcyjny klub na każdy test - nic nie jest kasowane ani nadpisywane w cudzej bazie.
 let counter = 0;
 let clubId = '';
 

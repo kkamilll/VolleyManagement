@@ -17,7 +17,7 @@ import type { User } from './types';
 
 /**
  * Jedno źródło nazw i opisów działów aplikacji. Korzystają z niego górne menu,
- * dolna nawigacja, nagłówki stron i strona pomocy — dzięki temu ten sam dział
+ * dolna nawigacja, nagłówki stron i strona pomocy - dzięki temu ten sam dział
  * wszędzie nazywa się tak samo i jest tak samo opisany.
  */
 export type SectionId =

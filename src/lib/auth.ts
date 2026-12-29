@@ -53,7 +53,7 @@ export function authenticateSuperAdmin(identifier: string, password: string): bo
 
 /**
  * SuperAdmina rozpoznajemy wyłącznie po stałym identyfikatorze konta. Adres
- * e-mail ani flaga z bazy klubu nie wystarczą — oba może ustawić użytkownik.
+ * e-mail ani flaga z bazy klubu nie wystarczą - oba może ustawić użytkownik.
  */
 export function isPlatformSuperAdmin(user: { id?: string } | null | undefined): boolean {
   return user?.id === SUPERADMIN_ID;

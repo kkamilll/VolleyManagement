@@ -2152,7 +2152,7 @@ export function TrainingPlannerContent({
                   <option value="">Niezależny plan treningowy</option>
                   {events.map(ev => (
                     <option key={ev.id} value={ev.id}>
-                      {new Date(ev.date).toLocaleDateString('pl-PL')} — {ev.title}
+                      {new Date(ev.date).toLocaleDateString('pl-PL')} - {ev.title}
                     </option>
                   ))}
                 </select>

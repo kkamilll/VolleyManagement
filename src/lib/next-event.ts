@@ -12,7 +12,7 @@ export interface LeagueFixture {
 }
 
 export interface NextUp {
-  /** Wydarzenie z terminarza — tylko do niego można zgłosić obecność */
+  /** Wydarzenie z terminarza - tylko do niego można zgłosić obecność */
   event?: EventItem;
   /** Mecz z terminarza ligi: ten sam co `event` albo samodzielny, gdy nie dodano go do terminarza */
   fixture?: LeagueFixture;
@@ -33,7 +33,7 @@ export function getUpcomingEvents(events: EventItem[], now = Date.now()): EventI
 
 /**
  * Najbliższe wydarzenie drużyny. Mecz z terminarza ligi łączymy z wydarzeniem tylko
- * wtedy, gdy to ten sam mecz — inaczej przyciski obecności dotyczyłyby czegoś innego,
+ * wtedy, gdy to ten sam mecz - inaczej przyciski obecności dotyczyłyby czegoś innego,
  * niż widać na karcie.
  */
 export function getNextUp(

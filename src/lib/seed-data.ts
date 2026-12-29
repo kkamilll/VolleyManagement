@@ -681,7 +681,7 @@ export function getInitialData(): AppDatabase {
         { id: 'pos_t6', name: 'Libero (L)', roleCode: 'L', zone: 5, x: 24, y: 70, task: 'Asekuracja' }
       ],
       directives: [
-        'W turnieju gramy krótsze sety – zero błędów własnych na zagrywce w końcówce.',
+        'W turnieju gramy krótsze sety - zero błędów własnych na zagrywce w końcówce.',
         'Wysokie tempo rozegrania na skrzydła, by zmęczyć blok rywali w kolejnych meczach dnia.'
       ],
       createdById: 'usr_trener',
@@ -705,7 +705,7 @@ export function getInitialData(): AppDatabase {
         { id: 'pos_s6', name: 'Przyjmujący 1 (P1)', roleCode: 'P1', zone: 4, x: 18, y: 16, task: 'Blok lewy' }
       ],
       directives: [
-        'W sparingu nie ryzykujemy kontuzji – blok bez wciskania rąk pod taśmę.',
+        'W sparingu nie ryzykujemy kontuzji - blok bez wciskania rąk pod taśmę.',
         'Sprawdzamy komunikację i wywołanie piłki między Libero a Przyjmującym.'
       ],
       createdById: 'usr_trener',

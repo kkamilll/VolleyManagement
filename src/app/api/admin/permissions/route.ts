@@ -73,7 +73,7 @@ export async function PUT(request: Request) {
       if (targetUser.id === currentUser.id && role !== targetUser.role && currentUser.role === 'KIEROWNIK') {
         const otherManagers = db.users.filter(u => u.id !== currentUser.id && u.role === 'KIEROWNIK').length;
         if (otherManagers === 0) {
-          return NextResponse.json({ error: 'Nie możesz odebrać sobie roli Kierownika — w klubie nie byłoby żadnego kierownika.' }, { status: 400 });
+          return NextResponse.json({ error: 'Nie możesz odebrać sobie roli Kierownika - w klubie nie byłoby żadnego kierownika.' }, { status: 400 });
         }
       }
     }
@@ -100,7 +100,7 @@ export async function PUT(request: Request) {
       };
     }
 
-    // Rola dopiero po wszystkich walidacjach — obiekt pochodzi ze współdzielonego bufora bazy
+    // Rola dopiero po wszystkich walidacjach - obiekt pochodzi ze współdzielonego bufora bazy
     if (['KIEROWNIK', 'TRENER', 'ZAWODNIK'].includes(role)) {
       targetUser.role = role as Role;
     }

@@ -229,7 +229,7 @@ export function parseVolleyStation(raw: string): VolleyStationTeamStats[] {
     }
 
     // Check for player row: line is a player shirt number (number between 1 and 99).
-    // Only inside a team table — otherwise metadata such as the spectator count
+    // Only inside a team table - otherwise metadata such as the spectator count
     // would be mistaken for a shirt number and swallow the next team header.
     if (currentTeam && /^\d{1,2}$/.test(line)) {
       const playerNumber = parseInt(line, 10);

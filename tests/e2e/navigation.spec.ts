@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.beforeEach(async ({ page }) => {
-  // Logowanie przez API — szybciej niż przez formularz; ciasteczko trafia do kontekstu przeglądarki
+  // Logowanie przez API - szybciej niż przez formularz; ciasteczko trafia do kontekstu przeglądarki
   const res = await page.request.post('/api/auth/login', {
     data: { email: 'zawodnik@volley.pl', password: 'haslo123' },
   });

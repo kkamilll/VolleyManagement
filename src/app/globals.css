@@ -248,7 +248,7 @@ button:disabled,
   cursor: not-allowed;
 }
 
-/* iOS powiększa stronę przy fokusie na polu z czcionką < 16 px — na telefonach wymuszamy 16 px */
+/* iOS powiększa stronę przy fokusie na polu z czcionką < 16 px - na telefonach wymuszamy 16 px */
 @media (max-width: 640px) {
   input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]),
   select,

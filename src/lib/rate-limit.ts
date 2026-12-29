@@ -3,7 +3,7 @@
  * logowania i rejestracji przed atakami brute-force.
  *
  * Uwaga: w środowisku serverless (Vercel) każda instancja funkcji ma własną
- * pamięć, więc limit działa "per instancja" — to wciąż znacząco utrudnia
+ * pamięć, więc limit działa "per instancja" - to wciąż znacząco utrudnia
  * zgadywanie haseł, a nie wymaga zewnętrznej infrastruktury.
  */
 

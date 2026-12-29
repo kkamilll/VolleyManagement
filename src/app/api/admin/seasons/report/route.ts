@@ -229,10 +229,10 @@ function computeSeasonMetrics(params: {
       : 0;
 
   const specialistAwards = {
-    bestAttacker: bestAttacker ? `${bestAttacker.name} (${bestAttacker.totalAttack} pkt)` : '—',
-    bestBlocker: bestBlocker ? `${bestBlocker.name} (${bestBlocker.totalBlock} blk)` : '—',
-    bestServer: bestServer ? `${bestServer.name} (${bestServer.totalServe} asów)` : '—',
-    bestAttendance: bestAttendance ? `${bestAttendance.name} (${bestAttendance.attendancePercent}%)` : '—',
+    bestAttacker: bestAttacker ? `${bestAttacker.name} (${bestAttacker.totalAttack} pkt)` : '-',
+    bestBlocker: bestBlocker ? `${bestBlocker.name} (${bestBlocker.totalBlock} blk)` : '-',
+    bestServer: bestServer ? `${bestServer.name} (${bestServer.totalServe} asów)` : '-',
+    bestAttendance: bestAttendance ? `${bestAttendance.name} (${bestAttendance.attendancePercent}%)` : '-',
   };
   const teamAverageAttendance =
     playerStats.length > 0
@@ -257,7 +257,7 @@ function computeSeasonMetrics(params: {
   const totalFeesPending = payments
     .filter((p) => p.status === 'OCZEKUJE' || p.status === 'ZALEGLE')
     .reduce((acc: number, p: any) => acc + (Number(p.amount) || 0), 0);
-  // Księga zawiera zarówno wydatki, jak i przychody (brak typu = wydatek) — tak samo liczy /api/fees
+  // Księga zawiera zarówno wydatki, jak i przychody (brak typu = wydatek) - tak samo liczy /api/fees
   const sumTreasury = (income: boolean) =>
     treasury
       .filter((t) => (t.type === 'INCOME') === income)
@@ -349,7 +349,7 @@ function computeSeasonMetrics(params: {
       captain: { name: captainUser?.name || 'Brak', role: 'Kapitan zespołu', number: captainUser?.number || null },
     },
     summary: {
-      leagueStanding: standing ? `${standing.position}. Miejsce` : '—',
+      leagueStanding: standing ? `${standing.position}. Miejsce` : '-',
       points: standing?.points ?? 0,
       matchesPlayed,
       matchesWon,

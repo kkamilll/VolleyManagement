@@ -31,12 +31,12 @@ import type {
 } from '@/lib/types';
 
 /**
- * "Twoja lista na najbliższe dni" — jedno miejsce, w którym zawodnik widzi,
+ * "Twoja lista na najbliższe dni" - jedno miejsce, w którym zawodnik widzi,
  * co musi przeczytać i zrobić przed każdym wydarzeniem, żeby nic mu nie umknęło.
  *
  * Zadania wynikające z danych (obecność, składka, komunikat) odhaczają się same.
  * Zadania "do przeczytania" (taktyka, plan treningu, analiza rywala) zawodnik odhacza
- * sam lub automatycznie przy otwarciu — stan trzymany jest lokalnie w przeglądarce.
+ * sam lub automatycznie przy otwarciu - stan trzymany jest lokalnie w przeglądarce.
  */
 
 const HORIZON_DAYS = 14;
@@ -64,7 +64,7 @@ interface Task {
   href?: string;
   external?: boolean;
   done: boolean;
-  /** Zadanie odhaczane ręcznie (czytanie) — można je zaznaczyć/odznaczyć */
+  /** Zadanie odhaczane ręcznie (czytanie) - można je zaznaczyć/odznaczyć */
   manual: boolean;
   urgent?: boolean;
   eventId?: string;
@@ -160,7 +160,7 @@ export default function PlayerChecklist({
       const raw = localStorage.getItem(storageKey(userId));
       if (raw) setManualDone(new Set(JSON.parse(raw)));
     } catch {
-      // brak dostępu do localStorage (tryb prywatny) — lista działa bez zapamiętywania
+      // brak dostępu do localStorage (tryb prywatny) - lista działa bez zapamiętywania
     }
   }, [userId]);
 
@@ -314,7 +314,7 @@ export default function PlayerChecklist({
         return {
           id: `fee:${p.id}`,
           kind: 'fee' as const,
-          label: `Zapłać ${p.amount} zł — ${fee?.title || 'składka klubowa'}`,
+          label: `Zapłać ${p.amount} zł - ${fee?.title || 'składka klubowa'}`,
           detail: due
             ? `${overdue ? 'Termin minął' : 'Termin'}: ${due.toLocaleDateString('pl-PL', { day: 'numeric', month: 'long' })} (${relativeDayLabel(due).toLowerCase()})`
             : undefined,

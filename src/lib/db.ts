@@ -85,7 +85,7 @@ function restoreFromBackups(dbFile: string, candidates: string[]): AppDatabase |
       try {
         fs.copyFileSync(candidate, dbFile);
       } catch {
-        // System plików tylko do odczytu — dane i tak są w pamięci
+        // System plików tylko do odczytu - dane i tak są w pamięci
       }
       return restored;
     } catch (err) {
@@ -270,7 +270,7 @@ export async function archiveSeason(seasonName: string, archivedBy: { id: string
       totalFeesCollected,
       totalPlayers,
       averageAttendance: avgAttendance,
-      leagueStanding: ownStanding ? `${ownStanding.position}. miejsce${club?.leagueName ? ` – ${club.leagueName}` : ''}` : undefined,
+      leagueStanding: ownStanding ? `${ownStanding.position}. miejsce${club?.leagueName ? ` - ${club.leagueName}` : ''}` : undefined,
       totalPointsScored,
       mvpLeader: mvpUser ? `${mvpUser.name} (${mvpUser.stats?.mvpCount || 0} MVP)` : undefined,
       topScorer: topScorerUser ? `${topScorerUser.name} (${topScorerUser.stats?.totalPoints || 0} pkt)` : undefined

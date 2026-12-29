@@ -8,7 +8,7 @@ import type { User } from '@/lib/types';
 
 const MAX_ATTEMPTS = 10;
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
-// Porównywany, gdy konto nie istnieje — czas odpowiedzi nie zdradza, czy e-mail jest w bazie
+// Porównywany, gdy konto nie istnieje - czas odpowiedzi nie zdradza, czy e-mail jest w bazie
 const DUMMY_HASH = bcrypt.hashSync('dummy-password-for-timing', 10);
 
 export async function POST(request: Request) {

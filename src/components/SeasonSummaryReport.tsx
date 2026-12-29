@@ -283,8 +283,8 @@ function SeasonSummaryReportInner() {
 
             <div className="text-left sm:text-right text-xs text-slate-500 space-y-0.5 shrink-0">
               <div className="font-bold text-slate-800">Wygenerowano: {generatedDate}</div>
-              <div>Trener: <span className="font-semibold text-slate-800">{club.coach?.name || '—'}</span></div>
-              <div>Kapitan: <span className="font-semibold text-slate-800">{club.captain?.name || '—'}</span></div>
+              <div>Trener: <span className="font-semibold text-slate-800">{club.coach?.name || '-'}</span></div>
+              <div>Kapitan: <span className="font-semibold text-slate-800">{club.captain?.name || '-'}</span></div>
             </div>
           </div>
 
@@ -297,7 +297,7 @@ function SeasonSummaryReportInner() {
                     <span>Bilans meczów</span>
                   </div>
                   <div className="text-2xl font-black font-mono text-slate-950 mt-1">
-                    {summary.matchesWon}W – {summary.matchesLost}P
+                    {summary.matchesWon}W - {summary.matchesLost}P
                   </div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
                     {summary.matchesPlayed} meczów • {summary.winRate}% zwycięstw
@@ -467,8 +467,8 @@ function SeasonSummaryReportInner() {
                                 {m.score}
                               </span>
                             </td>
-                            <td className="py-2 px-3 font-mono text-[11px] text-slate-600">{m.sets || '—'}</td>
-                            <td className="py-2 px-3 text-slate-700 font-semibold">{m.mvp || '—'}</td>
+                            <td className="py-2 px-3 font-mono text-[11px] text-slate-600">{m.sets || '-'}</td>
+                            <td className="py-2 px-3 text-slate-700 font-semibold">{m.mvp || '-'}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -520,7 +520,7 @@ function SeasonSummaryReportInner() {
                               : ''
                           }
                         >
-                          <td className="py-2 px-3 font-mono font-bold text-slate-500">{p.number ?? '—'}</td>
+                          <td className="py-2 px-3 font-mono font-bold text-slate-500">{p.number ?? '-'}</td>
                           <td className="py-2 px-3 font-bold text-slate-900">{p.name}</td>
                           <td className="py-2 px-3 text-slate-600">{p.position}</td>
                           <td className="py-2 px-2 text-center font-mono font-black text-slate-950">{p.totalPoints}</td>
@@ -528,7 +528,7 @@ function SeasonSummaryReportInner() {
                           <td className="py-2 px-2 text-center font-mono text-slate-700">{p.totalBlock}</td>
                           <td className="py-2 px-2 text-center font-mono text-slate-700">{p.totalServe}</td>
                           <td className="py-2 px-2 text-center font-mono font-bold text-amber-700">
-                            {p.mvpCount > 0 ? `${p.mvpCount}×` : '—'}
+                            {p.mvpCount > 0 ? `${p.mvpCount}×` : '-'}
                           </td>
                           <td className="py-2 px-3 text-right font-mono font-bold text-slate-800">
                             {p.attendancePercent}% ({p.attendedEvents}/{p.totalEvents})
@@ -925,7 +925,7 @@ function SeasonSummaryReportInner() {
                 <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200">
                   <div className="text-[11px] font-black text-slate-500">Bilans meczów</div>
                   <div className="text-2xl font-black font-mono text-slate-950 mt-1">
-                    {coachSummary.matchesWon}W – {coachSummary.matchesLost}P
+                    {coachSummary.matchesWon}W - {coachSummary.matchesLost}P
                   </div>
                   <div className="text-[11px] text-slate-500 mt-0.5">
                     Sety {coachSummary.setsWon}:{coachSummary.setsLost} (ratio {coachSummary.setsRatio})

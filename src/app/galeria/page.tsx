@@ -578,7 +578,7 @@ function GaleriaContent() {
                       <optgroup label="Mecze z terminarza">
                         {matches.map(m => (
                           <option key={m.id} value={m.id}>
-                            {m.date.slice(0, 10)} — {m.matchType || 'Mecz'}: {getOwnTeamName()} vs {m.opponent}
+                            {m.date.slice(0, 10)} - {m.matchType || 'Mecz'}: {getOwnTeamName()} vs {m.opponent}
                           </option>
                         ))}
                       </optgroup>
@@ -587,7 +587,7 @@ function GaleriaContent() {
                       <optgroup label="Wydarzenia z kalendarza">
                         {events.map(ev => (
                           <option key={ev.id} value={ev.id}>
-                            {ev.date.slice(0, 10)} — [{ev.type}] {ev.title}
+                            {ev.date.slice(0, 10)} - [{ev.type}] {ev.title}
                           </option>
                         ))}
                       </optgroup>

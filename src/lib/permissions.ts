@@ -1,7 +1,7 @@
 import type { User, UserPermissions } from './types';
 
 /**
- * Wspólna logika uprawnień — używana zarówno przez API (src/lib/auth.ts),
+ * Wspólna logika uprawnień - używana zarówno przez API (src/lib/auth.ts),
  * jak i przez komponenty klienckie, dzięki czemu interfejs pokazuje
  * dokładnie te akcje, na które pozwoli serwer.
  *
@@ -42,13 +42,13 @@ export function hasPermission(user: PermissionSubject, perm: keyof UserPermissio
   return false;
 }
 
-/** Zarządzanie terminarzem/wydarzeniami — trener zawsze, reszta wg uprawnień (jak w /api/events). */
+/** Zarządzanie terminarzem/wydarzeniami - trener zawsze, reszta wg uprawnień (jak w /api/events). */
 export function canManageEvents(user: PermissionSubject): boolean {
   if (!user) return false;
   return user.role === 'TRENER' || hasPermission(user, 'canManageEvents');
 }
 
-/** Komplet uprawnień wynikający z samej roli — do pokazania i zapisania w panelu. */
+/** Komplet uprawnień wynikający z samej roli - do pokazania i zapisania w panelu. */
 export function getRolePermissions(role: User['role']): Required<UserPermissions> {
   const can = (perm: keyof UserPermissions) => hasPermission({ role }, perm);
   return {

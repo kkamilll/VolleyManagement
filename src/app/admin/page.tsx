@@ -580,7 +580,7 @@ function AdminCenterContent() {
             <div className="mb-6 p-3.5 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <FolderArchive className="w-4 h-4 text-amber-600 shrink-0" />
-                <span className="font-bold">Tryb archiwalny — edycja uprawnień zablokowana.</span>
+                <span className="font-bold">Tryb archiwalny - edycja uprawnień zablokowana.</span>
               </div>
               <button
                 onClick={exitArchiveMode}
@@ -857,7 +857,7 @@ function AdminCenterContent() {
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2 text-amber-900 text-xs font-bold">
                   <FolderArchive className="w-4 h-4 shrink-0 text-amber-600" />
-                  <span>Przeglądasz archiwum — wróć do bieżącego sezonu, aby zarchiwizować.</span>
+                  <span>Przeglądasz archiwum - wróć do bieżącego sezonu, aby zarchiwizować.</span>
                 </div>
                 <button
                   type="button"

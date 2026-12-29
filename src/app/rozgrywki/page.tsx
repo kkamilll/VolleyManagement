@@ -718,7 +718,7 @@ function RozgrywkiContent() {
     const typeLabel = event.type === 'SPARING' ? 'SPARING KONTROLNY' : event.type === 'TURNIEJ' ? 'TURNIEJ SIATKARSKI' : 'TRENING';
     const opponentStr = event.opponent ? `vs ${event.opponent}` : '';
 
-    let text = `🏐 *${ownTeamName.toUpperCase()} — ${typeLabel}* 🏐\n`;
+    let text = `🏐 *${ownTeamName.toUpperCase()} - ${typeLabel}* 🏐\n`;
     text += `⚔️ *Mecz:* ${ownTeamName} ${opponentStr}\n`;
     text += `📅 *Termin:* ${dateStr}, godz. ${timeStr}\n`;
     text += `📍 *Hala:* ${event.location}\n\n`;
@@ -2494,7 +2494,7 @@ function RozgrywkiContent() {
                             <Link
                               href={`/taktyka?eventId=${event.id}&type=SPARING`}
                               className="px-2 sm:px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-700 border border-slate-200 font-bold text-xs flex items-center gap-1 sm:gap-1.5 transition opacity-60 hover:opacity-100"
-                              title="Brak taktyki – kliknij, aby utworzyć założenia dla tego sparingu"
+                              title="Brak taktyki - kliknij, aby utworzyć założenia dla tego sparingu"
                             >
                               <Target className="w-3.5 h-3.5 text-slate-400" />
                               <span className="hidden xs:inline">Taktyka</span>
@@ -3386,7 +3386,7 @@ function RozgrywkiContent() {
                       </>
                     ) : (
                       <>
-                        Faza medalowa / ostateczna – walka systemem ligowym o końcowe pozycje oraz medale mistrzostw.
+                        Faza medalowa / ostateczna - walka systemem ligowym o końcowe pozycje oraz medale mistrzostw.
                       </>
                     )}
                   </span>
@@ -4275,7 +4275,7 @@ function RozgrywkiContent() {
                             <Link
                               href={`/taktyka?eventId=${event.id}&type=TURNIEJ`}
                               className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-400 hover:text-slate-600 border border-slate-200 font-bold text-xs flex items-center gap-1.5 transition opacity-60 hover:opacity-100"
-                              title="Brak taktyki – kliknij, aby utworzyć założenia dla tego turnieju"
+                              title="Brak taktyki - kliknij, aby utworzyć założenia dla tego turnieju"
                             >
                               <Target className="w-4 h-4 text-slate-400" />
                               <span>Taktyka</span>
@@ -4999,7 +4999,7 @@ function RozgrywkiContent() {
                         className="w-4 h-4 text-amber-600 rounded border-slate-300 focus:ring-amber-500"
                       />
                       <span className="text-xs font-bold text-slate-800">
-                        Sparing już rozegrany – wpisz wynik od razu (sety)
+                        Sparing już rozegrany - wpisz wynik od razu (sety)
                       </span>
                     </label>
                     {eventIncludeResult && (
@@ -5256,7 +5256,7 @@ function RozgrywkiContent() {
                         .filter(m => activeTab === 'sparingi' ? m.matchType === 'Sparing' : activeTab === 'turnieje' ? false : m.matchType !== 'Sparing')
                         .map(m => (
                           <option key={m.id} value={m.id}>
-                            {m.date} — {m.matchType}: {ownTeamName} vs {m.opponent} ({m.teamSetsWon}:{m.opponentSetsWon})
+                            {m.date} - {m.matchType}: {ownTeamName} vs {m.opponent} ({m.teamSetsWon}:{m.opponentSetsWon})
                           </option>
                         ))}
                     </optgroup>
@@ -5268,7 +5268,7 @@ function RozgrywkiContent() {
                         .filter(ev => activeTab === 'sparingi' ? ev.type === 'SPARING' : activeTab === 'turnieje' ? ev.type === 'TURNIEJ' : ev.type === 'MECZ')
                         .map(ev => (
                           <option key={ev.id} value={ev.id}>
-                            {new Date(ev.date).toLocaleDateString('pl-PL')} — [{ev.type}] {ev.title}
+                            {new Date(ev.date).toLocaleDateString('pl-PL')} - [{ev.type}] {ev.title}
                           </option>
                         ))}
                     </optgroup>

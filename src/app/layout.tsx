@@ -28,7 +28,7 @@ const outfit = Outfit({
 
 export const metadata: Metadata = {
   title: {
-    default: 'VolleyManagement — portal drużyn siatkarskich',
+    default: 'VolleyManagement - portal drużyn siatkarskich',
     template: '%s · VolleyManagement',
   },
   description: 'System zarządzania drużyną siatkarską: terminarz i obecności, mecze ligowe, statystyki VolleyStation, taktyka, treningi oraz składki.',

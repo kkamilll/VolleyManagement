@@ -4,6 +4,8 @@
 
 Web application for running a volleyball team: schedule and attendance, matches, tactics, trainings and club fees. One installation can host many separate clubs. The interface is in Polish.
 
+![Team roster](docs/screenshot.png)
+
 ## Features
 
 - **Dashboard:** to-do list for each player, next event, setup guide for new users

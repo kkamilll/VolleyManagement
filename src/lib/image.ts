@@ -4,7 +4,7 @@ export function fitWithin(width: number, height: number, max: number): { width: 
   return { width: Math.round(width * scale), height: Math.round(height * scale) };
 }
 
-/** Nazwa pliku bez rozszerzenia — domyślny tytuł zdjęcia. */
+/** Nazwa pliku bez rozszerzenia - domyślny tytuł zdjęcia. */
 export function fileTitle(name: string): string {
   return name.replace(/\.[^/.]+$/, '');
 }

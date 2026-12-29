@@ -17,7 +17,7 @@ process.env.JWT_SECRET = 'test-secret';
 process.env.SUPERADMIN_EMAIL = 'root@test.local';
 process.env.SUPERADMIN_PASSWORD = 'super-secret-pass';
 
-// Trasy API czytają sesję przez cookies() z next/headers — w testach
+// Trasy API czytają sesję przez cookies() z next/headers - w testach
 // podstawiamy prosty słoik ciasteczek sterowany przez helpers/api.ts.
 vi.mock('next/headers', () => ({
   cookies: () => ({

@@ -8,7 +8,7 @@ import { DEFAULT_LALS_PHASES, DEFAULT_LALS_SCHEDULE } from '@/lib/league-default
 
 /**
  * Fazy zapisane w bazie klubu. Klub bazowy startuje od kopii danych LALS,
- * pozostałe od pustej listy — nie mogą dostać cudzej tabeli.
+ * pozostałe od pustej listy - nie mogą dostać cudzej tabeli.
  */
 function ensureLeaguePhases(db: AppDatabase): LeaguePhase[] {
   if (!db.leaguePhases || db.leaguePhases.length === 0) {

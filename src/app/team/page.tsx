@@ -582,7 +582,7 @@ export default function TeamPage() {
                     <div className="text-center">
                       <div className="text-[11px] text-slate-500 font-bold">Obecność</div>
                       <div className="font-mono font-black text-emerald-700 text-base">
-                        {stats.attendanceRate ? `${stats.attendanceRate}%` : '—'}
+                        {stats.attendanceRate ? `${stats.attendanceRate}%` : '-'}
                       </div>
                     </div>
                   </div>
@@ -765,7 +765,7 @@ export default function TeamPage() {
                   <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-center">
                     <div className="text-[11px] font-bold text-slate-500">Frekwencja</div>
                     <div className="text-2xl font-black font-mono text-emerald-700 mt-1">
-                      {profileUser.stats?.attendanceRate ? `${profileUser.stats.attendanceRate}%` : '—'}
+                      {profileUser.stats?.attendanceRate ? `${profileUser.stats.attendanceRate}%` : '-'}
                     </div>
                     <span className="text-[11px] text-slate-400">treningi i mecze</span>
                   </div>

@@ -1620,7 +1620,7 @@ function TacticsContent() {
                   items: events.filter(e => e.type === 'TRENING').map(e => ({
                     key: `EVENT_${e.id}`,
                     badge: new Date(e.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }),
-                    title: `Trening — ${e.title}`
+                    title: `Trening - ${e.title}`
                   }))
                 },
                 {
@@ -1653,7 +1653,7 @@ function TacticsContent() {
                   items: events.filter(e => e.type === 'TURNIEJ').map(e => ({
                     key: `EVENT_${e.id}`,
                     badge: new Date(e.date).toLocaleDateString('pl-PL', { day: 'numeric', month: 'short' }),
-                    title: `Turniej — ${e.title}`
+                    title: `Turniej - ${e.title}`
                   }))
                 }
               ].filter(g => g.items.length > 0);
@@ -3358,7 +3358,7 @@ function TacticsContent() {
                     <option value="">(Brak - ogólny materiał)</option>
                     {events.map(ev => (
                       <option key={ev.id} value={ev.id}>
-                        [{ev.type}] {new Date(ev.date).toLocaleDateString('pl-PL')} — {ev.title}
+                        [{ev.type}] {new Date(ev.date).toLocaleDateString('pl-PL')} - {ev.title}
                       </option>
                     ))}
                   </select>
@@ -3881,7 +3881,7 @@ function TacticsContent() {
                       <option value="">Wybierz trening z listy...</option>
                       {events.filter(e => e.type === 'TRENING').map(e => (
                         <option key={e.id} value={e.id}>
-                          🏐 {new Date(e.date).toLocaleDateString('pl-PL')} — {e.title}
+                          🏐 {new Date(e.date).toLocaleDateString('pl-PL')} - {e.title}
                         </option>
                       ))}
                     </select>
@@ -3936,7 +3936,7 @@ function TacticsContent() {
                     <div className="text-[11px] text-slate-500 font-medium">
                       {tacticVisibleToPlayers
                         ? 'Cała drużyna od razu zobaczy ten schemat na swoich kontach.'
-                        : 'Roboczy szkic — widoczny tylko dla trenera, kapitana i kierownika.'}
+                        : 'Roboczy szkic - widoczny tylko dla trenera, kapitana i kierownika.'}
                     </div>
                   </div>
                 </div>

@@ -32,7 +32,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Brak autoryzacji' }, { status: 401 });
     }
 
-    // Archiwizacja czyści mecze, wydarzenia i składki — tak samo jak przywracanie/usuwanie sezonu wymaga uprawnień administratora klubu
+    // Archiwizacja czyści mecze, wydarzenia i składki - tak samo jak przywracanie/usuwanie sezonu wymaga uprawnień administratora klubu
     if (!isClubAdmin(user)) {
       return NextResponse.json({ error: 'Brak uprawnień. Tylko Kierownik Klubu (lub administrator) może zakończyć i zarchiwizować sezon.' }, { status: 403 });
     }

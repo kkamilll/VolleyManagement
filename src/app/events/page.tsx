@@ -1932,7 +1932,7 @@ function EventsAttendanceContent() {
                                     <span className="px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 text-[10px] font-mono font-bold">Archiwum</span>
                                   </div>
                                   <div className="text-[11px] text-slate-500">
-                                    Termin wydarzenia minął — ankieta została zamknięta. Poniższa lista obecności oraz statystyki są wyłącznie do wglądu.
+                                    Termin wydarzenia minął - ankieta została zamknięta. Poniższa lista obecności oraz statystyki są wyłącznie do wglądu.
                                   </div>
                                 </div>
                               </div>
@@ -2282,7 +2282,7 @@ function EventsAttendanceContent() {
                                                 <div className="min-w-0 flex-1">
                                                   <div className="flex items-center gap-1.5 min-w-0">
                                                     <span className="font-mono font-black text-[11px] text-slate-400 w-6 shrink-0">
-                                                      {p.number ? `#${p.number}` : '—'}
+                                                      {p.number ? `#${p.number}` : '-'}
                                                     </span>
                                                     <span className="font-bold text-slate-900 truncate">
                                                       {p.name}

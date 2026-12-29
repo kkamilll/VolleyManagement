@@ -9,7 +9,7 @@ import {
 
 describe('normalizeForMatch', () => {
   it('lowercases, strips Polish diacritics and punctuation', () => {
-    expect(normalizeForMatch('Łódzkie Żubry – KS!')).toBe('lodzkie zubry ks');
+    expect(normalizeForMatch('Łódzkie Żubry - KS!')).toBe('lodzkie zubry ks');
     expect(normalizeForMatch(undefined)).toBe('');
   });
 });

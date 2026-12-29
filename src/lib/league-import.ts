@@ -4,7 +4,7 @@ import { cleanTeamName, parseVolleyStationSchedule, parseVolleyStationTable } fr
 
 /**
  * Import wklejonego tekstu (lub wyniku OCR) w oknach „Import tabeli”
- * i „Import terminarza”. Czyste funkcje — bez stanu i bez DOM.
+ * i „Import terminarza”. Czyste funkcje - bez stanu i bez DOM.
  */
 
 /** Tabela ligowa: format VolleyStation albo proste kolumny „poz. / drużyna / mecze / punkty”. */

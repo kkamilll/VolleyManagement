@@ -1,7 +1,7 @@
 import { canManageEvents, hasPermission, isClubAdmin } from './permissions';
 import type { User } from './types';
 
-/** Co już istnieje w klubie — na tej podstawie kroki odhaczają się same. */
+/** Co już istnieje w klubie - na tej podstawie kroki odhaczają się same. */
 export interface ClubProgress {
   players: number;
   upcomingEvents: number;

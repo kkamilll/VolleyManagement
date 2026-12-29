@@ -402,9 +402,9 @@ export default function SuperAdminPage() {
   const totalDbKb = Math.round(clubs.reduce((acc, c) => acc + (c.dbSizeKb || 0), 0) * 10) / 10;
 
   const formatShortDate = (iso?: string) => {
-    if (!iso) return '—';
+    if (!iso) return '-';
     const d = new Date(iso);
-    if (Number.isNaN(d.getTime())) return '—';
+    if (Number.isNaN(d.getTime())) return '-';
     return d.toLocaleDateString('pl-PL', { day: '2-digit', month: '2-digit', year: 'numeric' });
   };
 
@@ -982,11 +982,11 @@ export default function SuperAdminPage() {
                 >
                   <option value="Zarząd">Zarząd / spoza boiska (domyślnie)</option>
                   <option value="Sztab trenerski">Sztab trenerski</option>
-                  <option value="Rozgrywający">Zawodnik — Rozgrywający</option>
-                  <option value="Przyjmujący">Zawodnik — Przyjmujący</option>
-                  <option value="Atakujący">Zawodnik — Atakujący</option>
-                  <option value="Środkowy">Zawodnik — Środkowy</option>
-                  <option value="Libero">Zawodnik — Libero</option>
+                  <option value="Rozgrywający">Zawodnik - Rozgrywający</option>
+                  <option value="Przyjmujący">Zawodnik - Przyjmujący</option>
+                  <option value="Atakujący">Zawodnik - Atakujący</option>
+                  <option value="Środkowy">Zawodnik - Środkowy</option>
+                  <option value="Libero">Zawodnik - Libero</option>
                 </select>
               </div>
 

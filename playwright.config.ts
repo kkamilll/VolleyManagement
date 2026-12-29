@@ -5,7 +5,7 @@ const isCI = Boolean(process.env.CI);
 
 /**
  * Testy E2E uruchamiają aplikację na osobnym porcie i na osobnym katalogu
- * danych (.e2e-data), który jest czyszczony przy starcie serwera —
+ * danych (.e2e-data), który jest czyszczony przy starcie serwera -
  * dzięki temu zawsze startują z tych samych danych demo.
  */
 export default defineConfig({

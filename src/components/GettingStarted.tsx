@@ -30,7 +30,7 @@ export default function GettingStarted({ userId, steps }: { userId: string; step
     try {
       localStorage.setItem(storageKey(userId), '1');
     } catch {
-      /* tryb prywatny — ukryjemy tylko do odświeżenia */
+      /* tryb prywatny - ukryjemy tylko do odświeżenia */
     }
   };
 

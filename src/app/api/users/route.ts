@@ -170,7 +170,7 @@ export async function PUT(request: Request) {
     if (id !== currentUser.id && targetIsPrivileged && !isManager) {
       return NextResponse.json({ error: 'Tylko Kierownik może edytować profil członka zarządu' }, { status: 403 });
     }
-    // Najpierw wszystkie walidacje, potem zmiany — targetUser pochodzi ze współdzielonego bufora bazy
+    // Najpierw wszystkie walidacje, potem zmiany - targetUser pochodzi ze współdzielonego bufora bazy
     const trimmedName = name !== undefined ? String(name).trim() : undefined;
     if (trimmedName !== undefined && (trimmedName.length < 2 || trimmedName.length > 100)) {
       return NextResponse.json({ error: 'Imię i nazwisko musi mieć od 2 do 100 znaków' }, { status: 400 });
